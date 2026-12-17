@@ -21,6 +21,7 @@
   - [Rundowns](user-guide/rundowns.md)
   - [Artifacts](user-guide/artifacts.md)
   - [Routes](user-guide/routes.md)
+  - [OBS Desk](user-guide/obs-desk.md)
   - [Fleet](user-guide/fleet.md)
   - [Settings](user-guide/settings.md)
   - [Export / Import](user-guide/export-import.md)
