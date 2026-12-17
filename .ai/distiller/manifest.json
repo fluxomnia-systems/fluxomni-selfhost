@@ -1,0 +1,33 @@
+{
+  "baseCommit": "df03470ff6d3b0d6a197a13981f58b63944b5c9e",
+  "topics": {
+    "first-run": {
+      "version": "v26.4.1",
+      "scope": "latest stable launcher; installer default verified locally",
+      "sources": [
+        "docs/src/getting-started/quick-start.md",
+        "docs/src/release-manifest.json",
+        "scripts/generated-version-map.sh",
+        "install.sh"
+      ],
+      "extracts": [
+        "By default,",
+        "curl -fsSL https://install.fluxomni.io | bash"
+      ]
+    },
+    "obs-desk": {
+      "version": "v26.4.1",
+      "scope": "edge documentation only; OBS runtime contracts unavailable in self-host",
+      "sources": [
+        "docs/src/user-guide/obs-desk.md",
+        "docs/src/release-manifest.json",
+        "scripts/generated-version-map.sh"
+      ],
+      "extracts": [
+        "Use OBS Desk to",
+        "The dock connects directly",
+        "Stop streaming and recording."
+      ]
+    }
+  }
+}
