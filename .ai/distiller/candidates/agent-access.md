@@ -5,7 +5,7 @@
     "docs/src/api/auth.md": "0577dd3f46b8a6b55aa448f1e3e6af4ea7dfb2b6d41d7d91b4dc503a0828b1ec",
     "docs/src/api/errors.md": "58d5b9806244fe693637bfff1cd35f3edfb6147d191ddd4bea4f66f33479daa0",
     "docs/src/api/mcp.md": "dd2be8d60281e5fd3a2c96a9d55e760d8c25d86fa03201594205fd10aa3d6e21",
-    "docs/src/api/workflows.md": "240f93812be36c42b8e2f9fdee18d33af146c60f85315ae452ce6c5de6a70f2e",
+    "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
     "docs/src/getting-started/connect.md": "fdbc6622342b16b71fa949f9c7caa856f8e4a007404c43084ba1e7e65b62e651",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"

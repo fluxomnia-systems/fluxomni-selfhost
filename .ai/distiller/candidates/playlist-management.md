@@ -3,7 +3,7 @@
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
     "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
-    "docs/src/api/workflows.md": "240f93812be36c42b8e2f9fdee18d33af146c60f85315ae452ce6c5de6a70f2e",
+    "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
     "docs/src/user-guide/artifacts.md": "1c42f93e227bd83ff761c3c98679c9cff0096e03773fb8bb3a08974d395417ce",
     "docs/src/user-guide/routes.md": "50e7ca4c4197c16a35acb36d2b62ea6d0fca5cdd24fa2f166e1fa1fd69419130",
@@ -174,6 +174,23 @@ never confirmed. Report the route ID, epochs and readiness message for
 [ownership recovery](../getting-started/capacity-upgrades.md). Preserve
 the ledger. Before planned restarts, disable routes and wait for reservations
 to clear while the node is still connected.
+
+On Edge builds that expose execution holds, add these fields inside
+`readiness` after checking the running schema. Older releases can use the
+query above.
+
+```graphql
+pendingWithdrawals { epoch wholeRoute }
+retiringReservations { epoch wholeRoute }
+```
+
+A pending withdrawal lacks a committed shutdown receipt. A retiring reservation
+retains capacity pending shutdown proof. Compare their decimal epochs with
+the current assignment. A whole-route hold at an older epoch confirms
+unresolved prior ownership even when the new manifest is applied. Output-only
+holds have `wholeRoute: false`. Do not count both lists as separate incidents.
+Null means the snapshot was unavailable. Refresh before drawing conclusions.
+Empty lists do not rule out other placement constraints.
 
 For a blocking `MEDIA` finding, check for an empty queue, missing
 files or incomplete preparation. A healthy node alone cannot establish

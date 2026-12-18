@@ -375,6 +375,23 @@ never confirmed. Report the route ID, epochs and readiness message for
 the ledger. Before planned restarts, disable routes and wait for reservations
 to clear while the node is still connected.
 
+On Edge builds that expose execution holds, add these fields inside
+`readiness` after checking the running schema. Older releases can use the
+query above.
+
+```graphql
+pendingWithdrawals { epoch wholeRoute }
+retiringReservations { epoch wholeRoute }
+```
+
+A pending withdrawal lacks a committed shutdown receipt. A retiring reservation
+retains capacity pending shutdown proof. Compare their decimal epochs with
+the current assignment. A whole-route hold at an older epoch confirms
+unresolved prior ownership even when the new manifest is applied. Output-only
+holds have `wholeRoute: false`. Do not count both lists as separate incidents.
+Null means the snapshot was unavailable. Refresh before drawing conclusions.
+Empty lists do not rule out other placement constraints.
+
 For a blocking `MEDIA` finding, check for an empty queue, missing
 files or incomplete preparation. A healthy node alone cannot establish
 playlist readiness. Recheck after resolving blockers. Confirm actual playback
