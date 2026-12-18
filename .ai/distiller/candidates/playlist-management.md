@@ -5,7 +5,7 @@
     "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
     "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-    "docs/src/user-guide/artifacts.md": "1c42f93e227bd83ff761c3c98679c9cff0096e03773fb8bb3a08974d395417ce",
+    "docs/src/user-guide/artifacts.md": "58fdc38e342f6a0ff9f9fdc9afeab88b2d62a47def35dd4682f59428e221f100",
     "docs/src/user-guide/routes.md": "50e7ca4c4197c16a35acb36d2b62ea6d0fca5cdd24fa2f166e1fa1fd69419130",
     "docs/src/user-guide/rundowns.md": "b147f13d57d163099133626ff9be2aa1e09ad5e5903e3059e96a954a155a77ea",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"

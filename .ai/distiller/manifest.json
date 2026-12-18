@@ -269,6 +269,10 @@
       "sections": [
         {
           "source": "docs/src/api/auth.md",
+          "heading": "## Choose the authentication mode"
+        },
+        {
+          "source": "docs/src/api/auth.md",
           "anchor": "Use `/api/auth/status`"
         },
         {

@@ -12,7 +12,7 @@ Use the API for control-plane automation:
 - handle no-op, missing-target, validation, forbidden, and runtime-unavailable outcomes
 - use follow-up queries or subscriptions to check when the expected state is reached
 
-The first stable automation release uses user sessions. Public automation should log in through `/api/auth/login` and reuse the returned `fluxomni_session` cookie. Loopback bearer tokens are internal-only and should not be used by external scripts.
+GraphQL and its WebSocket subscriptions use named-user sessions. On an installation without browser OIDC, a script can sign in through `/api/auth/login` and reuse the returned `fluxomni_session` cookie. With browser OIDC enabled, sign in through the configured issuer; password login is unavailable and there is no public unattended GraphQL service-account credential. MCP OAuth tokens authorize only the configured MCP resource. Loopback bearer tokens are internal-only. See [API Authentication](auth.md#choose-the-authentication-mode).
 
 ## Versioned Contract
 

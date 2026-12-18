@@ -109,12 +109,35 @@ in candidate review and rebases combined text links to the book root.
 
 ## Compare documentation against a local installation
 
-On a disposable loopback installation with open access and an existing route,
-run `python3 .ai/distiller/evaluate.py --port PORT --route-id ID`.
-The probe reads the session, visible routes, Fleet and playlist readiness.
-It compares literal API terms across the human Markdown and combined agent
-text. This measures discoverability only. It cannot score agent reasoning,
-UI navigation or a successful broadcast. It sends no credentials.
+Use an isolated loopback installation. Record the source revision and the
+running control-plane and media-node image digests before taking evidence.
+As admin, verify that both fixture routes exist, then use a **named, scoped
+non-admin** account that can view one route but not the other.
+
+```sh
+python3 .ai/distiller/evaluate.py --port PORT --named-session \
+  --route-id ALLOWED_ID --restricted-route-id RESTRICTED_ID
+```
+
+Use the hidden prompt to provide the local fixture's session cookie value.
+Do not paste it into chat, a shell command, or the evidence report. The probe
+checks that the session requires authentication and belongs to a named user,
+then checks route listing and playlist readiness. It does not test direct
+access to the restricted route, every permission, or browser OAuth login.
+
+For discoverability only, an open disposable installation is also supported:
+
+```sh
+python3 .ai/distiller/evaluate.py --port PORT --route-id ID --open-fixture
+```
+
+Literal terminology coverage is not an agent-quality score. Neither mode
+proves delivery. For a live-route claim, publish synthetic media to a private
+test receiver on the same pinned build. Verify increasing received bytes
+and decoded frames/audio for 60 seconds, interrupt only the receiver for
+15 seconds, then verify decoded media resumes. Record the receiver evidence
+separately. Do not count readiness, manifest application, or UI state as
+confirmation of a broadcast.
 
 On the local development build, an empty source list failed with
 `ROUTE_SOURCES_EMPTY`. A primary RTMP push source succeeded. The assigned

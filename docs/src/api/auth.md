@@ -1,12 +1,14 @@
 # API Authentication
 
+## Choose the authentication mode
+
 GraphQL HTTP and WebSocket requests use named-user browser sessions. The configured sign-in mode determines how those sessions are created.
 
 Without browser OIDC, `/api/auth/login` accepts the local username and password. Keep its returned `fluxomni_session` cookie and send it with GraphQL HTTP and WebSocket subscription requests.
 
 With browser OIDC configured, sign in through the configured issuer in the operator UI. `/api/auth/login` cannot create a password session in that mode. See [unified sign-in and account enrollment](mcp.md#enroll-an-existing-local-account). The verified callback creates an opaque Fluxomni browser cookie; issuer email and role claims do not choose the local account or its permissions.
 
-MCP OAuth credentials work only at the configured MCP resource. They cannot authorize ordinary GraphQL or WebSocket requests. This feature does not add a service-account credential or writable MCP tools.
+MCP OAuth credentials work only at the configured MCP resource. They cannot authorize ordinary GraphQL or WebSocket requests. The public API does not provide an unattended GraphQL service-account credential for browser-OIDC installations. Use an explicitly approved read-only MCP connection for supported inspection; it is not a GraphQL credential.
 
 ## Login
 
