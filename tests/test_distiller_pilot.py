@@ -12,13 +12,11 @@ class Pilot(unittest.TestCase):
     def test_cli(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for path in [
-                "scripts/distill-agent-context.py", "install.sh",
-                "scripts/generated-version-map.sh", "docs/src/release-manifest.json",
-                "docs/src/getting-started/quick-start.md",
-                "docs/src/user-guide/obs-desk.md",
-                ".ai/distiller/manifest.json",
-            ]:
+            import json
+            manifest = json.loads((ROOT / ".ai/distiller/manifest.json").read_text())
+            paths = {path for topic in manifest["topics"].values() for path in topic["sources"]}
+            paths.update({"scripts/distill-agent-context.py", ".ai/distiller/manifest.json"})
+            for path in paths:
                 dest = root / path
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / path, dest)
@@ -36,12 +34,30 @@ class Pilot(unittest.TestCase):
             run("candidate")
             self.assertEqual(before, {p.name: p.read_bytes() for p in outputs.iterdir()})
             run("check")
+            run("promote")
+            catalog_path = root / "docs/src/agent-context/manifest.json"
+            catalog = json.loads(catalog_path.read_text())
+            import hashlib
+            for name, entry in catalog.items():
+                text = (catalog_path.parent / entry["path"]).read_bytes()
+                self.assertEqual(hashlib.sha256(text).hexdigest(), entry["sha256"])
+            snapshot = catalog_path.read_bytes()
+            run("promote")
+            self.assertEqual(snapshot, catalog_path.read_bytes())
             doc = root / "docs/src/user-guide/obs-desk.md"
             doc.write_text(doc.read_text() + "\nPublic doc update.\n")
             self.assertIn("obs-desk", run("check", 1).stderr)
             run("candidate")
             self.assertEqual(before["first-run.md"], (outputs / "first-run.md").read_bytes())
             self.assertNotEqual(before["obs-desk.md"], (outputs / "obs-desk.md").read_bytes())
+            schema = root / "docs/src/api/schema.graphql"
+            original = schema.read_bytes()
+            schema.write_bytes(original + b"\n# drift fixture\n")
+            result = run("check", 1)
+            self.assertIn("playlist-management: released schema hash mismatch", result.stderr)
+            self.assertNotIn("obs-desk:", result.stderr)
+            schema.write_bytes(original)
+            run("check")
             installer = root / "install.sh"
             installer.write_text(installer.read_text().replace("saved_version:-latest", "saved_version:-edge"))
             self.assertIn("installer default contract changed", run("candidate", 1).stderr)

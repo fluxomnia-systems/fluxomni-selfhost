@@ -34,3 +34,57 @@ A future LLM mode is outside this pilot. Existing API llms.txt is untouched.
 
 Inspired by GitLab's per-topic source manifest and checksum approach:
 https://docs.gitlab.com/development/agent_principles/
+
+## Operator flows
+
+Select the candidate for the operator's task. Read its version, scope and
+sources before using it. Confirm the running installation's version and target
+route or node. These files supply context. They do not execute actions or grant
+access to an installation.
+
+- first-run covers the stable launcher and install entry point.
+- obs-desk covers local OBS connection and stream-service setup.
+- diagnostics covers Doctor, running state, playlist errors and Attention.
+- playlist-management covers queue readiness, preparation, schedules, stingers,
+  saved rundowns and public playlist operations.
+- route-setup covers route creation, outputs and the desired-state API loop.
+- fleet-recovery covers node command preconditions, observation after commands,
+  backup ownership and restore.
+- agent-access covers native MCP preparation and the automation observation loop.
+
+Use observation to establish the issue before proposing a change. The extracted
+Fleet workflow requires checking command preconditions and querying afterward.
+The native MCP guide limits its current client to read-only inspection. Setup
+and repair steps require a separately authorized operator interface or public
+API session. A candidate does not make write operations available through MCP.
+
+The bundled GraphQL schema is an existing public projection from the original
+Fluxomni repo. Playlist, route and Fleet candidates verify its release-manifest
+hash and the presence of the named public mutation fields. This checks field
+availability, not full runtime semantics. Original-repo tag v26.4.1 was inspected
+locally and resolves to ba712c498524c6c4f4eb971eb8dcf3ca9d96308d, matching the
+recorded .fluxomni-sync.json projection. The generator needs no original repo
+checkout and reads no additional private source.
+
+Source changes invalidate only topics that list that source. Shared release
+metadata or generator changes invalidate all affected candidates. Sections
+are extracted exactly by heading and retain their source paths. New source
+paths require a reviewed code allowlist change as well as a manifest change.
+
+## Reviewed publication
+
+Agents read docs/src/agent-context/llms.txt and its linked plain-text flows.
+The docs build publishes these files alongside HTML guides. The versioned site
+keeps them with their own book snapshot. Existing release tags without these
+files gain them only in a future release. Edge gets them when this change merges.
+
+Maintainers run candidate, review the candidate diff, then run:
+
+```sh
+python3 scripts/distill-agent-context.py promote
+```
+
+Promote requires current candidates and writes the reviewed docs artifact,
+plain-text copies, content hashes and a discovery index. Commit these files
+through normal review. Consumers need no checkout or generator execution.
+The API-specific docs/src/api/llms.txt keeps its existing meaning.

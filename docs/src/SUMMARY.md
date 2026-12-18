@@ -14,6 +14,20 @@
   - [Oracle Cloud](deployment/oracle.md)
   - [VScale](deployment/vscale.md)
 
+## Work with AI agents
+
+- [Use Fluxomni with an AI agent](ai/overview.md)
+  - [Published operator context](agent-context/index.md)
+- [API Automation](api/overview.md)
+  - [Authentication](api/auth.md)
+  - [Native MCP Access](api/mcp.md)
+  - [Raw GraphQL](api/graphql.md)
+  - [TypeScript Client](api/typescript-client.md)
+  - [Subscriptions](api/subscriptions.md)
+  - [Error Handling](api/errors.md)
+  - [Workflows](api/workflows.md)
+
+
 ## Operate Fluxomni
 
 - [User Guide](user-guide/overview.md)
@@ -51,16 +65,6 @@
   - [Artifact library for playout assets](scenarios/artifact-library.md)
   - [One feed to many destinations](scenarios/power-creator.md)
 
-## Automate with the API
-
-- [API Automation](api/overview.md)
-  - [Authentication](api/auth.md)
-  - [Native MCP Access](api/mcp.md)
-  - [Raw GraphQL](api/graphql.md)
-  - [TypeScript Client](api/typescript-client.md)
-  - [Subscriptions](api/subscriptions.md)
-  - [Error Handling](api/errors.md)
-  - [Workflows](api/workflows.md)
 
 ## Product Updates
 

@@ -1,0 +1,104 @@
+# diagnostics
+
+Release reference: v26.4.1
+
+Scope: checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
+
+## Provenance
+
+- docs/src/getting-started/monitoring.md — SHA-256 06b1be2a1d8213436ab9bc8f65e3f19088858ad1459d21aa93856ddb6226e80e
+- docs/src/getting-started/troubleshooting.md — SHA-256 7a6418ab52e809875d45b24f78a053592c0973a9f14f3bd75c27a5e0fca49b4e
+- docs/src/release-manifest.json — SHA-256 2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518
+- docs/src/user-guide/attention.md — SHA-256 c7953c3be100e6f68e4f32dabd69a53945d65f932a5fd5e358b0bef6024a35b4
+- scripts/generated-version-map.sh — SHA-256 6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4
+
+## Flow
+
+Source: docs/src/getting-started/troubleshooting.md
+
+## Installation Health Check (Doctor)
+
+If you have issues during or after installation, run the admin tool. It finds the install folder, so you can run it from any directory:
+
+```bash
+fluxomnictl doctor
+```
+
+If that command is missing, download the current launcher and install the tool. This does not pull images or restart services. A `curl | bash` install does not leave `install.sh` on disk, so use this form:
+
+```bash
+curl -fsSL https://install.fluxomni.io -o install.sh
+bash install.sh tools
+```
+
+`tools` looks in `~/fluxomni` and `~/fluxomni-media-node`. For another folder, set `FLUXOMNI_DIR`. It refuses an install older than v26.4.0. Keep using `./doctor.sh` on those older installs.
+
+Root installs the tool to `/usr/local/bin`. Other users get `~/.local/bin`. Add that folder to `PATH` if the shell cannot find the command. `sudo` does not search `~/.local/bin`, so a non-root install needs the full path when a later step needs root.
+
+A full install and a standalone media node can both exist. Pick one with `--dir` or `--target`:
+
+```bash
+fluxomnictl --dir ~/fluxomni-media-node doctor
+fluxomnictl --target media-node doctor
+```
+
+`./doctor.sh` in the install folder does the same check after `tools` has updated it. Until then, an older `./doctor.sh` is a separate script and does not call `fluxomnictl`.
+
+The check covers:
+
+- Docker and Docker Compose installation
+- Environment configuration (`.env`)
+- Port availability (checks for conflicts with other services)
+- Container running status
+- Disk space and data directory integrity
+
+For preparation limits, run `fluxomnictl preparation check`. It lists every failed host check, with a fix for each one.
+
+
+Source: docs/src/getting-started/troubleshooting.md
+
+## Playlist File Errors
+
+Files in a route playlist show a signal integrity badge:
+
+- **REF** — the file matches the reference stream parameters. No issues.
+- **DIFF** — the file has different codec, resolution, or frame rate than the reference. This may cause brief glitches or quality changes during playback transitions.
+- **ERROR** — the file could not be probed. It may be corrupt, still downloading, or in an unsupported format.
+
+To fix DIFF warnings, re-encode files to match the reference parameters shown in the playlist status bar (codec, resolution, frame rate, audio channels).
+
+
+Source: docs/src/getting-started/troubleshooting.md
+
+## Check Running State
+
+From your install directory:
+
+```bash
+docker compose ps
+```
+
+
+Source: docs/src/user-guide/attention.md
+
+## Review active alerts
+
+The page groups alerts by area:
+
+- **Route alerts** identify an affected route and offer **Open route** to check its current routing and execution state.
+- **Fleet alerts** identify media-node conditions that can prevent routes from running or interrupt your work.
+- **Storage alerts** identify artifact storage limits that can block uploads and imports; use **Open artifacts** to inspect the library.
+
+Each route or storage alert is marked **Critical** or **Attention**. Start with Critical alerts, then open the linked route, fleet, or artifact page to investigate.
+
+When no active or known alert exists, the page shows **All clear**.
+
+
+Source: docs/src/user-guide/attention.md
+
+## Next steps
+
+- [Routes](../user-guide/routes.md) — inspect route inputs, outputs, runtime state, and playback
+- [Fleet](../user-guide/fleet.md) — inspect media-node health and artifact distribution
+- [Artifacts](../user-guide/artifacts.md) — resolve storage limit and import issues
+- [Monitoring](../getting-started/monitoring.md) — set up health and telemetry monitoring

@@ -28,6 +28,161 @@
         "The dock connects directly",
         "Stop streaming and recording."
       ]
+    },
+    "diagnostics": {
+      "version": "v26.4.1",
+      "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
+      "sources": [
+        "docs/src/getting-started/troubleshooting.md",
+        "docs/src/getting-started/monitoring.md",
+        "docs/src/user-guide/attention.md",
+        "docs/src/release-manifest.json",
+        "scripts/generated-version-map.sh"
+      ],
+      "sections": [
+        {
+          "source": "docs/src/getting-started/troubleshooting.md",
+          "heading": "## Installation Health Check (Doctor)"
+        },
+        {
+          "source": "docs/src/getting-started/troubleshooting.md",
+          "heading": "## Playlist File Errors"
+        },
+        {
+          "source": "docs/src/getting-started/troubleshooting.md",
+          "heading": "## Check Running State"
+        },
+        {
+          "source": "docs/src/user-guide/attention.md",
+          "heading": "## Review active alerts"
+        },
+        {
+          "source": "docs/src/user-guide/attention.md",
+          "heading": "## Next steps"
+        }
+      ]
+    },
+    "playlist-management": {
+      "version": "v26.4.1",
+      "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
+      "sources": [
+        "docs/src/user-guide/routes.md",
+        "docs/src/user-guide/rundowns.md",
+        "docs/src/user-guide/artifacts.md",
+        "docs/src/api/workflows.md",
+        "docs/src/api/schema.graphql",
+        "docs/src/release-manifest.json",
+        "scripts/generated-version-map.sh"
+      ],
+      "sections": [
+        {
+          "source": "docs/src/user-guide/routes.md",
+          "heading": "### Playlist"
+        },
+        {
+          "source": "docs/src/user-guide/routes.md",
+          "heading": "### Playlist programming"
+        },
+        {
+          "source": "docs/src/user-guide/rundowns.md",
+          "heading": "## Apply to an idle route"
+        },
+        {
+          "source": "docs/src/api/workflows.md",
+          "heading": "## Playlists, Artifacts, And Settings"
+        }
+      ],
+      "contractFields": [
+        "setPlaylist",
+        "setPlaylistSequential",
+        "startSequentialPlayback",
+        "stopSequentialPlayback"
+      ]
+    },
+    "route-setup": {
+      "version": "v26.4.1",
+      "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
+      "sources": [
+        "docs/src/getting-started/first-stream.md",
+        "docs/src/user-guide/routes.md",
+        "docs/src/api/workflows.md",
+        "docs/src/api/schema.graphql",
+        "docs/src/release-manifest.json",
+        "scripts/generated-version-map.sh"
+      ],
+      "sections": [
+        {
+          "source": "docs/src/user-guide/routes.md",
+          "heading": "### Step-by-step: create a route"
+        },
+        {
+          "source": "docs/src/user-guide/routes.md",
+          "heading": "### Step-by-step: add an output"
+        },
+        {
+          "source": "docs/src/api/workflows.md",
+          "heading": "## Route Desired State"
+        }
+      ],
+      "contractFields": [
+        "setRoute",
+        "setOutput"
+      ]
+    },
+    "fleet-recovery": {
+      "version": "v26.4.1",
+      "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
+      "sources": [
+        "docs/src/user-guide/fleet.md",
+        "docs/src/getting-started/capacity-upgrades.md",
+        "docs/src/getting-started/backup.md",
+        "docs/src/api/workflows.md",
+        "docs/src/api/schema.graphql",
+        "docs/src/release-manifest.json",
+        "scripts/generated-version-map.sh"
+      ],
+      "sections": [
+        {
+          "source": "docs/src/api/workflows.md",
+          "heading": "## Fleet Commands"
+        },
+        {
+          "source": "docs/src/getting-started/backup.md",
+          "heading": "## What to back up"
+        },
+        {
+          "source": "docs/src/getting-started/backup.md",
+          "heading": "## Restore from backup"
+        }
+      ],
+      "contractFields": [
+        "drainMediaNode",
+        "enterMediaNodeMaintenance",
+        "exitMediaNodeMaintenance",
+        "removeMediaNode"
+      ]
+    },
+    "agent-access": {
+      "version": "v26.4.1",
+      "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
+      "sources": [
+        "docs/src/api/mcp.md",
+        "docs/src/api/auth.md",
+        "docs/src/api/errors.md",
+        "docs/src/api/workflows.md",
+        "docs/src/release-manifest.json",
+        "scripts/generated-version-map.sh"
+      ],
+      "sections": [
+        {
+          "source": "docs/src/api/workflows.md",
+          "heading": "# Automation Workflows"
+        },
+        {
+          "source": "docs/src/api/mcp.md",
+          "heading": "## Prepare the instance"
+        }
+      ]
     }
   }
 }

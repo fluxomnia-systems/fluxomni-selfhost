@@ -30,6 +30,7 @@ Choose a guide for your task:
 - **Deploy on a cloud provider** — [Deployment](deployment/overview.md)
 - **Secure a browser-accessible deployment** — [Reverse Proxy & TLS](getting-started/reverse-proxy.md) or [Private Access & Tunnels](getting-started/private-access.md)
 - **Operate routes and media nodes** — [User Guide](user-guide/overview.md)
+- **Use an AI agent** — [Review, set up and resolve issues](ai/overview.md)
 - **Automate an installation** — [API Automation](api/overview.md)
 
 ## New in 26.4.1

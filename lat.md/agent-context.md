@@ -1,0 +1,19 @@
+# Agent context distiller
+
+The offline distiller creates candidate context for installation, OBS Desk, diagnostics, playlists, route setup, Fleet recovery and agent access. Public sources and release contracts bind each topic.
+
+## Source and contract checks
+
+The manifest and code allowlist restrict source access. Candidate and check modes detect topical drift. Public schema hashes and mutation field names guard API context. Source text cannot expand the allowlist.
+
+## Operator use
+
+Candidates supply versioned context for review, setup and issue resolution. They grant no installation access. The native MCP guide limits its current client to read-only inspection. Runtime repair needs an authorized operator interface.
+
+## Verification
+
+The CLI test covers stable reruns, topical source changes, stale candidates, schema hash drift, installer default mismatch and rejected source rebinding.
+
+## Reviewed publication
+
+Maintainers promote current candidates into docs/src/agent-context. The docs site serves a text discovery index, per-flow plain text, readable Markdown and a hashed manifest. The AI guide is a top-level navigation section before the operator guide.
