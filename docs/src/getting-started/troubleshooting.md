@@ -137,11 +137,22 @@ Use [Capacity Ledger Upgrades](capacity-upgrades.md) for a planned restart. Disa
 
 Files in a route playlist show a signal integrity badge:
 
-- **REF** — the file matches the reference stream parameters. No issues.
+- **REF** — the file matches the reference stream parameters. Also check queue readiness and file availability on the assigned node.
 - **DIFF** — the file has different codec, resolution, or frame rate than the reference. This may cause brief glitches or quality changes during playback transitions.
 - **ERROR** — the file could not be probed. It may be corrupt, still downloading, or in an unsupported format.
 
-To fix DIFF warnings, re-encode files to match the reference parameters shown in the playlist status bar (codec, resolution, frame rate, audio channels).
+Inspect the route baseline and the file metadata before choosing a repair.
+For DIFF warnings, use the route's [Playback preparation](../user-guide/routes.md#playlist-programming)
+to prepare files for that baseline, or re-encode them to match its codec,
+resolution, frame rate and audio channels.
+
+For ERROR, check whether the file is still downloading and whether it is
+available on the assigned media node. Review its probe error before replacing
+the file. Open **Fleet** to inspect artifact distribution and node contact.
+
+After preparation or download completes, refresh the route readiness checklist
+for **Playlist**. Review the remaining findings before starting playback.
+Readiness checks preview placement and capacity rules. They do not start a stream.
 
 ## Disk Space
 

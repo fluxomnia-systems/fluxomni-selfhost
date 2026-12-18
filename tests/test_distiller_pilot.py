@@ -1,0 +1,86 @@
+"""Exercise the public CLI in isolated copies, including a code mismatch."""
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Pilot(unittest.TestCase):
+    def test_cli(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            import json
+            manifest = json.loads((ROOT / ".ai/distiller/manifest.json").read_text())
+            paths = {path for topic in manifest["topics"].values() for path in topic["sources"]}
+            paths.update({"scripts/distill-agent-context.py", ".ai/distiller/manifest.json"})
+            for path in paths:
+                dest = root / path
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / path, dest)
+            def run(mode, expected=0):
+                result = subprocess.run(
+                    ["python3", str(root / "scripts/distill-agent-context.py"), mode],
+                    capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode, expected, result.stderr)
+                return result
+            run("check", 1)
+            run("candidate")
+            outputs = root / ".ai/distiller/candidates"
+            before = {p.name: p.read_bytes() for p in outputs.iterdir()}
+            run("candidate")
+            self.assertEqual(before, {p.name: p.read_bytes() for p in outputs.iterdir()})
+            run("check")
+            run("promote")
+            catalog_path = root / "docs/src/agent-context/manifest.json"
+            catalog = json.loads(catalog_path.read_text())
+            import hashlib
+            for name, entry in catalog.items():
+                text = (catalog_path.parent / entry["path"]).read_bytes()
+                self.assertEqual(hashlib.sha256(text).hexdigest(), entry["sha256"])
+                self.assertNotRegex(text, rb"\]\([^)]*\.md(?:#[^)]*)?\)")
+                self.assertNotIn(b"<video", text)
+                self.assertNotIn(b"<source", text)
+                self.assertNotIn(b"![", text)
+                self.assertNotIn(b"This video", text)
+            playlist = (catalog_path.parent / "playlist-management.txt").read_text()
+            self.assertIn("Route readiness checklist", playlist)
+            self.assertIn("must be idle", playlist)
+            obs = (catalog_path.parent / "obs-desk.txt").read_text()
+            self.assertIn("4455", obs)
+            self.assertIn("Stop streaming and recording", obs)
+            index = (root / "docs/src/llms.txt").read_text()
+            full = (root / "docs/src/llms-full.txt").read_text()
+            for name in catalog:
+                self.assertIn(f"(agent-context/{name}.txt)", index)
+                self.assertIn(f"# {name}\n", full)
+            self.assertIn("fluxomni_complete_link", full)
+            self.assertIn("(agent-context/diagnostics.html#playlist-file-errors)", full)
+            self.assertNotIn("](../", full)
+            snapshot = catalog_path.read_bytes()
+            run("promote")
+            self.assertEqual(snapshot, catalog_path.read_bytes())
+            doc = root / "docs/src/user-guide/obs-desk.md"
+            doc.write_text(doc.read_text() + "\nPublic doc update.\n")
+            self.assertIn("obs-desk", run("check", 1).stderr)
+            run("candidate")
+            self.assertEqual(before["first-run.md"], (outputs / "first-run.md").read_bytes())
+            self.assertNotEqual(before["obs-desk.md"], (outputs / "obs-desk.md").read_bytes())
+            schema = root / "docs/src/api/schema.graphql"
+            original = schema.read_bytes()
+            schema.write_bytes(original + b"\n# drift fixture\n")
+            result = run("check", 1)
+            self.assertIn("playlist-management: released schema hash mismatch", result.stderr)
+            self.assertNotIn("obs-desk:", result.stderr)
+            schema.write_bytes(original)
+            run("check")
+            installer = root / "install.sh"
+            installer.write_text(installer.read_text().replace("saved_version:-latest", "saved_version:-edge"))
+            self.assertIn("installer default contract changed", run("candidate", 1).stderr)
+            self.assertEqual(before["first-run.md"], (outputs / "first-run.md").read_bytes())
+            manifest = root / ".ai/distiller/manifest.json"
+            manifest.write_text(manifest.read_text().replace("install.sh", "../secret"))
+            self.assertIn("Binding rejected", run("check", 1).stderr)

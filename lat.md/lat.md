@@ -19,3 +19,5 @@ The public sizing guide presents a measured relay workload and explicit planning
 [[docs/src/getting-started/sizing.md|The sizing guide]] shows the one-hour four-route, 48-output measurement beside 2×, 4×, and 8× estimates. The estimates scale media-container budgets, active routes, outputs, and payload under stated workload and CPU assumptions. Whole-host overhead and physical network limits remain separate.
 
 [[docs/src/scenarios/multistream-agency.md|The agency scenario]] applies the same budgets to client routes. [[docs/src/scenarios/power-creator.md|The creator scenario]] calculates outgoing payload from bitrate and destinations. [[docs/src/scenarios/distributed-fleet.md|The fleet scenario]] marks its combined-node example as an estimate.
+
+- [[agent-context]] — Offline operator context and public contract checks.

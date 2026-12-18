@@ -1,0 +1,313 @@
+{
+  "baseCommit": "df03470ff6d3b0d6a197a13981f58b63944b5c9e",
+  "topics": {
+    "first-run": {
+      "version": "v26.4.1",
+      "scope": "latest stable launcher; installer default verified locally",
+      "sources": [
+        "docs/src/getting-started/quick-start.md",
+        "docs/src/release-manifest.json",
+        "scripts/generated-version-map.sh",
+        "install.sh",
+        "docs/src/getting-started/first-stream.md"
+      ],
+      "guide": {
+        "Purpose": "Install a single-host stack",
+        "Prerequisites": "Docker Compose 2.20 or newer and curl.",
+        "Inspect": "Check the host and whether an installation already exists.",
+        "Actions": "Use the launcher for a new install. Create the first named user in Settings.",
+        "Verify": "Sign in as the first Admin and open Routes.",
+        "Recovery": "If startup fails, use Diagnostics before rerunning the installer."
+      },
+      "sections": [
+        {
+          "source": "docs/src/getting-started/quick-start.md",
+          "heading": "## Prerequisites"
+        },
+        {
+          "source": "docs/src/getting-started/quick-start.md",
+          "heading": "## One-line Install"
+        },
+        {
+          "source": "docs/src/getting-started/first-stream.md",
+          "heading": "## Create the first operator account"
+        }
+      ]
+    },
+    "obs-desk": {
+      "version": "v26.4.1",
+      "scope": "edge documentation only; OBS runtime contracts unavailable in self-host",
+      "sources": [
+        "docs/src/user-guide/obs-desk.md",
+        "docs/src/release-manifest.json",
+        "scripts/generated-version-map.sh"
+      ],
+      "sections": [
+        {
+          "source": "docs/src/user-guide/obs-desk.md",
+          "heading": "## Add the dock to OBS"
+        },
+        {
+          "source": "docs/src/user-guide/obs-desk.md",
+          "heading": "## Rehearse a cue"
+        },
+        {
+          "source": "docs/src/user-guide/obs-desk.md",
+          "heading": "## Reconnect and troubleshoot"
+        },
+        {
+          "source": "docs/src/user-guide/obs-desk.md",
+          "heading": "## Stream to a Route"
+        }
+      ],
+      "guide": {
+        "Purpose": "Rehearse a cue in OBS Desk",
+        "Prerequisites": "OBS WebSocket authentication and Library access.",
+        "Inspect": "Check the local port, presenter scene and active OBS profile.",
+        "Actions": "Prepare a clip off air, then use Take and Return.",
+        "Verify": "Confirm Program returns to the presenter and check the mixer.",
+        "Recovery": "Check the dock URL and local connection. Prepare again after a manual preview change."
+      }
+    },
+    "diagnostics": {
+      "version": "v26.4.1",
+      "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
+      "sources": [
+        "docs/src/getting-started/troubleshooting.md",
+        "docs/src/getting-started/monitoring.md",
+        "docs/src/user-guide/attention.md",
+        "docs/src/release-manifest.json",
+        "scripts/generated-version-map.sh"
+      ],
+      "sections": [
+        {
+          "source": "docs/src/getting-started/troubleshooting.md",
+          "heading": "## Installation Health Check (Doctor)"
+        },
+        {
+          "source": "docs/src/getting-started/troubleshooting.md",
+          "heading": "## Playlist File Errors"
+        },
+        {
+          "source": "docs/src/getting-started/troubleshooting.md",
+          "heading": "## Check Running State"
+        },
+        {
+          "source": "docs/src/user-guide/attention.md",
+          "heading": "## Review active alerts"
+        },
+        {
+          "source": "docs/src/user-guide/attention.md",
+          "heading": "## Next steps"
+        },
+        {
+          "source": "docs/src/getting-started/monitoring.md",
+          "heading": "## Fleet telemetry"
+        },
+        {
+          "source": "docs/src/user-guide/attention.md",
+          "heading": "## Mark an alert as known"
+        }
+      ],
+      "guide": {
+        "Purpose": "Find the cause of an alert",
+        "Prerequisites": "Access to Attention or the affected host.",
+        "Inspect": "Identify the target and review Critical alerts first.",
+        "Actions": "Check service state, node contact and file readiness for the affected route.",
+        "Verify": "Refresh readiness and check whether the original alert persists.",
+        "Recovery": "If the issue persists, report the failed check and affected resource. Marking it Known only acknowledges it."
+      }
+    },
+    "playlist-management": {
+      "version": "v26.4.1",
+      "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
+      "sources": [
+        "docs/src/user-guide/routes.md",
+        "docs/src/user-guide/rundowns.md",
+        "docs/src/user-guide/artifacts.md",
+        "docs/src/api/workflows.md",
+        "docs/src/api/schema.graphql",
+        "docs/src/release-manifest.json",
+        "scripts/generated-version-map.sh"
+      ],
+      "sections": [
+        {
+          "source": "docs/src/user-guide/routes.md",
+          "heading": "### Playlist"
+        },
+        {
+          "source": "docs/src/user-guide/routes.md",
+          "heading": "### Playlist programming"
+        },
+        {
+          "source": "docs/src/user-guide/rundowns.md",
+          "heading": "## Apply to an idle route"
+        },
+        {
+          "source": "docs/src/api/workflows.md",
+          "heading": "## Playlists, Artifacts, And Settings"
+        },
+        {
+          "source": "docs/src/user-guide/rundowns.md",
+          "heading": "## Create and save"
+        },
+        {
+          "source": "docs/src/api/workflows.md",
+          "heading": "## Check playlist readiness"
+        }
+      ],
+      "contractFields": [
+        "setPlaylist",
+        "setPlaylistSequential",
+        "startSequentialPlayback",
+        "stopSequentialPlayback"
+      ],
+      "guide": {
+        "Purpose": "Prepare a playlist for playout",
+        "Prerequisites": "Library media and access to the target route.",
+        "Inspect": "Check queue order, file availability, baseline and active schedule.",
+        "Actions": "Prepare mismatched files. Apply a saved rundown only on an idle, unscheduled route.",
+        "Verify": "Refresh Playlist readiness and verify the next start and time zone.",
+        "Recovery": "For DIFF or ERROR, follow [playlist diagnostics](diagnostics.md#playlist-file-errors)."
+      }
+    },
+    "route-setup": {
+      "version": "v26.4.1",
+      "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
+      "sources": [
+        "docs/src/getting-started/first-stream.md",
+        "docs/src/user-guide/routes.md",
+        "docs/src/api/workflows.md",
+        "docs/src/api/schema.graphql",
+        "docs/src/release-manifest.json",
+        "scripts/generated-version-map.sh"
+      ],
+      "sections": [
+        {
+          "source": "docs/src/user-guide/routes.md",
+          "heading": "### Step-by-step: create a route"
+        },
+        {
+          "source": "docs/src/user-guide/routes.md",
+          "heading": "### Step-by-step: add an output"
+        },
+        {
+          "source": "docs/src/api/workflows.md",
+          "heading": "## Route Desired State"
+        },
+        {
+          "source": "docs/src/getting-started/first-stream.md",
+          "heading": "## Verify the stream"
+        }
+      ],
+      "contractFields": [
+        "setRoute",
+        "setOutput"
+      ],
+      "guide": {
+        "Purpose": "Send a live source to an output",
+        "Prerequisites": "A source and destination with valid publishing credentials.",
+        "Inspect": "Check existing routes and the intended source and output.",
+        "Actions": "Create the route and add the destination. Publish from the encoder.",
+        "Verify": "Confirm LIVE, expected playback and receipt at the destination.",
+        "Recovery": "Check Attention and the assigned node if the stream fails."
+      }
+    },
+    "fleet-recovery": {
+      "version": "v26.4.1",
+      "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
+      "sources": [
+        "docs/src/user-guide/fleet.md",
+        "docs/src/getting-started/capacity-upgrades.md",
+        "docs/src/getting-started/backup.md",
+        "docs/src/api/workflows.md",
+        "docs/src/api/schema.graphql",
+        "docs/src/release-manifest.json",
+        "scripts/generated-version-map.sh"
+      ],
+      "sections": [
+        {
+          "source": "docs/src/api/workflows.md",
+          "heading": "## Fleet Commands"
+        },
+        {
+          "source": "docs/src/getting-started/backup.md",
+          "heading": "## What to back up"
+        },
+        {
+          "source": "docs/src/getting-started/backup.md",
+          "heading": "## Restore from backup"
+        }
+      ],
+      "contractFields": [
+        "drainMediaNode",
+        "enterMediaNodeMaintenance",
+        "exitMediaNodeMaintenance",
+        "removeMediaNode"
+      ],
+      "guide": {
+        "Purpose": "Review node maintenance and recovery",
+        "Prerequisites": "Authorized operator access and a matching backup for restore.",
+        "Inspect": "Check node identity, assigned routes and whether it accepts new work.",
+        "Actions": "Use the applicable Fleet command after checking its preconditions.",
+        "Verify": "Query the same node again and compare its state with the intended change.",
+        "Recovery": "Recheck state before retrying. Preserve the capacity ledger and original backup."
+      }
+    },
+    "agent-access": {
+      "version": "v26.4.1",
+      "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
+      "sources": [
+        "docs/src/api/mcp.md",
+        "docs/src/api/auth.md",
+        "docs/src/api/errors.md",
+        "docs/src/api/workflows.md",
+        "docs/src/release-manifest.json",
+        "scripts/generated-version-map.sh",
+        "docs/src/getting-started/connect.md"
+      ],
+      "sections": [
+        {
+          "source": "docs/src/api/auth.md",
+          "anchor": "Use `/api/auth/status`"
+        },
+        {
+          "source": "docs/src/getting-started/connect.md",
+          "heading": "## Register the Installation"
+        },
+        {
+          "source": "docs/src/getting-started/connect.md",
+          "heading": "## Connect an AI agent"
+        },
+        {
+          "source": "docs/src/getting-started/connect.md",
+          "heading": "## Troubleshooting"
+        },
+        {
+          "source": "docs/src/api/mcp.md",
+          "heading": "## Prepare the instance"
+        },
+        {
+          "source": "docs/src/api/auth.md",
+          "heading": "## Roles"
+        },
+        {
+          "source": "docs/src/api/auth.md",
+          "heading": "## Session Expiry"
+        },
+        {
+          "source": "docs/src/api/errors.md",
+          "heading": "## Categories"
+        }
+      ],
+      "guide": {
+        "Purpose": "Connect an agent for read access",
+        "Prerequisites": "A named account and an approved MCP client. Connect requires public HTTPS.",
+        "Inspect": "Choose Connect or direct native MCP. Confirm the installation and account.",
+        "Actions": "Complete the chosen sign-in and local approval process.",
+        "Verify": "List visible routes and check readiness for one permitted route.",
+        "Recovery": "If access fails, check the account, client approval and route scope before retrying."
+      }
+    }
+  }
+}

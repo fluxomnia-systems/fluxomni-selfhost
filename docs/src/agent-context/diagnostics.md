@@ -1,0 +1,134 @@
+# diagnostics
+
+Release reference: v26.4.1
+
+Scope: checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
+
+[Source hashes and content identity](manifest.json)
+
+## Flow
+
+- **Purpose** — Find the cause of an alert
+- **Prerequisites** — Access to Attention or the affected host.
+- **Inspect** — Identify the target and review Critical alerts first.
+- **Actions** — Check service state, node contact and file readiness for the affected route.
+- **Verify** — Refresh readiness and check whether the original alert persists.
+- **Recovery** — If the issue persists, report the failed check and affected resource. Marking it Known only acknowledges it.
+
+Source: docs/src/getting-started/troubleshooting.md
+
+## Installation Health Check (Doctor)
+
+If you have issues during or after installation, run the admin tool. It finds the install folder, so you can run it from any directory:
+
+```bash
+fluxomnictl doctor
+```
+
+If that command is missing, download the current launcher and install the tool. This does not pull images or restart services. A `curl | bash` install does not leave `install.sh` on disk, so use this form:
+
+```bash
+curl -fsSL https://install.fluxomni.io -o install.sh
+bash install.sh tools
+```
+
+`tools` looks in `~/fluxomni` and `~/fluxomni-media-node`. For another folder, set `FLUXOMNI_DIR`. It refuses an install older than v26.4.0. Keep using `./doctor.sh` on those older installs.
+
+Root installs the tool to `/usr/local/bin`. Other users get `~/.local/bin`. Add that folder to `PATH` if the shell cannot find the command. `sudo` does not search `~/.local/bin`, so a non-root install needs the full path when a later step needs root.
+
+A full install and a standalone media node can both exist. Pick one with `--dir` or `--target`:
+
+```bash
+fluxomnictl --dir ~/fluxomni-media-node doctor
+fluxomnictl --target media-node doctor
+```
+
+`./doctor.sh` in the install folder does the same check after `tools` has updated it. Until then, an older `./doctor.sh` is a separate script and does not call `fluxomnictl`.
+
+The check covers:
+
+- Docker and Docker Compose installation
+- Environment configuration (`.env`)
+- Port availability (checks for conflicts with other services)
+- Container running status
+- Disk space and data directory integrity
+
+For preparation limits, run `fluxomnictl preparation check`. It lists every failed host check, with a fix for each one.
+
+Source: docs/src/getting-started/troubleshooting.md
+
+## Playlist File Errors
+
+Files in a route playlist show a signal integrity badge:
+
+- **REF** — the file matches the reference stream parameters. Also check queue readiness and file availability on the assigned node.
+- **DIFF** — the file has different codec, resolution, or frame rate than the reference. This may cause brief glitches or quality changes during playback transitions.
+- **ERROR** — the file could not be probed. It may be corrupt, still downloading, or in an unsupported format.
+
+Inspect the route baseline and the file metadata before choosing a repair.
+For DIFF warnings, use the route's [Playback preparation](../user-guide/routes.md#playlist-programming)
+to prepare files for that baseline, or re-encode them to match its codec,
+resolution, frame rate and audio channels.
+
+For ERROR, check whether the file is still downloading and whether it is
+available on the assigned media node. Review its probe error before replacing
+the file. Open **Fleet** to inspect artifact distribution and node contact.
+
+After preparation or download completes, refresh the route readiness checklist
+for **Playlist**. Review the remaining findings before starting playback.
+Readiness checks preview placement and capacity rules. They do not start a stream.
+
+Source: docs/src/getting-started/troubleshooting.md
+
+## Check Running State
+
+From your install directory:
+
+```bash
+docker compose ps
+```
+
+Source: docs/src/user-guide/attention.md
+
+## Review active alerts
+
+The page groups alerts by area:
+
+- **Route alerts** identify an affected route and offer **Open route** to check its current routing and execution state.
+- **Fleet alerts** identify media-node conditions that can prevent routes from running or interrupt your work.
+- **Storage alerts** identify artifact storage limits that can block uploads and imports; use **Open artifacts** to inspect the library.
+
+Each route or storage alert is marked **Critical** or **Attention**. Start with Critical alerts, then open the linked route, fleet, or artifact page to investigate.
+
+When no active or known alert exists, the page shows **All clear**.
+
+Source: docs/src/user-guide/attention.md
+
+## Next steps
+
+- [Routes](../user-guide/routes.md) — inspect route inputs, outputs, runtime state, and playback
+- [Fleet](../user-guide/fleet.md) — inspect media-node health and artifact distribution
+- [Artifacts](../user-guide/artifacts.md) — resolve storage limit and import issues
+- [Monitoring](../getting-started/monitoring.md) — set up health and telemetry monitoring
+
+Source: docs/src/getting-started/monitoring.md
+
+## Fleet telemetry
+
+The [Fleet](../user-guide/fleet.md) page shows per-node telemetry:
+
+- **Heartbeat** — time since the last heartbeat from each media node.
+  A heartbeat that stops advancing means Fleet has lost contact with that node.
+- **Worker** — active worker process count.
+- **Assignments** — number of routes placed on the node.
+- **Cache** — number of cached playlist files.
+- **Reachability** — whether the node is publicly reachable.
+- **Scheduling** — whether the node accepts new work.
+
+Source: docs/src/user-guide/attention.md
+
+## Mark an alert as known
+
+Use **Known** when an issue is understood and is being handled elsewhere. The alert moves to **Known issues** and no longer contributes to the sidebar urgency badge.
+
+Marking an alert as known does not repair the cause. Use **Restore** in **Known issues** to return it to the active alerts when it needs attention again.

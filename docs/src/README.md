@@ -6,7 +6,15 @@
 
 Fluxomni runs live streams and file-based channels on your own servers. Send one feed to several destinations using RTMP, SRT, or Icecast. Use the Fluxomni web app to manage routes, playlists, outputs, and media nodes.
 
-This repository contains self-host installation and deployment documentation only.
+## Start with AI
+
+Copy this prompt into your agent and add your goal. For example, ask it to
+help you install Fluxomni on Ubuntu or investigate a route with no video.
+[Choose how to connect your agent](ai/overview.md).
+
+```text
+{{#include ai/prompt.txt}}
+```
 
 ## Install in one command
 
@@ -30,6 +38,7 @@ Choose a guide for your task:
 - **Deploy on a cloud provider** — [Deployment](deployment/overview.md)
 - **Secure a browser-accessible deployment** — [Reverse Proxy & TLS](getting-started/reverse-proxy.md) or [Private Access & Tunnels](getting-started/private-access.md)
 - **Operate routes and media nodes** — [User Guide](user-guide/overview.md)
+- **Use an AI agent** — [Review, set up and resolve issues](ai/overview.md)
 - **Automate an installation** — [API Automation](api/overview.md)
 
 ## New in 26.4.1

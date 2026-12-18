@@ -1,0 +1,12 @@
+# Fluxomni operator context
+
+Reviewed extracts. Confirm each flow's scope and installation version.
+Paths are relative to this file.
+
+- [first-run](first-run.txt): latest stable launcher; installer default verified locally
+- [obs-desk](obs-desk.txt): edge documentation only; OBS runtime contracts unavailable in self-host
+- [diagnostics](diagnostics.txt): checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
+- [playlist-management](playlist-management.txt): checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
+- [route-setup](route-setup.txt): checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
+- [fleet-recovery](fleet-recovery.txt): checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
+- [agent-access](agent-access.txt): checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
