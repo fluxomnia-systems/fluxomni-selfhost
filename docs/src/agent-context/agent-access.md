@@ -15,6 +15,10 @@ Scope: checkout docs; verify running installation version before applying change
 - **Verify** — List visible routes and check readiness for one permitted route.
 - **Recovery** — If access fails, check the account, client approval and route scope before retrying.
 
+Source: docs/src/api/auth.md
+
+Use `/api/auth/status` to check the current session. Check `authRequired` and `currentUser` alongside `authenticated`. An open installation can return `authenticated: true` without a named user.
+
 Source: docs/src/getting-started/connect.md
 
 ## Register the Installation

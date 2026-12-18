@@ -6,6 +6,11 @@ Use a desired-state loop for automation: read the current state, calculate a cha
 
 Use `routes.allRoutes` to inspect route structure and presentation. Use `routes.setRoute` to create or update route identity and sources. Use `routes.setOutput` for output destinations.
 
+When creating a route, supply at least one source in `routeSources.sources`.
+An empty list can return `ROUTE_SOURCES_EMPTY`. For an RTMP push route,
+use a source with role `PRIMARY_LIVE` and input `{rtmpPush: {}}`.
+Query `routes.allRoutes` again to confirm the returned route ID.
+
 Key result payloads:
 
 - `RouteMutationResult { status, routeId }`
@@ -38,6 +43,42 @@ Public automation can:
 Use `LibraryFile` rows as durable artifact catalog records. Runtime file-state rows are for observation and troubleshooting.
 
 The `manage-playlist-artifacts-settings-fleet.ts` example covers these flows.
+
+## Check playlist readiness
+
+Use a visible route ID from `routes.allRoutes`. Run this read-only query
+with the installation's authorized GraphQL client.
+
+```graphql
+query InspectPlaylist($id: RouteId!) {
+  routes {
+    readiness(id: $id, input: {intent: PLAYLIST}) {
+      evaluatedAt
+      validUntil
+      readyToAttempt
+      findings { code status message preventsAttempt }
+    }
+  }
+}
+```
+
+Check `evaluatedAt` and refresh expired evidence after `validUntil`.
+If `readyToAttempt` is false, inspect findings with `preventsAttempt` set
+to true. Read each finding’s `message` before proposing a fix. Multiple findings
+can block the same attempt. If placement is waiting for retirement or withdrawal,
+find the matching route ID under `fleet.mediaNodes.assignedRoutes`. Compare
+`desiredState.assignmentEpoch`, `appliedEpoch` and `manifestDeliveryState`.
+Even matching epochs and `APPLIED` only confirm the current manifest.
+An earlier node process may still hold a reservation if its shutdown was
+never confirmed. Report the route ID, epochs and readiness message for
+[ownership recovery](../getting-started/capacity-upgrades.md). Preserve
+the ledger. Before planned restarts, disable routes and wait for reservations
+to clear while the node is still connected.
+
+For a blocking `MEDIA` finding, check for an empty queue, missing
+files or incomplete preparation. A healthy node alone cannot establish
+playlist readiness. Recheck after resolving blockers. Confirm actual playback
+and destination receipt separately.
 
 ## Fleet Commands
 

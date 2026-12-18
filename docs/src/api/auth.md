@@ -21,7 +21,7 @@ curl -i \
 
 The response sets a `fluxomni_session` cookie when the credentials are valid.
 
-Use `/api/auth/status` to check the current session:
+Use `/api/auth/status` to check the current session. Check `authRequired` and `currentUser` alongside `authenticated`. An open installation can return `authenticated: true` without a named user.
 
 ```bash
 curl -b "fluxomni_session=$SESSION" \

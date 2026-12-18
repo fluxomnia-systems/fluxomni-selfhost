@@ -2,10 +2,10 @@
   "generator": "0a6d42e8bb1ecf30191f11aa954e2035a8d8093ca3344ae21182e349ef897b51",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
-    "docs/src/api/auth.md": "3524ee7cb4113bd403bc67201dfd4e2212a82ac416090ccbeffe10fa8aa9860a",
+    "docs/src/api/auth.md": "0577dd3f46b8a6b55aa448f1e3e6af4ea7dfb2b6d41d7d91b4dc503a0828b1ec",
     "docs/src/api/errors.md": "58d5b9806244fe693637bfff1cd35f3edfb6147d191ddd4bea4f66f33479daa0",
     "docs/src/api/mcp.md": "dd2be8d60281e5fd3a2c96a9d55e760d8c25d86fa03201594205fd10aa3d6e21",
-    "docs/src/api/workflows.md": "a41358efab33a60e0e010c9ca01378c3fc9182c6a10fb970083342226720c71b",
+    "docs/src/api/workflows.md": "240f93812be36c42b8e2f9fdee18d33af146c60f85315ae452ce6c5de6a70f2e",
     "docs/src/getting-started/connect.md": "fdbc6622342b16b71fa949f9c7caa856f8e4a007404c43084ba1e7e65b62e651",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
@@ -21,6 +21,10 @@
     },
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
     "sections": [
+      {
+        "anchor": "Use `/api/auth/status`",
+        "source": "docs/src/api/auth.md"
+      },
       {
         "heading": "## Register the Installation",
         "source": "docs/src/getting-started/connect.md"
@@ -70,6 +74,10 @@
 - **Actions** — Complete the chosen sign-in and local approval process.
 - **Verify** — List visible routes and check readiness for one permitted route.
 - **Recovery** — If access fails, check the account, client approval and route scope before retrying.
+
+Source: docs/src/api/auth.md
+
+Use `/api/auth/status` to check the current session. Check `authRequired` and `currentUser` alongside `authenticated`. An open installation can return `authenticated: true` without a named user.
 
 Source: docs/src/getting-started/connect.md
 

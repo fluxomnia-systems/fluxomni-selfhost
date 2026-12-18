@@ -106,3 +106,18 @@ Promotion also writes the book's llms.txt and llms-full.txt. Review the
 manifest's guide entries against the selected sources whenever a topic changes.
 These short checklists are written by maintainers. The generator includes them
 in candidate review and rebases combined text links to the book root.
+
+## Compare documentation against a local installation
+
+On a disposable loopback installation with open access and an existing route,
+run `python3 .ai/distiller/evaluate.py --port PORT --route-id ID`.
+The probe reads the session, visible routes, Fleet and playlist readiness.
+It compares literal API terms across the human Markdown and combined agent
+text. This measures discoverability only. It cannot score agent reasoning,
+UI navigation or a successful broadcast. It sends no credentials.
+
+On the local development build, an empty source list failed with
+`ROUTE_SOURCES_EMPTY`. A primary RTMP push source succeeded. The assigned
+node became healthy while the empty playlist stayed blocked on MEDIA.
+Before the documentation update, the human guides lacked preventsAttempt.
+The distilled text also lacked the session endpoint and three readiness fields.

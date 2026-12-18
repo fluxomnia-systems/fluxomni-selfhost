@@ -29,3 +29,11 @@ Every readable flow is registered in the book summary. Static plain-text flows c
 ## Agent onboarding
 
 The homepage and Start with AI share a prompt. Promotion publishes a relative task index and complete text at the book root. Each flow combines a reviewed checklist with selected source excerpts. Connect and native MCP are inspection paths.
+
+## Local evaluation
+
+The read-only loopback probe compares API terminology in human guides and combined context against session, route, Fleet and playlist observations. A healthy node can still have a route blocked on missing media.
+
+## Placement diagnosis
+
+The probe matches Fleet delivery epochs to the requested route and reports each blocking readiness message. A current manifest can be applied while an earlier execution withdrawal still blocks placement.

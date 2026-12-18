@@ -150,6 +150,10 @@
         {
           "source": "docs/src/user-guide/rundowns.md",
           "heading": "## Create and save"
+        },
+        {
+          "source": "docs/src/api/workflows.md",
+          "heading": "## Check playlist readiness"
         }
       ],
       "contractFields": [
@@ -263,6 +267,10 @@
         "docs/src/getting-started/connect.md"
       ],
       "sections": [
+        {
+          "source": "docs/src/api/auth.md",
+          "anchor": "Use `/api/auth/status`"
+        },
         {
           "source": "docs/src/getting-started/connect.md",
           "heading": "## Register the Installation"

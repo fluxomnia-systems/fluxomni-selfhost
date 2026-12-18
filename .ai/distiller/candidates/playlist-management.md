@@ -3,7 +3,7 @@
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
     "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
-    "docs/src/api/workflows.md": "a41358efab33a60e0e010c9ca01378c3fc9182c6a10fb970083342226720c71b",
+    "docs/src/api/workflows.md": "240f93812be36c42b8e2f9fdee18d33af146c60f85315ae452ce6c5de6a70f2e",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
     "docs/src/user-guide/artifacts.md": "1c42f93e227bd83ff761c3c98679c9cff0096e03773fb8bb3a08974d395417ce",
     "docs/src/user-guide/routes.md": "50e7ca4c4197c16a35acb36d2b62ea6d0fca5cdd24fa2f166e1fa1fd69419130",
@@ -46,6 +46,10 @@
       {
         "heading": "## Create and save",
         "source": "docs/src/user-guide/rundowns.md"
+      },
+      {
+        "heading": "## Check playlist readiness",
+        "source": "docs/src/api/workflows.md"
       }
     ],
     "sources": [
@@ -137,3 +141,41 @@ Source: docs/src/user-guide/rundowns.md
 The editor shows **Unsaved** while the draft differs from the saved revision. **Reload saved** restores the last saved revision. Saving does not change a route that already applied an older copy.
 
 Library files used by a saved rundown stay protected from ordinary deletion until that use is removed.
+
+Source: docs/src/api/workflows.md
+
+## Check playlist readiness
+
+Use a visible route ID from `routes.allRoutes`. Run this read-only query
+with the installation's authorized GraphQL client.
+
+```graphql
+query InspectPlaylist($id: RouteId!) {
+  routes {
+    readiness(id: $id, input: {intent: PLAYLIST}) {
+      evaluatedAt
+      validUntil
+      readyToAttempt
+      findings { code status message preventsAttempt }
+    }
+  }
+}
+```
+
+Check `evaluatedAt` and refresh expired evidence after `validUntil`.
+If `readyToAttempt` is false, inspect findings with `preventsAttempt` set
+to true. Read each finding’s `message` before proposing a fix. Multiple findings
+can block the same attempt. If placement is waiting for retirement or withdrawal,
+find the matching route ID under `fleet.mediaNodes.assignedRoutes`. Compare
+`desiredState.assignmentEpoch`, `appliedEpoch` and `manifestDeliveryState`.
+Even matching epochs and `APPLIED` only confirm the current manifest.
+An earlier node process may still hold a reservation if its shutdown was
+never confirmed. Report the route ID, epochs and readiness message for
+[ownership recovery](../getting-started/capacity-upgrades.md). Preserve
+the ledger. Before planned restarts, disable routes and wait for reservations
+to clear while the node is still connected.
+
+For a blocking `MEDIA` finding, check for an empty queue, missing
+files or incomplete preparation. A healthy node alone cannot establish
+playlist readiness. Recheck after resolving blockers. Confirm actual playback
+and destination receipt separately.

@@ -49,6 +49,11 @@ Source: docs/src/api/workflows.md
 
 Use `routes.allRoutes` to inspect route structure and presentation. Use `routes.setRoute` to create or update route identity and sources. Use `routes.setOutput` for output destinations.
 
+When creating a route, supply at least one source in `routeSources.sources`.
+An empty list can return `ROUTE_SOURCES_EMPTY`. For an RTMP push route,
+use a source with role `PRIMARY_LIVE` and input `{rtmpPush: {}}`.
+Query `routes.allRoutes` again to confirm the returned route ID.
+
 Key result payloads:
 
 - `RouteMutationResult { status, routeId }`
