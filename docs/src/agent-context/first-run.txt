@@ -4,12 +4,7 @@ Release reference: v26.4.1
 
 Scope: latest stable launcher; installer default verified locally
 
-## Provenance
-
-- docs/src/getting-started/quick-start.md — SHA-256 ce510d66e450b5255aa109bf7df1fb29e5767b269c7ba132e66e2ef71c254d8e
-- docs/src/release-manifest.json — SHA-256 2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518
-- install.sh — SHA-256 edebafac5462de0f0809b8012c1a9c58048ca353352986bd72e7ec5f38092ce7
-- scripts/generated-version-map.sh — SHA-256 6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4
+[Source hashes and content identity](manifest.json)
 
 ## Flow
 

@@ -2,7 +2,7 @@
   "agent-access": {
     "path": "agent-access.txt",
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
-    "sha256": "62151208c46f6383d65a4726a1602e77d1e2711416d39701eb805e279e54c320",
+    "sha256": "80e18f30527f19d7e8b5be93d9ada385528278c7ba31614b2099f2d6622cd212",
     "sources": {
       "docs/src/api/auth.md": "3524ee7cb4113bd403bc67201dfd4e2212a82ac416090ccbeffe10fa8aa9860a",
       "docs/src/api/errors.md": "58d5b9806244fe693637bfff1cd35f3edfb6147d191ddd4bea4f66f33479daa0",
@@ -16,10 +16,10 @@
   "diagnostics": {
     "path": "diagnostics.txt",
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
-    "sha256": "ac0734763293164635e711e9607662c5cc0e71e8e9779d75260e1feb00bd7ad6",
+    "sha256": "96d50380557ed2d61c88262ce60a152c7fb2ccfe8f2a02d5d69907c6135d8c07",
     "sources": {
       "docs/src/getting-started/monitoring.md": "06b1be2a1d8213436ab9bc8f65e3f19088858ad1459d21aa93856ddb6226e80e",
-      "docs/src/getting-started/troubleshooting.md": "7a6418ab52e809875d45b24f78a053592c0973a9f14f3bd75c27a5e0fca49b4e",
+      "docs/src/getting-started/troubleshooting.md": "72214ac3943b6f254dd2d205f2212042b29af55cb6b55bda9564b3ffe5092243",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
       "docs/src/user-guide/attention.md": "c7953c3be100e6f68e4f32dabd69a53945d65f932a5fd5e358b0bef6024a35b4",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
@@ -29,7 +29,7 @@
   "first-run": {
     "path": "first-run.txt",
     "scope": "latest stable launcher; installer default verified locally",
-    "sha256": "aed51a56a27ce1d867088337ad82a483085c906f947e53f18cf73ab6587c4294",
+    "sha256": "8ab3e3cc2e6e3c9749796f34dff68f34feda9ed3f2e4287a39dd6354dabc22e6",
     "sources": {
       "docs/src/getting-started/quick-start.md": "ce510d66e450b5255aa109bf7df1fb29e5767b269c7ba132e66e2ef71c254d8e",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
@@ -41,7 +41,7 @@
   "fleet-recovery": {
     "path": "fleet-recovery.txt",
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
-    "sha256": "1bdfda8bde795ba2e67d0efad73993a31c75fb52a10cfef1b8580b9fdf5caffa",
+    "sha256": "c9f34405f400b86a5df426a913f2c29a0957feae32ddbe6a56cfaec4fd7c7812",
     "sources": {
       "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
       "docs/src/api/workflows.md": "a41358efab33a60e0e010c9ca01378c3fc9182c6a10fb970083342226720c71b",
@@ -56,7 +56,7 @@
   "obs-desk": {
     "path": "obs-desk.txt",
     "scope": "edge documentation only; OBS runtime contracts unavailable in self-host",
-    "sha256": "e7e357a3262fa2d29b08e4687ee847ac145b493704faa6340b26f8bb6aef9914",
+    "sha256": "3d9c61e628d8a2aa4bc97cbded8c5faa804260e9a46eb62b5c04e8d6807ebd22",
     "sources": {
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
       "docs/src/user-guide/obs-desk.md": "ad1e08d032763b20861ac98e20c0ecc37c85ea376aee0e61ab2625c58ce184ee",
@@ -67,7 +67,7 @@
   "playlist-management": {
     "path": "playlist-management.txt",
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
-    "sha256": "d8cd9889ee4d53fe92179369b466be85dd75e5fe9b3c98103bccbbbb7e0ca8ae",
+    "sha256": "8e6de5100755a75cba450cb55f54ed526f724cc7adce1e5e3803049f677bb02b",
     "sources": {
       "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
       "docs/src/api/workflows.md": "a41358efab33a60e0e010c9ca01378c3fc9182c6a10fb970083342226720c71b",
@@ -82,7 +82,7 @@
   "route-setup": {
     "path": "route-setup.txt",
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
-    "sha256": "4bf0c3afb806ed848bd511e591d61016c38c5c965bbbc74ecdf388bff9c8275a",
+    "sha256": "405ee8904e08722c69cb82d365e1137125cb3f4f182f3344f01ec153eacf0e81",
     "sources": {
       "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
       "docs/src/api/workflows.md": "a41358efab33a60e0e010c9ca01378c3fc9182c6a10fb970083342226720c71b",

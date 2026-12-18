@@ -4,80 +4,13 @@ Release reference: v26.4.1
 
 Scope: checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
 
-## Provenance
-
-- docs/src/api/auth.md — SHA-256 3524ee7cb4113bd403bc67201dfd4e2212a82ac416090ccbeffe10fa8aa9860a
-- docs/src/api/errors.md — SHA-256 58d5b9806244fe693637bfff1cd35f3edfb6147d191ddd4bea4f66f33479daa0
-- docs/src/api/mcp.md — SHA-256 dd2be8d60281e5fd3a2c96a9d55e760d8c25d86fa03201594205fd10aa3d6e21
-- docs/src/api/workflows.md — SHA-256 a41358efab33a60e0e010c9ca01378c3fc9182c6a10fb970083342226720c71b
-- docs/src/release-manifest.json — SHA-256 2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518
-- scripts/generated-version-map.sh — SHA-256 6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4
+[Source hashes and content identity](manifest.json)
 
 ## Flow
 
 Source: docs/src/api/workflows.md
 
-# Automation Workflows
-
 Use a desired-state loop for automation: read the current state, calculate a change, apply a public mutation, then query again or subscribe until the expected state appears.
-
-## Route Desired State
-
-Use `routes.allRoutes` to inspect route structure and presentation. Use `routes.setRoute` to create or update route identity and sources. Use `routes.setOutput` for output destinations.
-
-Key result payloads:
-
-- `RouteMutationResult { status, routeId }`
-- `RouteSourceMutationResult { status, routeId, sourceId }`
-- `OutputMutationResult { status, routeId, outputId }`
-
-The executable `ensure-route-desired-state.ts` example in the Fluxomni source repo demonstrates this loop.
-
-## Route Controls
-
-Public route-control workflows include:
-
-- rotate or revoke a route-source publish credential
-- prefer or clear a route source
-- adjust source failover policy
-- enable, disable, reorder, or remove outputs
-
-The `manage-route-controls.ts` example covers these operations.
-
-## Playlists, Artifacts, And Settings
-
-Public automation can:
-
-- set playlist queue order
-- enable sequential playback
-- tag reusable library artifacts
-- export settings
-- import a controlled route spec
-
-Use `LibraryFile` rows as durable artifact catalog records. Runtime file-state rows are for observation and troubleshooting.
-
-The `manage-playlist-artifacts-settings-fleet.ts` example covers these flows.
-
-## Fleet Commands
-
-Fleet command mutations are special operator actions. Check the current node state before using them.
-
-Public commands:
-
-- `fleet.drainMediaNode(nodeId)`
-- `fleet.enterMediaNodeMaintenance(nodeId)`
-- `fleet.exitMediaNodeMaintenance(nodeId)`
-- `fleet.removeMediaNode(nodeId)`
-
-Always query `fleet.mediaNodes` before issuing a command. Check the target node, `state`, `operatorStateOverride`, `acceptsNewWork`, `assignedRouteCount`, and assigned route manifest delivery state.
-
-After a command, query `fleet.mediaNodes` again and check the result:
-
-- draining or maintenance nodes should stop accepting new work
-- exiting maintenance should clear `operatorStateOverride`
-- removing a node should remove it from `fleet.mediaNodes`
-
-Do not repeat Fleet commands rapidly. Read Fleet state again and check that it still meets the command's preconditions before retrying.
 
 Source: docs/src/api/mcp.md
 
@@ -97,3 +30,47 @@ The endpoint, scope, tool names and client IDs are deployment inputs. Examples i
 
 Follow [the normal maintenance procedure](../getting-started/capacity-upgrades.md) before recreating an existing control plane. This guide does not change media-node admission or publish ports.
 
+Source: docs/src/api/auth.md
+
+## Roles
+
+Automation uses the same role permissions as the UI:
+
+- **Admin** — full access to routes, artifacts, Fleet, settings, user management, export/import, and ownership assignment.
+- **Operator** — can manage visible routes, sources, outputs, playlists, and artifacts, plus self-service settings.
+- **Viewer** — read-only access to visible routes and system surfaces.
+
+Source: docs/src/api/auth.md
+
+## Session Expiry
+
+Session lifetime is controlled by the server `sessionTtlSeconds` setting. From 26.4.0, the default is 24 hours. Installations that already saved a TTL keep that value. A value of `0` or `null` disables expiry. Other values set the number of seconds from login until the in-memory session expires.
+
+Treat HTTP `401` or GraphQL `extensions.code: "UNAUTHORIZED"` as a signal to authenticate again using the configured mode. Issuer sessions and browser cookies have separate lifetimes; an expired cookie needs a new verified browser sign-in. Provider account changes do not independently revoke an already issued Fluxomni cookie; local revision changes, configured expiry or explicit local sign-out do.
+
+Use explicit [MCP client approval](../api/mcp.md#sign-in-and-approve-a-client) for read-only automation on an issuer-configured instance. Browser sign-in never creates that approval automatically.
+
+Source: docs/src/api/errors.md
+
+## Categories
+
+- `unauthenticated` — no valid session is attached. Log in again and retry.
+- `forbidden` — the session is valid, but the user role cannot access the resolver or object.
+- `validation` — the input shape or value is not acceptable.
+- `not_found` — the requested route, source, output, artifact, node, user, or settings target does not exist.
+- `conflict` — the requested state conflicts with current durable state, ownership, or command preconditions.
+- `persistence_failure` — saving persistent data failed.
+- `runtime_unavailable` — runtime state needed by the resolver is not readable right now.
+- `operation_rejected` — an exceptional operation, such as a Fleet command, was rejected or could not be safely applied.
+- `unknown` — the client could not classify the server code.
+
+Representative codes:
+
+- `UNAUTHORIZED` maps to `unauthenticated`.
+- `FORBIDDEN` maps to `forbidden`.
+- `INVALID_USERNAME`, `INVALID_SPEC`, `EMPTY_PASSWORD`, and status `400` map to `validation`.
+- `ROUTE_NOT_FOUND`, `FILE_NOT_FOUND`, `USER_NOT_FOUND`, and status `404` map to `not_found`.
+- `DUPLICATE_ROUTE_NAME`, `FIRST_USER_MUST_BE_ADMIN`, `LAST_ADMIN_REQUIRED`, and status `409` map to `conflict`.
+- `FILE_PERSISTENCE_FAILED`, `FILE_TAG_PERSISTENCE_FAILED`, and `USER_PERSISTENCE_FAILED` map to `persistence_failure`.
+- `PLAYLIST_RUNTIME_STATE_UNAVAILABLE` and `OUTPUT_RUNTIME_STATE_UNAVAILABLE` map to `runtime_unavailable`.
+- `STALE_ASSIGNMENT` and rejected Fleet command codes map to `operation_rejected`.

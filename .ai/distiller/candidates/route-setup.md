@@ -1,5 +1,5 @@
 {
-  "generator": "7048344ba627598a67edafca9a18bd4684b65aba78539f21b68e398546621ac0",
+  "generator": "de1a34e5d5e2c2707415c9063041bd7ff9e3244005a7169d3d4851afec8bf97e",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
     "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
@@ -48,20 +48,11 @@ Source: docs/src/user-guide/routes.md
 
 1. Start from the Routes page and use **+ New Route**.
 
-   ![The Routes page before opening the Create Route dialog](../images/user-guide/flows/create-route-1-open.jpg)
-
 2. Name the route and confirm the source/profile defaults.
-
-   ![The empty Create Route dialog](../images/user-guide/flows/create-route-2-dialog.jpg)
 
 3. Submit the form with **Create route**.
 
-   ![The Create Route dialog with route identity filled in](../images/user-guide/flows/create-route-3-identity.jpg)
-
 4. Confirm the created route appears in **Expanded** view.
-
-   ![The newly created route after the Create Route flow completes](../images/user-guide/flows/create-route-4-created.jpg)
-
 
 Source: docs/src/user-guide/routes.md
 
@@ -69,22 +60,15 @@ Source: docs/src/user-guide/routes.md
 
 1. Open the route workspace and switch to **Routing**.
 
-   ![The Routing tab with no outputs connected yet](../images/user-guide/flows/add-output-1-workspace.jpg)
-
 2. Click **+ Add output** to open the destination modal.
 
-   ![The Add output dialog with destination, label, preview URL, mix-ins, and import tools](../images/user-guide/flows/add-output-2-dialog.jpg)
-
 3. Enter the destination URL and an optional label, then save.
-
-   ![The Routing tab after a new output destination has been added](../images/user-guide/flows/add-output-3-added.jpg)
 
 The output dialog also supports:
 
 - **Preview URL** — an optional URL associated with that destination.
 - **Audio mix-ins** — extra MP3 or TeamSpeak audio sources mixed into the output.
 - **Import multiple destinations** — paste a list or JSON payload to add several outputs.
-
 
 Source: docs/src/api/workflows.md
 
@@ -99,4 +83,3 @@ Key result payloads:
 - `OutputMutationResult { status, routeId, outputId }`
 
 The executable `ensure-route-desired-state.ts` example in the Fluxomni source repo demonstrates this loop.
-

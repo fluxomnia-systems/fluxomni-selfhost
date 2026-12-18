@@ -1,5 +1,5 @@
 {
-  "generator": "7048344ba627598a67edafca9a18bd4684b65aba78539f21b68e398546621ac0",
+  "generator": "de1a34e5d5e2c2707415c9063041bd7ff9e3244005a7169d3d4851afec8bf97e",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
     "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
@@ -79,7 +79,6 @@ Also save standalone `node-secrets/` and the full installation's `control-secret
 
 DVR recordings in `data/dvr/` are optional backup data. Generated `data/srs-http/` media can be recreated.
 
-
 Source: docs/src/getting-started/backup.md
 
 ## Restore from backup
@@ -87,4 +86,3 @@ Source: docs/src/getting-started/backup.md
 Restore matching database, files, configuration and images through a separately reviewed recovery procedure. Stop all predecessor execution and deployment automation before restoring. Preserve the original backup and current runtime data until recovery is verified.
 
 Do not delete the capacity ledger, reset initialized state, or use the initial acknowledgement to discard reservations from a restored initialized database. Missing shutdown proof can keep ownership reserved and requires separate recovery work. The installer does not automate data rollback.
-

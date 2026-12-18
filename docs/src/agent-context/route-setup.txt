@@ -4,14 +4,7 @@ Release reference: v26.4.1
 
 Scope: checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
 
-## Provenance
-
-- docs/src/api/schema.graphql — SHA-256 9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1
-- docs/src/api/workflows.md — SHA-256 a41358efab33a60e0e010c9ca01378c3fc9182c6a10fb970083342226720c71b
-- docs/src/getting-started/first-stream.md — SHA-256 0e59d3b7e850f3d60ce4a26fd0fd1a6c3a8336c089a2b7135ddc2c88cccbefa6
-- docs/src/release-manifest.json — SHA-256 2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518
-- docs/src/user-guide/routes.md — SHA-256 50e7ca4c4197c16a35acb36d2b62ea6d0fca5cdd24fa2f166e1fa1fd69419130
-- scripts/generated-version-map.sh — SHA-256 6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4
+[Source hashes and content identity](manifest.json)
 
 ## Flow
 
@@ -21,20 +14,11 @@ Source: docs/src/user-guide/routes.md
 
 1. Start from the Routes page and use **+ New Route**.
 
-   ![The Routes page before opening the Create Route dialog](../images/user-guide/flows/create-route-1-open.jpg)
-
 2. Name the route and confirm the source/profile defaults.
-
-   ![The empty Create Route dialog](../images/user-guide/flows/create-route-2-dialog.jpg)
 
 3. Submit the form with **Create route**.
 
-   ![The Create Route dialog with route identity filled in](../images/user-guide/flows/create-route-3-identity.jpg)
-
 4. Confirm the created route appears in **Expanded** view.
-
-   ![The newly created route after the Create Route flow completes](../images/user-guide/flows/create-route-4-created.jpg)
-
 
 Source: docs/src/user-guide/routes.md
 
@@ -42,22 +26,15 @@ Source: docs/src/user-guide/routes.md
 
 1. Open the route workspace and switch to **Routing**.
 
-   ![The Routing tab with no outputs connected yet](../images/user-guide/flows/add-output-1-workspace.jpg)
-
 2. Click **+ Add output** to open the destination modal.
 
-   ![The Add output dialog with destination, label, preview URL, mix-ins, and import tools](../images/user-guide/flows/add-output-2-dialog.jpg)
-
 3. Enter the destination URL and an optional label, then save.
-
-   ![The Routing tab after a new output destination has been added](../images/user-guide/flows/add-output-3-added.jpg)
 
 The output dialog also supports:
 
 - **Preview URL** — an optional URL associated with that destination.
 - **Audio mix-ins** — extra MP3 or TeamSpeak audio sources mixed into the output.
 - **Import multiple destinations** — paste a list or JSON payload to add several outputs.
-
 
 Source: docs/src/api/workflows.md
 
@@ -72,4 +49,3 @@ Key result payloads:
 - `OutputMutationResult { status, routeId, outputId }`
 
 The executable `ensure-route-desired-state.ts` example in the Fluxomni source repo demonstrates this loop.
-

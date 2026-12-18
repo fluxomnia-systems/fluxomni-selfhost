@@ -9,7 +9,29 @@ import os
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-POLICY = {'first-run': ['docs/src/getting-started/quick-start.md', 'install.sh'], 'obs-desk': ['docs/src/user-guide/obs-desk.md'], 'diagnostics': ['docs/src/getting-started/troubleshooting.md', 'docs/src/getting-started/monitoring.md', 'docs/src/user-guide/attention.md'], 'playlist-management': ['docs/src/user-guide/routes.md', 'docs/src/user-guide/rundowns.md', 'docs/src/user-guide/artifacts.md', 'docs/src/api/workflows.md', 'docs/src/api/schema.graphql'], 'route-setup': ['docs/src/getting-started/first-stream.md', 'docs/src/user-guide/routes.md', 'docs/src/api/workflows.md', 'docs/src/api/schema.graphql'], 'fleet-recovery': ['docs/src/user-guide/fleet.md', 'docs/src/getting-started/capacity-upgrades.md', 'docs/src/getting-started/backup.md', 'docs/src/api/workflows.md', 'docs/src/api/schema.graphql'], 'agent-access': ['docs/src/api/mcp.md', 'docs/src/api/auth.md', 'docs/src/api/errors.md', 'docs/src/api/workflows.md']}
+POLICY = {'first-run': ['docs/src/getting-started/quick-start.md', 'install.sh'],
+ 'obs-desk': ['docs/src/user-guide/obs-desk.md'],
+ 'diagnostics': ['docs/src/getting-started/troubleshooting.md',
+                 'docs/src/getting-started/monitoring.md',
+                 'docs/src/user-guide/attention.md'],
+ 'playlist-management': ['docs/src/user-guide/routes.md',
+                         'docs/src/user-guide/rundowns.md',
+                         'docs/src/user-guide/artifacts.md',
+                         'docs/src/api/workflows.md',
+                         'docs/src/api/schema.graphql'],
+ 'route-setup': ['docs/src/getting-started/first-stream.md',
+                 'docs/src/user-guide/routes.md',
+                 'docs/src/api/workflows.md',
+                 'docs/src/api/schema.graphql'],
+ 'fleet-recovery': ['docs/src/user-guide/fleet.md',
+                    'docs/src/getting-started/capacity-upgrades.md',
+                    'docs/src/getting-started/backup.md',
+                    'docs/src/api/workflows.md',
+                    'docs/src/api/schema.graphql'],
+ 'agent-access': ['docs/src/api/mcp.md',
+                  'docs/src/api/auth.md',
+                  'docs/src/api/errors.md',
+                  'docs/src/api/workflows.md']}
 COMMON = {"docs/src/release-manifest.json", "scripts/generated-version-map.sh"}
 
 
@@ -75,6 +97,12 @@ def run():
                     errors.append(f"{name}: excerpt binding changed in {path}; author review required")
                     break
                 excerpt = matches[0]
+            # Keep operational text. Presentation assets belong to the full guide.
+            excerpt = re.sub(r"<video\b[^>]*>.*?</video>", "", excerpt, flags=re.S | re.I)
+            excerpt = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", excerpt)
+            excerpt = re.sub(r"^This video[^\n]*\n?", "", excerpt, flags=re.M)
+            excerpt = "\n".join(line.rstrip() for line in excerpt.splitlines())
+            excerpt = re.sub(r"\n{3,}", "\n\n", excerpt).strip()
             def relocate(match):
                 label, link = match.groups()
                 if "://" in link or link.startswith(("#", "/")):
@@ -134,9 +162,8 @@ def run():
         for name, (metadata, excerpts) in published.items():
             body = (f"# {name}\n\nRelease reference: {metadata['version']}\n\n"
                     f"Scope: {metadata['scope']}\n\n"
-                    "## Provenance\n\n"
-                    + "\n".join(f"- {path} — SHA-256 {value}" for path, value in metadata["sources"].items())
-                    + "\n\n## Flow\n\n" + "\n\n".join(excerpts) + "\n")
+                    "[Source hashes and content identity](manifest.json)\n\n"
+                    + "## Flow\n\n" + "\n\n".join(excerpts) + "\n")
             (destination / f"{name}.md").write_text(body)
             # Raw text is available to agents without HTML extraction.
             (destination / f"{name}.txt").write_text(body)

@@ -23,10 +23,23 @@
         "docs/src/release-manifest.json",
         "scripts/generated-version-map.sh"
       ],
-      "extracts": [
-        "Use OBS Desk to",
-        "The dock connects directly",
-        "Stop streaming and recording."
+      "sections": [
+        {
+          "source": "docs/src/user-guide/obs-desk.md",
+          "heading": "## Add the dock to OBS"
+        },
+        {
+          "source": "docs/src/user-guide/obs-desk.md",
+          "heading": "## Rehearse a cue"
+        },
+        {
+          "source": "docs/src/user-guide/obs-desk.md",
+          "heading": "## Reconnect and troubleshoot"
+        },
+        {
+          "source": "docs/src/user-guide/obs-desk.md",
+          "heading": "## Stream to a Route"
+        }
       ]
     },
     "diagnostics": {
@@ -59,6 +72,14 @@
         {
           "source": "docs/src/user-guide/attention.md",
           "heading": "## Next steps"
+        },
+        {
+          "source": "docs/src/getting-started/monitoring.md",
+          "heading": "## Fleet telemetry"
+        },
+        {
+          "source": "docs/src/user-guide/attention.md",
+          "heading": "## Mark an alert as known"
         }
       ]
     },
@@ -90,6 +111,10 @@
         {
           "source": "docs/src/api/workflows.md",
           "heading": "## Playlists, Artifacts, And Settings"
+        },
+        {
+          "source": "docs/src/user-guide/rundowns.md",
+          "heading": "## Create and save"
         }
       ],
       "contractFields": [
@@ -176,11 +201,23 @@
       "sections": [
         {
           "source": "docs/src/api/workflows.md",
-          "heading": "# Automation Workflows"
+          "anchor": "Use a desired-state loop"
         },
         {
           "source": "docs/src/api/mcp.md",
           "heading": "## Prepare the instance"
+        },
+        {
+          "source": "docs/src/api/auth.md",
+          "heading": "## Roles"
+        },
+        {
+          "source": "docs/src/api/auth.md",
+          "heading": "## Session Expiry"
+        },
+        {
+          "source": "docs/src/api/errors.md",
+          "heading": "## Categories"
         }
       ]
     }

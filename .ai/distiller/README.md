@@ -88,3 +88,16 @@ Promote requires current candidates and writes the reviewed docs artifact,
 plain-text copies, content hashes and a discovery index. Commit these files
 through normal review. Consumers need no checkout or generator execution.
 The API-specific docs/src/api/llms.txt keeps its existing meaning.
+
+## Content selection
+
+Distillates keep operational steps, preconditions, observations and verification.
+Video embeds, screenshot markup and video-introduction sentences stay in the
+human guides. The published manifest holds full hashes; individual flows link
+to it so provenance does not dominate the reading context.
+
+OBS context includes connection, rehearsal, stream setup and troubleshooting.
+Diagnostics includes node contact and the difference between acknowledging and
+resolving an alert. Agent access includes role, session and error handling.
+These are documentation extracts. Contract field checks do not prove UI or
+runtime behavior, and author review remains required.

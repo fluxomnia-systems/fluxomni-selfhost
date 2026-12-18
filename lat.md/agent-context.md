@@ -17,3 +17,7 @@ The CLI test covers stable reruns, topical source changes, stale candidates, sch
 ## Reviewed publication
 
 Maintainers promote current candidates into docs/src/agent-context. The docs site serves a text discovery index, per-flow plain text, readable Markdown and a hashed manifest. The AI guide is a top-level navigation section before the operator guide.
+
+## Operational text selection
+
+Distillation strips video embeds, screenshots and video-introduction sentences while retaining operational steps and text links. Published flows link to the provenance manifest. Regression checks retain OBS setup and playlist readiness preconditions.

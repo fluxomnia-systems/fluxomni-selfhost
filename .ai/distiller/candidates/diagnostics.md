@@ -1,9 +1,9 @@
 {
-  "generator": "7048344ba627598a67edafca9a18bd4684b65aba78539f21b68e398546621ac0",
+  "generator": "de1a34e5d5e2c2707415c9063041bd7ff9e3244005a7169d3d4851afec8bf97e",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
     "docs/src/getting-started/monitoring.md": "06b1be2a1d8213436ab9bc8f65e3f19088858ad1459d21aa93856ddb6226e80e",
-    "docs/src/getting-started/troubleshooting.md": "7a6418ab52e809875d45b24f78a053592c0973a9f14f3bd75c27a5e0fca49b4e",
+    "docs/src/getting-started/troubleshooting.md": "72214ac3943b6f254dd2d205f2212042b29af55cb6b55bda9564b3ffe5092243",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
     "docs/src/user-guide/attention.md": "c7953c3be100e6f68e4f32dabd69a53945d65f932a5fd5e358b0bef6024a35b4",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
@@ -29,6 +29,14 @@
       },
       {
         "heading": "## Next steps",
+        "source": "docs/src/user-guide/attention.md"
+      },
+      {
+        "heading": "## Fleet telemetry",
+        "source": "docs/src/getting-started/monitoring.md"
+      },
+      {
+        "heading": "## Mark an alert as known",
         "source": "docs/src/user-guide/attention.md"
       }
     ],
@@ -84,19 +92,28 @@ The check covers:
 
 For preparation limits, run `fluxomnictl preparation check`. It lists every failed host check, with a fix for each one.
 
-
 Source: docs/src/getting-started/troubleshooting.md
 
 ## Playlist File Errors
 
 Files in a route playlist show a signal integrity badge:
 
-- **REF** — the file matches the reference stream parameters. No issues.
+- **REF** — the file matches the reference stream parameters. Also check queue readiness and file availability on the assigned node.
 - **DIFF** — the file has different codec, resolution, or frame rate than the reference. This may cause brief glitches or quality changes during playback transitions.
 - **ERROR** — the file could not be probed. It may be corrupt, still downloading, or in an unsupported format.
 
-To fix DIFF warnings, re-encode files to match the reference parameters shown in the playlist status bar (codec, resolution, frame rate, audio channels).
+Inspect the route baseline and the file metadata before choosing a repair.
+For DIFF warnings, use the route's [Playback preparation](../user-guide/routes.md#playlist-programming)
+to prepare files for that baseline, or re-encode them to match its codec,
+resolution, frame rate and audio channels.
 
+For ERROR, check whether the file is still downloading and whether it is
+available on the assigned media node. Review its probe error before replacing
+the file. Open **Fleet** to inspect artifact distribution and node contact.
+
+After preparation or download completes, refresh the route readiness checklist
+for **Playlist**. Review the remaining findings before starting playback.
+Readiness checks preview placement and capacity rules. They do not start a stream.
 
 Source: docs/src/getting-started/troubleshooting.md
 
@@ -107,7 +124,6 @@ From your install directory:
 ```bash
 docker compose ps
 ```
-
 
 Source: docs/src/user-guide/attention.md
 
@@ -123,7 +139,6 @@ Each route or storage alert is marked **Critical** or **Attention**. Start with 
 
 When no active or known alert exists, the page shows **All clear**.
 
-
 Source: docs/src/user-guide/attention.md
 
 ## Next steps
@@ -132,3 +147,25 @@ Source: docs/src/user-guide/attention.md
 - [Fleet](../user-guide/fleet.md) — inspect media-node health and artifact distribution
 - [Artifacts](../user-guide/artifacts.md) — resolve storage limit and import issues
 - [Monitoring](../getting-started/monitoring.md) — set up health and telemetry monitoring
+
+Source: docs/src/getting-started/monitoring.md
+
+## Fleet telemetry
+
+The [Fleet](../user-guide/fleet.md) page shows per-node telemetry:
+
+- **Heartbeat** — time since the last heartbeat from each media node.
+  A heartbeat that stops advancing means Fleet has lost contact with that node.
+- **Worker** — active worker process count.
+- **Assignments** — number of routes placed on the node.
+- **Cache** — number of cached playlist files.
+- **Reachability** — whether the node is publicly reachable.
+- **Scheduling** — whether the node accepts new work.
+
+Source: docs/src/user-guide/attention.md
+
+## Mark an alert as known
+
+Use **Known** when an issue is understood and is being handled elsewhere. The alert moves to **Known issues** and no longer contributes to the sidebar urgency badge.
+
+Marking an alert as known does not repair the cause. Use **Restore** in **Known issues** to return it to the active alerts when it needs attention again.
