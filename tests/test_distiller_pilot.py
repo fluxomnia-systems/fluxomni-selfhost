@@ -50,6 +50,8 @@ class Pilot(unittest.TestCase):
             self.assertIn("Route readiness checklist", playlist)
             self.assertIn("must be idle", playlist)
             obs = (catalog_path.parent / "obs-desk.txt").read_text()
+            self.assertIn("Settings → Integrations", obs)
+            self.assertNotIn("Operate → OBS Desk", obs)
             self.assertIn("4455", obs)
             self.assertIn("Stop streaming and recording", obs)
             index = (root / "docs/src/llms.txt").read_text()
@@ -57,6 +59,16 @@ class Pilot(unittest.TestCase):
             for name in catalog:
                 self.assertIn(f"(agent-context/{name}.txt)", index)
                 self.assertIn(f"# {name}\n", full)
+            access = (catalog_path.parent / "agent-access.txt").read_text()
+            for artifact in (access, full):
+                for guarantee in (
+                    "Without browser OIDC, `/api/auth/login` accepts",
+                    "cannot create a password session in that mode",
+                    "MCP OAuth credentials work only at the configured MCP resource",
+                    "cannot authorize ordinary GraphQL or WebSocket requests",
+                    "does not provide an unattended GraphQL service-account credential",
+                ):
+                    self.assertIn(guarantee, artifact)
             self.assertIn("fluxomni_complete_link", full)
             self.assertIn("(agent-context/diagnostics.html#playlist-file-errors)", full)
             self.assertNotIn("](../", full)

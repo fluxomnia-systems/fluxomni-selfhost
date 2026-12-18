@@ -2,7 +2,7 @@
   "generator": "0a6d42e8bb1ecf30191f11aa954e2035a8d8093ca3344ae21182e349ef897b51",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
-    "docs/src/api/auth.md": "0577dd3f46b8a6b55aa448f1e3e6af4ea7dfb2b6d41d7d91b4dc503a0828b1ec",
+    "docs/src/api/auth.md": "dca2a06a6faa6e4b2a741a0d3879a679e90fa3b52b2ad81e51028674f0e99278",
     "docs/src/api/errors.md": "58d5b9806244fe693637bfff1cd35f3edfb6147d191ddd4bea4f66f33479daa0",
     "docs/src/api/mcp.md": "dd2be8d60281e5fd3a2c96a9d55e760d8c25d86fa03201594205fd10aa3d6e21",
     "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
@@ -21,6 +21,10 @@
     },
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
     "sections": [
+      {
+        "heading": "## Choose the authentication mode",
+        "source": "docs/src/api/auth.md"
+      },
       {
         "anchor": "Use `/api/auth/status`",
         "source": "docs/src/api/auth.md"
@@ -74,6 +78,18 @@
 - **Actions** — Complete the chosen sign-in and local approval process.
 - **Verify** — List visible routes and check readiness for one permitted route.
 - **Recovery** — If access fails, check the account, client approval and route scope before retrying.
+
+Source: docs/src/api/auth.md
+
+## Choose the authentication mode
+
+GraphQL HTTP and WebSocket requests use named-user browser sessions. The configured sign-in mode determines how those sessions are created.
+
+Without browser OIDC, `/api/auth/login` accepts the local username and password. Keep its returned `fluxomni_session` cookie and send it with GraphQL HTTP and WebSocket subscription requests.
+
+With browser OIDC configured, sign in through the configured issuer in the operator UI. `/api/auth/login` cannot create a password session in that mode. See [unified sign-in and account enrollment](../api/mcp.md#enroll-an-existing-local-account). The verified callback creates an opaque Fluxomni browser cookie; issuer email and role claims do not choose the local account or its permissions.
+
+MCP OAuth credentials work only at the configured MCP resource. They cannot authorize ordinary GraphQL or WebSocket requests. The public API does not provide an unattended GraphQL service-account credential for browser-OIDC installations. Use an explicitly approved read-only MCP connection for supported inspection; it is not a GraphQL credential.
 
 Source: docs/src/api/auth.md
 

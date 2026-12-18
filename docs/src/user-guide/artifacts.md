@@ -6,7 +6,7 @@ Artifacts are reusable source files and generated media assets that Fluxomni tra
 
 Open **Artifacts** in the sidebar to manage the shared source library.
 
-Use [OBS Desk](obs-desk.md#rehearse-a-cue) to prepare a Library photo or video and put it on air from OBS.
+Use [OBS Desk](obs-desk.md#rehearse-a-cue) to prepare a Library photo or video and put it on air from OBS. For the dock URL on Edge, see [Settings → Integrations](obs-desk.md#add-the-dock-to-obs).
 
 ![The Artifacts page showing the shared media library, filters, tags, and storage summary](../images/user-guide/artifacts.jpg)
 
