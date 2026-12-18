@@ -21,3 +21,7 @@ Maintainers promote current candidates into docs/src/agent-context. The docs sit
 ## Operational text selection
 
 Distillation strips video embeds, screenshots and video-introduction sentences while retaining operational steps and text links. Published flows link to the provenance manifest. Regression checks retain OBS setup and playlist readiness preconditions.
+
+## Published links
+
+Every readable flow is registered in the book summary. Static plain-text flows convert local Markdown links to published HTML paths and preserve anchors. Their catalog hashes cover the resulting plain text.

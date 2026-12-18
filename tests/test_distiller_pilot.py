@@ -41,6 +41,7 @@ class Pilot(unittest.TestCase):
             for name, entry in catalog.items():
                 text = (catalog_path.parent / entry["path"]).read_bytes()
                 self.assertEqual(hashlib.sha256(text).hexdigest(), entry["sha256"])
+                self.assertNotRegex(text, rb"\]\([^)]*\.md(?:#[^)]*)?\)")
                 self.assertNotIn(b"<video", text)
                 self.assertNotIn(b"<source", text)
                 self.assertNotIn(b"![", text)

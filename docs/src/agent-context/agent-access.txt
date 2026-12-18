@@ -28,7 +28,7 @@ You need:
 
 The endpoint, scope, tool names and client IDs are deployment inputs. Examples in this guide do not establish a default product catalog. Keep the two client IDs distinct.
 
-Follow [the normal maintenance procedure](../getting-started/capacity-upgrades.md) before recreating an existing control plane. This guide does not change media-node admission or publish ports.
+Follow [the normal maintenance procedure](../getting-started/capacity-upgrades.html) before recreating an existing control plane. This guide does not change media-node admission or publish ports.
 
 Source: docs/src/api/auth.md
 
@@ -48,7 +48,7 @@ Session lifetime is controlled by the server `sessionTtlSeconds` setting. From 2
 
 Treat HTTP `401` or GraphQL `extensions.code: "UNAUTHORIZED"` as a signal to authenticate again using the configured mode. Issuer sessions and browser cookies have separate lifetimes; an expired cookie needs a new verified browser sign-in. Provider account changes do not independently revoke an already issued Fluxomni cookie; local revision changes, configured expiry or explicit local sign-out do.
 
-Use explicit [MCP client approval](../api/mcp.md#sign-in-and-approve-a-client) for read-only automation on an issuer-configured instance. Browser sign-in never creates that approval automatically.
+Use explicit [MCP client approval](../api/mcp.html#sign-in-and-approve-a-client) for read-only automation on an issuer-configured instance. Browser sign-in never creates that approval automatically.
 
 Source: docs/src/api/errors.md
 

@@ -2,7 +2,7 @@
   "agent-access": {
     "path": "agent-access.txt",
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
-    "sha256": "80e18f30527f19d7e8b5be93d9ada385528278c7ba31614b2099f2d6622cd212",
+    "sha256": "9161f88c19f3158a6d7c2adb4ee13d9e04c7627e66394592f3ee78f1130d3eee",
     "sources": {
       "docs/src/api/auth.md": "3524ee7cb4113bd403bc67201dfd4e2212a82ac416090ccbeffe10fa8aa9860a",
       "docs/src/api/errors.md": "58d5b9806244fe693637bfff1cd35f3edfb6147d191ddd4bea4f66f33479daa0",
@@ -16,7 +16,7 @@
   "diagnostics": {
     "path": "diagnostics.txt",
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
-    "sha256": "96d50380557ed2d61c88262ce60a152c7fb2ccfe8f2a02d5d69907c6135d8c07",
+    "sha256": "355a138273b796f51f4bd791dcdf2e162f4eaa80c06947e143e6a3b87bc2c4b3",
     "sources": {
       "docs/src/getting-started/monitoring.md": "06b1be2a1d8213436ab9bc8f65e3f19088858ad1459d21aa93856ddb6226e80e",
       "docs/src/getting-started/troubleshooting.md": "72214ac3943b6f254dd2d205f2212042b29af55cb6b55bda9564b3ffe5092243",
@@ -56,7 +56,7 @@
   "obs-desk": {
     "path": "obs-desk.txt",
     "scope": "edge documentation only; OBS runtime contracts unavailable in self-host",
-    "sha256": "3d9c61e628d8a2aa4bc97cbded8c5faa804260e9a46eb62b5c04e8d6807ebd22",
+    "sha256": "f5546f05b86d7a811d24ab885abcd1eb79a1fa7e50cd85844ac3725e6e0dd1f3",
     "sources": {
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
       "docs/src/user-guide/obs-desk.md": "ad1e08d032763b20861ac98e20c0ecc37c85ea376aee0e61ab2625c58ce184ee",
@@ -67,7 +67,7 @@
   "playlist-management": {
     "path": "playlist-management.txt",
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
-    "sha256": "8e6de5100755a75cba450cb55f54ed526f724cc7adce1e5e3803049f677bb02b",
+    "sha256": "095f421c57f66cbfe66c8dabbb40ace911cf016ab5f193af786ac57a4bb57eea",
     "sources": {
       "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
       "docs/src/api/workflows.md": "a41358efab33a60e0e010c9ca01378c3fc9182c6a10fb970083342226720c71b",

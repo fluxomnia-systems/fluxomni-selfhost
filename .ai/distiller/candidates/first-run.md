@@ -1,5 +1,5 @@
 {
-  "generator": "de1a34e5d5e2c2707415c9063041bd7ff9e3244005a7169d3d4851afec8bf97e",
+  "generator": "e14b4fa1d3c442a307e8aa855f4b07984e5d665a61d82869ee2f630637355895",
   "scope": "latest stable launcher; installer default verified locally",
   "sources": {
     "docs/src/getting-started/quick-start.md": "ce510d66e450b5255aa109bf7df1fb29e5767b269c7ba132e66e2ef71c254d8e",

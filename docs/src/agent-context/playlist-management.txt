@@ -16,7 +16,7 @@ Switch the route workspace to **Playlist Playout** to manage file-based playout:
 
 - **Now playing** — current file, codec summary, progress, and transport controls.
 - **Queue status** — readiness, local-file count, mismatch warnings, and stream errors.
-- **Google Drive import** — load files from a Drive folder or file URL/ID, then start downloads to the assigned media node. Configure the required API key first in [Settings → Artifacts → Google Drive](../user-guide/settings.md#google-drive).
+- **Google Drive import** — load files from a Drive folder or file URL/ID, then start downloads to the assigned media node. Configure the required API key first in [Settings → Artifacts → Google Drive](../user-guide/settings.html#google-drive).
 - **File list** — codec metadata plus signal-integrity badges such as **REF**, **DIFF**, or **ERROR**.
 
 Source: docs/src/user-guide/routes.md
@@ -35,7 +35,7 @@ When playback is confirmed, **Edit playback time** opens the timestamp editor on
 
 The **Route readiness checklist** lists findings for the selected flow. Choose **Playlist**, **Live source**, or **Relay**, then use **Refresh readiness**. The checklist previews placement and capacity rules. It does not start streams.
 
-Saved program order lives on the [Rundowns](../user-guide/rundowns.md) page. Apply one saved revision from **Reusable rundown** in these playlist settings when the route is idle and has no schedule.
+Saved program order lives on the [Rundowns](../user-guide/rundowns.html) page. Apply one saved revision from **Reusable rundown** in these playlist settings when the route is idle and has no schedule.
 
 Source: docs/src/user-guide/rundowns.md
 
@@ -45,7 +45,7 @@ Apply from the route, not from the rundown editor. Open an idle route that has n
 
 The route must be idle, and its playlist must not have a schedule. Apply copies that exact saved revision into the route playlist.
 
-Later edits to the saved rundown do not change the route until you apply again. See [Playlist programming](../user-guide/routes.md#playlist-programming) for timing, stingers, and schedules on the route itself.
+Later edits to the saved rundown do not change the route until you apply again. See [Playlist programming](../user-guide/routes.html#playlist-programming) for timing, stingers, and schedules on the route itself.
 
 Source: docs/src/api/workflows.md
 

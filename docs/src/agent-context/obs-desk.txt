@@ -25,7 +25,7 @@ Source: docs/src/user-guide/obs-desk.md
 
 ## Rehearse a cue
 
-Try this off air first. In [Artifacts](../user-guide/artifacts.md), upload a JPEG, PNG or WebP image and a video. Check that your account can read both files.
+Try this off air first. In [Artifacts](../user-guide/artifacts.html), upload a JPEG, PNG or WebP image and a video. Check that your account can read both files.
 
 1. In OBS, put your presenter scene on **Program**. The dock uses this scene as **Studio**, the scene you return to.
 2. In the dock, choose **Split** and the **Presentation** preset. Search the Library and select **Prepare** on a photo. Check the dock preview. Program should still show your presenter.
@@ -47,17 +47,17 @@ Source: docs/src/user-guide/obs-desk.md
 
 - **Sign-in after a restart.** On a trusted computer, select **Keep me signed in on this device** at local sign-in. The server session can still expire.
 - **OBS connection after a restart.** Select **Remember on this device** when connecting. The OBS password stays in this browser profile after Fluxomni sign-out. Use **Forget OBS connection** in the dock’s OBS settings to remove it.
-- **No connection.** Check the local WebSocket port and password. If the dock URL does not load, check the frontend address and [HTTPS configuration](../getting-started/reverse-proxy.md).
+- **No connection.** Check the local WebSocket port and password. If the dock URL does not load, check the frontend address and [HTTPS configuration](../getting-started/reverse-proxy.html).
 - **Missing media or an expired link.** Check file access in Artifacts and prepare the file again. OBS needs to reach the Fluxomni frontend to load the media.
 
 Source: docs/src/user-guide/obs-desk.md
 
 ## Stream to a Route
 
-You can rehearse or record without applying a Route. To stream, first [create a Route](../user-guide/routes.md) with an enabled RTMP push source.
+You can rehearse or record without applying a Route. To stream, first [create a Route](../user-guide/routes.html) with an enabled RTMP push source.
 
 1. Stop streaming and recording. Check the active OBS profile and the Route's downstream outputs.
 2. In **Fluxomni Route**, choose the Route and its RTMP source. Select **Apply to OBS**. This replaces the stream service, server and key in the active OBS profile.
 3. Select **Start Streaming** in OBS. **Receiving** means Fluxomni sees the incoming stream. Open the selected Route from the dock to check individual destinations.
 
-For manual setup or a different protocol, see [First Stream](../getting-started/first-stream.md#publish-from-obs).
+For manual setup or a different protocol, see [First Stream](../getting-started/first-stream.html#publish-from-obs).

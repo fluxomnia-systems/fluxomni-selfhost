@@ -59,7 +59,7 @@ Files in a route playlist show a signal integrity badge:
 - **ERROR** — the file could not be probed. It may be corrupt, still downloading, or in an unsupported format.
 
 Inspect the route baseline and the file metadata before choosing a repair.
-For DIFF warnings, use the route's [Playback preparation](../user-guide/routes.md#playlist-programming)
+For DIFF warnings, use the route's [Playback preparation](../user-guide/routes.html#playlist-programming)
 to prepare files for that baseline, or re-encode them to match its codec,
 resolution, frame rate and audio channels.
 
@@ -99,16 +99,16 @@ Source: docs/src/user-guide/attention.md
 
 ## Next steps
 
-- [Routes](../user-guide/routes.md) — inspect route inputs, outputs, runtime state, and playback
-- [Fleet](../user-guide/fleet.md) — inspect media-node health and artifact distribution
-- [Artifacts](../user-guide/artifacts.md) — resolve storage limit and import issues
-- [Monitoring](../getting-started/monitoring.md) — set up health and telemetry monitoring
+- [Routes](../user-guide/routes.html) — inspect route inputs, outputs, runtime state, and playback
+- [Fleet](../user-guide/fleet.html) — inspect media-node health and artifact distribution
+- [Artifacts](../user-guide/artifacts.html) — resolve storage limit and import issues
+- [Monitoring](../getting-started/monitoring.html) — set up health and telemetry monitoring
 
 Source: docs/src/getting-started/monitoring.md
 
 ## Fleet telemetry
 
-The [Fleet](../user-guide/fleet.md) page shows per-node telemetry:
+The [Fleet](../user-guide/fleet.html) page shows per-node telemetry:
 
 - **Heartbeat** — time since the last heartbeat from each media node.
   A heartbeat that stops advancing means Fleet has lost contact with that node.

@@ -166,9 +166,18 @@ def run():
                     + "## Flow\n\n" + "\n\n".join(excerpts) + "\n")
             (destination / f"{name}.md").write_text(body)
             # Raw text is available to agents without HTML extraction.
-            (destination / f"{name}.txt").write_text(body)
+            def published_link(match):
+                label, link = match.groups()
+                if "://" in link or link.startswith(("#", "/")):
+                    return match.group(0)
+                page, separator, anchor = link.partition("#")
+                if page.endswith(".md"):
+                    page = page[:-3] + ".html"
+                return f"[{label}]({page}{separator}{anchor})"
+            plain_text = re.sub(r"\[([^\]]*)\]\(([^)]+)\)", published_link, body)
+            (destination / f"{name}.txt").write_text(plain_text)
             catalog[name] = {"path": f"{name}.txt", "version": metadata["version"],
-                             "scope": metadata["scope"], "sha256": digest(body.encode()),
+                             "scope": metadata["scope"], "sha256": digest(plain_text.encode()),
                              "sources": metadata["sources"]}
             index.append(f"- [{name}]({name}.md) · [plain text]({name}.txt)")
         (destination / "index.md").write_text("\n".join(index) + "\n")
