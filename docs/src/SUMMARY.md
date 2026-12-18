@@ -34,7 +34,6 @@
   - [Error Handling](api/errors.md)
   - [Workflows](api/workflows.md)
 
-
 ## Operate Fluxomni
 
 - [User Guide](user-guide/overview.md)
@@ -71,7 +70,6 @@
   - [Distributed fleet with regional failover](scenarios/distributed-fleet.md)
   - [Artifact library for playout assets](scenarios/artifact-library.md)
   - [One feed to many destinations](scenarios/power-creator.md)
-
 
 ## Product Updates
 
