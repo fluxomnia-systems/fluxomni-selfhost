@@ -6,6 +6,7 @@
 
 ## Start Here
 
+- [Start with AI](ai/overview.md)
 - [Quick Start](getting-started/quick-start.md)
 - [First Stream](getting-started/first-stream.md)
 - [Deployment](deployment/overview.md)
@@ -16,15 +17,14 @@
 
 ## Work with AI agents
 
-- [Use Fluxomni with an AI agent](ai/overview.md)
-  - [Published operator context](agent-context/index.md)
-    - [First launch](agent-context/first-run.md)
-    - [OBS Desk](agent-context/obs-desk.md)
-    - [Diagnostics](agent-context/diagnostics.md)
-    - [Playlist management](agent-context/playlist-management.md)
-    - [Route setup](agent-context/route-setup.md)
-    - [Fleet recovery](agent-context/fleet-recovery.md)
-    - [Agent access](agent-context/agent-access.md)
+- [Published operator context](agent-context/index.md)
+  - [First launch](agent-context/first-run.md)
+  - [OBS Desk](agent-context/obs-desk.md)
+  - [Diagnostics](agent-context/diagnostics.md)
+  - [Playlist management](agent-context/playlist-management.md)
+  - [Route setup](agent-context/route-setup.md)
+  - [Fleet recovery](agent-context/fleet-recovery.md)
+  - [Agent access](agent-context/agent-access.md)
 - [API Automation](api/overview.md)
   - [Authentication](api/auth.md)
   - [Native MCP Access](api/mcp.md)

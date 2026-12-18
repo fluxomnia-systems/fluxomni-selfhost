@@ -8,6 +8,13 @@ Scope: edge documentation only; OBS runtime contracts unavailable in self-host
 
 ## Flow
 
+- **Purpose** — Rehearse a cue in OBS Desk
+- **Prerequisites** — OBS WebSocket authentication and Library access.
+- **Inspect** — Check the local port, presenter scene and active OBS profile.
+- **Actions** — Prepare a clip off air, then use Take and Return.
+- **Verify** — Confirm Program returns to the presenter and check the mixer.
+- **Recovery** — Check the dock URL and local connection. Prepare again after a manual preview change.
+
 Source: docs/src/user-guide/obs-desk.md
 
 ## Add the dock to OBS

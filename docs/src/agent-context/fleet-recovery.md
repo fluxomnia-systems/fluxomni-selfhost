@@ -8,6 +8,13 @@ Scope: checkout docs; verify running installation version before applying change
 
 ## Flow
 
+- **Purpose** — Review node maintenance and recovery
+- **Prerequisites** — Authorized operator access and a matching backup for restore.
+- **Inspect** — Check node identity, assigned routes and whether it accepts new work.
+- **Actions** — Use the applicable Fleet command after checking its preconditions.
+- **Verify** — Query the same node again and compare its state with the intended change.
+- **Recovery** — Recheck state before retrying. Preserve the capacity ledger and original backup.
+
 Source: docs/src/api/workflows.md
 
 ## Fleet Commands

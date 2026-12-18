@@ -101,3 +101,8 @@ Diagnostics includes node contact and the difference between acknowledging and
 resolving an alert. Agent access includes role, session and error handling.
 These are documentation extracts. Contract field checks do not prove UI or
 runtime behavior, and author review remains required.
+
+Promotion also writes the book's llms.txt and llms-full.txt. Review the
+manifest's guide entries against the selected sources whenever a topic changes.
+These short checklists are written by maintainers. The generator includes them
+in candidate review and rebases combined text links to the book root.

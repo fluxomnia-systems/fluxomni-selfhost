@@ -1,5 +1,5 @@
 {
-  "generator": "e14b4fa1d3c442a307e8aa855f4b07984e5d665a61d82869ee2f630637355895",
+  "generator": "0a6d42e8bb1ecf30191f11aa954e2035a8d8093ca3344ae21182e349ef897b51",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
     "docs/src/getting-started/monitoring.md": "06b1be2a1d8213436ab9bc8f65e3f19088858ad1459d21aa93856ddb6226e80e",
@@ -9,6 +9,14 @@
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {
+    "guide": {
+      "Actions": "Check service state, node contact and file readiness for the affected route.",
+      "Inspect": "Identify the target and review Critical alerts first.",
+      "Prerequisites": "Access to Attention or the affected host.",
+      "Purpose": "Find the cause of an alert",
+      "Recovery": "If the issue persists, report the failed check and affected resource. Marking it Known only acknowledges it.",
+      "Verify": "Refresh readiness and check whether the original alert persists."
+    },
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
     "sections": [
       {
@@ -51,6 +59,13 @@
   },
   "version": "v26.4.1"
 }
+
+- **Purpose** — Find the cause of an alert
+- **Prerequisites** — Access to Attention or the affected host.
+- **Inspect** — Identify the target and review Critical alerts first.
+- **Actions** — Check service state, node contact and file readiness for the affected route.
+- **Verify** — Refresh readiness and check whether the original alert persists.
+- **Recovery** — If the issue persists, report the failed check and affected resource. Marking it Known only acknowledges it.
 
 Source: docs/src/getting-started/troubleshooting.md
 

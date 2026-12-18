@@ -25,3 +25,7 @@ Distillation strips video embeds, screenshots and video-introduction sentences w
 ## Published links
 
 Every readable flow is registered in the book summary. Static plain-text flows convert local Markdown links to published HTML paths and preserve anchors. Their catalog hashes cover the resulting plain text.
+
+## Agent onboarding
+
+The homepage and Start with AI share a prompt. Promotion publishes a relative task index and complete text at the book root. Each flow combines a reviewed checklist with selected source excerpts. Connect and native MCP are inspection paths.

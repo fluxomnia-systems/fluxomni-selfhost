@@ -9,7 +9,7 @@ import os
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-POLICY = {'first-run': ['docs/src/getting-started/quick-start.md', 'install.sh'],
+POLICY = {'first-run': ['docs/src/getting-started/quick-start.md', 'install.sh', 'docs/src/getting-started/first-stream.md'],
  'obs-desk': ['docs/src/user-guide/obs-desk.md'],
  'diagnostics': ['docs/src/getting-started/troubleshooting.md',
                  'docs/src/getting-started/monitoring.md',
@@ -28,7 +28,7 @@ POLICY = {'first-run': ['docs/src/getting-started/quick-start.md', 'install.sh']
                     'docs/src/getting-started/backup.md',
                     'docs/src/api/workflows.md',
                     'docs/src/api/schema.graphql'],
- 'agent-access': ['docs/src/api/mcp.md',
+ 'agent-access': ['docs/src/api/mcp.md', 'docs/src/getting-started/connect.md',
                   'docs/src/api/auth.md',
                   'docs/src/api/errors.md',
                   'docs/src/api/workflows.md']}
@@ -70,7 +70,9 @@ def run():
         if name == "first-run" and b'version="${FLUXOMNI_VERSION:-${saved_version:-latest}}"' not in sources["install.sh"]:
             errors.append(f"{name}: installer default contract changed; review first-run guidance against install.sh")
             continue
-        excerpts = []
+        guide = topic["guide"]
+        excerpts = ["\n".join(f"- **{key}** — {guide[key]}" for key in
+                              ("Purpose", "Prerequisites", "Inspect", "Actions", "Verify", "Recovery"))]
         selections = topic.get("sections", [])
         if not selections:
             selections = [{"source": doc, "anchor": anchor} for anchor in topic["extracts"]]
@@ -159,6 +161,14 @@ def run():
                  "Maintainers generate candidates and review their diff before promoting them.",
                  "Consumers read these published files directly.", ""]
         catalog = {}
+        discovery = ["# Fluxomni operator context", "",
+                     "Use the documentation version matching the installation. Edge may include unreleased features.",
+                     "Connect and native MCP provide read access. Verify changes through an authorized interface.", "",
+                     "- [Start with AI](ai/overview.html)",
+                     "- [Copyable prompt](ai/prompt.txt)",
+                     "- [All flows](llms-full.txt)",
+                     "- [API metadata](api/llms.txt)", ""]
+        combined = []
         for name, (metadata, excerpts) in published.items():
             body = (f"# {name}\n\nRelease reference: {metadata['version']}\n\n"
                     f"Scope: {metadata['scope']}\n\n"
@@ -176,10 +186,20 @@ def run():
                 return f"[{label}]({page}{separator}{anchor})"
             plain_text = re.sub(r"\[([^\]]*)\]\(([^)]+)\)", published_link, body)
             (destination / f"{name}.txt").write_text(plain_text)
+            purpose = metadata["topic"]["guide"]["Purpose"]
+            discovery.append(f"- [{purpose}](agent-context/{name}.txt)")
+            def root_link(match):
+                label, link = match.groups()
+                if "://" in link or link.startswith(("#", "/")):
+                    return match.group(0)
+                return f"[{label}]({os.path.normpath('agent-context/' + link)})"
+            combined.append(re.sub(r"\[([^\]]*)\]\(([^)]+)\)", root_link, plain_text))
             catalog[name] = {"path": f"{name}.txt", "version": metadata["version"],
                              "scope": metadata["scope"], "sha256": digest(plain_text.encode()),
                              "sources": metadata["sources"]}
             index.append(f"- [{name}]({name}.md) · [plain text]({name}.txt)")
+        (destination.parent / "llms.txt").write_text("\n".join(discovery) + "\n")
+        (destination.parent / "llms-full.txt").write_text("\n".join(combined))
         (destination / "index.md").write_text("\n".join(index) + "\n")
         (destination / "manifest.json").write_text(json.dumps(catalog, sort_keys=True, indent=2) + "\n")
         (destination / "llms.txt").write_text(

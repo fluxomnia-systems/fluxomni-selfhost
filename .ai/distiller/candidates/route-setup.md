@@ -1,5 +1,5 @@
 {
-  "generator": "e14b4fa1d3c442a307e8aa855f4b07984e5d665a61d82869ee2f630637355895",
+  "generator": "0a6d42e8bb1ecf30191f11aa954e2035a8d8093ca3344ae21182e349ef897b51",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
     "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
@@ -14,6 +14,14 @@
       "setRoute",
       "setOutput"
     ],
+    "guide": {
+      "Actions": "Create the route and add the destination. Publish from the encoder.",
+      "Inspect": "Check existing routes and the intended source and output.",
+      "Prerequisites": "A source and destination with valid publishing credentials.",
+      "Purpose": "Send a live source to an output",
+      "Recovery": "Check Attention and the assigned node if the stream fails.",
+      "Verify": "Confirm LIVE, expected playback and receipt at the destination."
+    },
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
     "sections": [
       {
@@ -27,6 +35,10 @@
       {
         "heading": "## Route Desired State",
         "source": "docs/src/api/workflows.md"
+      },
+      {
+        "heading": "## Verify the stream",
+        "source": "docs/src/getting-started/first-stream.md"
       }
     ],
     "sources": [
@@ -41,6 +53,13 @@
   },
   "version": "v26.4.1"
 }
+
+- **Purpose** — Send a live source to an output
+- **Prerequisites** — A source and destination with valid publishing credentials.
+- **Inspect** — Check existing routes and the intended source and output.
+- **Actions** — Create the route and add the destination. Publish from the encoder.
+- **Verify** — Confirm LIVE, expected playback and receipt at the destination.
+- **Recovery** — Check Attention and the assigned node if the stream fails.
 
 Source: docs/src/user-guide/routes.md
 
@@ -83,3 +102,16 @@ Key result payloads:
 - `OutputMutationResult { status, routeId, outputId }`
 
 The executable `ensure-route-desired-state.ts` example in the Fluxomni source repo demonstrates this loop.
+
+Source: docs/src/getting-started/first-stream.md
+
+## Verify the stream
+
+Check the following before using the route in production:
+
+- The route header shows **LIVE**.
+- The **Live playback** panel shows **LIVE** and the expected outgoing stream when a playback URL is available.
+- The destination has received the expected stream.
+- [Attention](../user-guide/attention.md) has no active Critical alert for the route or its media node.
+
+The [Routes guide](../user-guide/routes.md) explains the workspace, output states, preview, playlists, and route-level alerts in more detail.

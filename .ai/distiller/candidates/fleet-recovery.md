@@ -1,5 +1,5 @@
 {
-  "generator": "e14b4fa1d3c442a307e8aa855f4b07984e5d665a61d82869ee2f630637355895",
+  "generator": "0a6d42e8bb1ecf30191f11aa954e2035a8d8093ca3344ae21182e349ef897b51",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
     "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
@@ -17,6 +17,14 @@
       "exitMediaNodeMaintenance",
       "removeMediaNode"
     ],
+    "guide": {
+      "Actions": "Use the applicable Fleet command after checking its preconditions.",
+      "Inspect": "Check node identity, assigned routes and whether it accepts new work.",
+      "Prerequisites": "Authorized operator access and a matching backup for restore.",
+      "Purpose": "Review node maintenance and recovery",
+      "Recovery": "Recheck state before retrying. Preserve the capacity ledger and original backup.",
+      "Verify": "Query the same node again and compare its state with the intended change."
+    },
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
     "sections": [
       {
@@ -45,6 +53,13 @@
   },
   "version": "v26.4.1"
 }
+
+- **Purpose** — Review node maintenance and recovery
+- **Prerequisites** — Authorized operator access and a matching backup for restore.
+- **Inspect** — Check node identity, assigned routes and whether it accepts new work.
+- **Actions** — Use the applicable Fleet command after checking its preconditions.
+- **Verify** — Query the same node again and compare its state with the intended change.
+- **Recovery** — Recheck state before retrying. Preserve the capacity ledger and original backup.
 
 Source: docs/src/api/workflows.md
 

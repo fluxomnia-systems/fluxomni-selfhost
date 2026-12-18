@@ -8,6 +8,13 @@ Scope: checkout docs; verify running installation version before applying change
 
 ## Flow
 
+- **Purpose** — Prepare a playlist for playout
+- **Prerequisites** — Library media and access to the target route.
+- **Inspect** — Check queue order, file availability, baseline and active schedule.
+- **Actions** — Prepare mismatched files. Apply a saved rundown only on an idle, unscheduled route.
+- **Verify** — Refresh Playlist readiness and verify the next start and time zone.
+- **Recovery** — For DIFF or ERROR, follow [playlist diagnostics](diagnostics.md#playlist-file-errors).
+
 Source: docs/src/user-guide/routes.md
 
 ### Playlist

@@ -1,5 +1,5 @@
 {
-  "generator": "e14b4fa1d3c442a307e8aa855f4b07984e5d665a61d82869ee2f630637355895",
+  "generator": "0a6d42e8bb1ecf30191f11aa954e2035a8d8093ca3344ae21182e349ef897b51",
   "scope": "edge documentation only; OBS runtime contracts unavailable in self-host",
   "sources": {
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
@@ -7,6 +7,14 @@
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {
+    "guide": {
+      "Actions": "Prepare a clip off air, then use Take and Return.",
+      "Inspect": "Check the local port, presenter scene and active OBS profile.",
+      "Prerequisites": "OBS WebSocket authentication and Library access.",
+      "Purpose": "Rehearse a cue in OBS Desk",
+      "Recovery": "Check the dock URL and local connection. Prepare again after a manual preview change.",
+      "Verify": "Confirm Program returns to the presenter and check the mixer."
+    },
     "scope": "edge documentation only; OBS runtime contracts unavailable in self-host",
     "sections": [
       {
@@ -35,6 +43,13 @@
   },
   "version": "v26.4.1"
 }
+
+- **Purpose** — Rehearse a cue in OBS Desk
+- **Prerequisites** — OBS WebSocket authentication and Library access.
+- **Inspect** — Check the local port, presenter scene and active OBS profile.
+- **Actions** — Prepare a clip off air, then use Take and Return.
+- **Verify** — Confirm Program returns to the presenter and check the mixer.
+- **Recovery** — Check the dock URL and local connection. Prepare again after a manual preview change.
 
 Source: docs/src/user-guide/obs-desk.md
 

@@ -1,5 +1,5 @@
 {
-  "generator": "e14b4fa1d3c442a307e8aa855f4b07984e5d665a61d82869ee2f630637355895",
+  "generator": "0a6d42e8bb1ecf30191f11aa954e2035a8d8093ca3344ae21182e349ef897b51",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
     "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
@@ -17,6 +17,14 @@
       "startSequentialPlayback",
       "stopSequentialPlayback"
     ],
+    "guide": {
+      "Actions": "Prepare mismatched files. Apply a saved rundown only on an idle, unscheduled route.",
+      "Inspect": "Check queue order, file availability, baseline and active schedule.",
+      "Prerequisites": "Library media and access to the target route.",
+      "Purpose": "Prepare a playlist for playout",
+      "Recovery": "For DIFF or ERROR, follow [playlist diagnostics](diagnostics.md#playlist-file-errors).",
+      "Verify": "Refresh Playlist readiness and verify the next start and time zone."
+    },
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
     "sections": [
       {
@@ -53,6 +61,13 @@
   },
   "version": "v26.4.1"
 }
+
+- **Purpose** — Prepare a playlist for playout
+- **Prerequisites** — Library media and access to the target route.
+- **Inspect** — Check queue order, file availability, baseline and active schedule.
+- **Actions** — Prepare mismatched files. Apply a saved rundown only on an idle, unscheduled route.
+- **Verify** — Refresh Playlist readiness and verify the next start and time zone.
+- **Recovery** — For DIFF or ERROR, follow [playlist diagnostics](diagnostics.md#playlist-file-errors).
 
 Source: docs/src/user-guide/routes.md
 

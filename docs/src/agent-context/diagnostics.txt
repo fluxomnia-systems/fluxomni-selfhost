@@ -8,6 +8,13 @@ Scope: checkout docs; verify running installation version before applying change
 
 ## Flow
 
+- **Purpose** — Find the cause of an alert
+- **Prerequisites** — Access to Attention or the affected host.
+- **Inspect** — Identify the target and review Critical alerts first.
+- **Actions** — Check service state, node contact and file readiness for the affected route.
+- **Verify** — Refresh readiness and check whether the original alert persists.
+- **Recovery** — If the issue persists, report the failed check and affected resource. Marking it Known only acknowledges it.
+
 Source: docs/src/getting-started/troubleshooting.md
 
 ## Installation Health Check (Doctor)

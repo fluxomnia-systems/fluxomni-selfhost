@@ -8,6 +8,13 @@ Scope: checkout docs; verify running installation version before applying change
 
 ## Flow
 
+- **Purpose** — Send a live source to an output
+- **Prerequisites** — A source and destination with valid publishing credentials.
+- **Inspect** — Check existing routes and the intended source and output.
+- **Actions** — Create the route and add the destination. Publish from the encoder.
+- **Verify** — Confirm LIVE, expected playback and receipt at the destination.
+- **Recovery** — Check Attention and the assigned node if the stream fails.
+
 Source: docs/src/user-guide/routes.md
 
 ### Step-by-step: create a route
@@ -49,3 +56,16 @@ Key result payloads:
 - `OutputMutationResult { status, routeId, outputId }`
 
 The executable `ensure-route-desired-state.ts` example in the Fluxomni source repo demonstrates this loop.
+
+Source: docs/src/getting-started/first-stream.md
+
+## Verify the stream
+
+Check the following before using the route in production:
+
+- The route header shows **LIVE**.
+- The **Live playback** panel shows **LIVE** and the expected outgoing stream when a playback URL is available.
+- The destination has received the expected stream.
+- [Attention](../user-guide/attention.html) has no active Critical alert for the route or its media node.
+
+The [Routes guide](../user-guide/routes.html) explains the workspace, output states, preview, playlists, and route-level alerts in more detail.

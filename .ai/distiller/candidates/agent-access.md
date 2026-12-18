@@ -1,20 +1,37 @@
 {
-  "generator": "e14b4fa1d3c442a307e8aa855f4b07984e5d665a61d82869ee2f630637355895",
+  "generator": "0a6d42e8bb1ecf30191f11aa954e2035a8d8093ca3344ae21182e349ef897b51",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
     "docs/src/api/auth.md": "3524ee7cb4113bd403bc67201dfd4e2212a82ac416090ccbeffe10fa8aa9860a",
     "docs/src/api/errors.md": "58d5b9806244fe693637bfff1cd35f3edfb6147d191ddd4bea4f66f33479daa0",
     "docs/src/api/mcp.md": "dd2be8d60281e5fd3a2c96a9d55e760d8c25d86fa03201594205fd10aa3d6e21",
     "docs/src/api/workflows.md": "a41358efab33a60e0e010c9ca01378c3fc9182c6a10fb970083342226720c71b",
+    "docs/src/getting-started/connect.md": "fdbc6622342b16b71fa949f9c7caa856f8e4a007404c43084ba1e7e65b62e651",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {
+    "guide": {
+      "Actions": "Complete the chosen sign-in and local approval process.",
+      "Inspect": "Choose Connect or direct native MCP. Confirm the installation and account.",
+      "Prerequisites": "A named account and an approved MCP client. Connect requires public HTTPS.",
+      "Purpose": "Connect an agent for read access",
+      "Recovery": "If access fails, check the account, client approval and route scope before retrying.",
+      "Verify": "List visible routes and check readiness for one permitted route."
+    },
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
     "sections": [
       {
-        "anchor": "Use a desired-state loop",
-        "source": "docs/src/api/workflows.md"
+        "heading": "## Register the Installation",
+        "source": "docs/src/getting-started/connect.md"
+      },
+      {
+        "heading": "## Connect an AI agent",
+        "source": "docs/src/getting-started/connect.md"
+      },
+      {
+        "heading": "## Troubleshooting",
+        "source": "docs/src/getting-started/connect.md"
       },
       {
         "heading": "## Prepare the instance",
@@ -39,16 +56,66 @@
       "docs/src/api/errors.md",
       "docs/src/api/workflows.md",
       "docs/src/release-manifest.json",
-      "scripts/generated-version-map.sh"
+      "scripts/generated-version-map.sh",
+      "docs/src/getting-started/connect.md"
     ],
     "version": "v26.4.1"
   },
   "version": "v26.4.1"
 }
 
-Source: docs/src/api/workflows.md
+- **Purpose** — Connect an agent for read access
+- **Prerequisites** — A named account and an approved MCP client. Connect requires public HTTPS.
+- **Inspect** — Choose Connect or direct native MCP. Confirm the installation and account.
+- **Actions** — Complete the chosen sign-in and local approval process.
+- **Verify** — List visible routes and check readiness for one permitted route.
+- **Recovery** — If access fails, check the account, client approval and route scope before retrying.
 
-Use a desired-state loop for automation: read the current state, calculate a change, apply a public mutation, then query again or subscribe until the expected state appears.
+Source: docs/src/getting-started/connect.md
+
+## Register the Installation
+
+1. Sign in as a named local Admin and open **Settings → Connected apps**.
+2. Select **Start registration**. The browser opens the configured Connect portal; no registration JSON needs copying.
+3. Sign in through your invited Connect email account and select **Continue registration**.
+4. Back on the Installation, review the exact Connect account and select **Confirm Connect account**.
+5. The browser returns to Connect and completes the signed acknowledgment. Wait for **Installation registered**.
+
+Keep the same local browser session until confirmation. Registration establishes the owner only; it does not approve any AI client, even for an Admin.
+
+Source: docs/src/getting-started/connect.md
+
+## Connect an AI agent
+
+Use any AI agent that supports remote MCP over HTTPS with OAuth. Add the MCP endpoint supplied for your Connect environment and complete the agent's sign-in flow. Codex CLI is one example:
+
+```sh
+codex mcp add fluxomni --url https://connect.example/mcp
+codex mcp login fluxomni
+```
+
+Other agents use their own MCP settings. These commands are not required when your agent provides a settings screen. A successful OAuth login alone does not grant Installation access.
+
+1. Ask the agent to connect to your Installation. It calls `fluxomni_begin_link` and gives you a verification link.
+2. Open that link, sign in with the same Connect account and select the registered Installation. A personal account can also enter an already registered public HTTPS origin.
+3. On the Installation, sign in as your named local user. Review the global account and AI client, then select **Approve read access**.
+4. The signed receipt returns automatically to Connect. Return to the original agent conversation and ask it to finish connecting. That same OAuth connection calls `fluxomni_complete_link` with its original request ID.
+5. Confirm that the portal reports **Connected**, then ask the agent to list visible routes or check readiness for one listed route.
+
+Approve each AI client separately. Current local roles, route limits and account security still apply. A readiness result permits an attempt; it does not prove playback or destination acceptance.
+
+Source: docs/src/getting-started/connect.md
+
+## Troubleshooting
+
+- If Connected Apps is unavailable, confirm the control plane loaded the mounted gateway configuration, then sign in as a named local Admin.
+- If starting registration fails after sign-in, check that the control-plane process owns its data directory and that the gateway key directory has mode 0700. This can fail when a host user creates a bind mount and the container runs under a different UID.
+- If registration cannot verify the Installation, check that the public HTTPS origin is reachable, matches the JSON exactly and serves the gateway ownership endpoint without a redirect or browser challenge.
+- If the page says Direct MCP is not configured, this describes the separate local OAuth endpoint. Check the Connect registration and personal approval below it.
+- If Start registration is disabled, check the configured Connect portal origin and use matching guided-setup images.
+- Keep the local browser session that started registration until you finish local confirmation. If the portal response is lost, use Continue in Connect or the explicit retry for the same transaction and Connect account. When the portal has already retained a signed callback, it reserves that registration for exact retry until 24 hours after the challenge expires. A fresh registration for that Installation or origin may be rejected during this window. If the local session changes or a pending action expires, start a new local transaction; do not extend or adopt the old session binding. A new portal login for the same global account is separate from the initiating local session.
+- If a pending link expires, start a new request in the same AI agent. If local approval already committed, retry that original request to recover its receipt; do not create another approval just because a response was lost.
+- If an AI agent can sign in but cannot inspect an Installation, check that the same agent connection completed the link and that its local approval is active. Review the local role and route scope before changing the approval.
 
 Source: docs/src/api/mcp.md
 
