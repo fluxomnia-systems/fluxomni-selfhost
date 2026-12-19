@@ -103,7 +103,12 @@ services:
     volumes:
       - local-node-secrets:/run/fluxomni-node:ro
       - ${FLUXOMNI_MEDIA_NODE_DATA_DIR:-./data}:/app/fluxomni-data
-      - ${FLUXOMNI_SHARED_VIDEO_DIR:-./data/videos}:/app/fluxomni-data/videos:ro
+      # Keep disposable node files separate from control-plane originals.
+      - type: volume
+        source: media-node-cache
+        target: /app/fluxomni-data/videos
+        volume:
+          nocopy: true
     labels:
       - com.centurylinklabs.watchtower.enable=true
 
@@ -122,3 +127,4 @@ services:
 volumes:
   control-secrets:
   local-node-secrets:
+  media-node-cache:

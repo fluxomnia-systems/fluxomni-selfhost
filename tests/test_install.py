@@ -385,6 +385,20 @@ def test_publish_ports_preserve_mapping_advertisement_and_firewall(installation,
         assert commands.count(expected) == 2
 
 
+# @lat: [[installation#Media node video cache]]
+def test_full_install_isolates_writable_node_cache(installation):
+    _, destination, run = installation
+    result = run("full")
+    assert result.returncode == 0, result.stdout + result.stderr
+    services = json.loads((destination / "started.json").read_text())["services"]
+    mounts = services["media-node"]["volumes"]
+    cache, = [mount for mount in mounts if mount["target"] == "/app/fluxomni-data/videos"]
+    assert cache["type"] == "volume"
+    assert not cache.get("read_only", False)
+    assert cache["volume"]["nocopy"]
+    assert all(mount.get("source") != cache["source"] for mount in services["control-plane"]["volumes"])
+
+
 def test_full_install_persists_dvr_retention_and_rejects_invalid(installation):
     _, destination, run = installation
     overrides = {

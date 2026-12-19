@@ -2,6 +2,10 @@
 
 Installer contracts for full stacks and standalone media nodes.
 
+## Media node video cache
+
+The full stack mounts a private writable volume at the media node video cache path. Thumbnail jobs stage temporary files there. Volume initialization must not copy control-plane originals from the shared parent directory.
+
 ## Native MCP deployment
 
 Optional native MCP requires browser OIDC for the same issuer, private generated resource/browser settings, distinct registered clients and explicit frontend path forwarding.

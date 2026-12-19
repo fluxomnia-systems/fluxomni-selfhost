@@ -62,8 +62,9 @@ The installer maps canonical public pins to the matching core image tag when nat
 - `FLUXOMNI_MEDIA_NODE_SRT_PORT`: host SRT UDP port.
 - `FLUXOMNI_CONTROL_PLANE_DATA_DIR`: control-plane app data directory on the host.
 - `FLUXOMNI_MEDIA_NODE_DATA_DIR`: media-node app data directory on the host.
-- `FLUXOMNI_SHARED_VIDEO_DIR`: host directory mounted read-only into the media-node video cache path.
 - `FLUXOMNI_OTLP_ENDPOINT`: OpenTelemetry collector endpoint (e.g. `http://collector:4318`).
+
+The full stack stores the media node’s cache and temporary thumbnail files in the writable Docker volume `media-node-cache`. Compose keeps it separate from control-plane originals even when both services use the same host data directory. Allow space on the Docker volume filesystem for cached media.
 
 ## Recording retention
 
@@ -76,7 +77,6 @@ These names are not Settings controls. The installer writes a value from its env
 - `FLUXOMNI_DVR_RETENTION_INTERVAL_SECS`
 
 For single-host installs, keep both data-directory variables on `./data` unless you need separate storage locations.
-If you move `FLUXOMNI_MEDIA_NODE_DATA_DIR` elsewhere, keep `FLUXOMNI_SHARED_VIDEO_DIR` pointed at the control-plane video cache so downloaded or imported playlist files remain readable from the media-node.
 
 ## Apply Changes
 
