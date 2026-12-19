@@ -31,7 +31,9 @@ After checking the inputs, `fluxomnictl upgrade` prints the plan and asks `Proce
 
 Before replacing the control plane, the installer checks saved media-node labels without editing SQLite. If it reports a node ID and invalid label lengths, stop and correct the labels through a supported operator workflow on the old release. v26.4.1 cannot load those rows. A fingerprint belongs in the toolchain field, not in labels. Do not rewrite the database with the installer.
 
-If the candidate admission API does not become ready, the installer reports the candidate control-plane log tail. Do not restart the old image on state the candidate has already opened. Keep the saved backup and follow the recovery guidance below.
+On Edge, the control plane checks Fleet readiness through a private Unix socket inside its container. The installer also checks the HTTP sign-in status. Both open and password-protected installations use the same checks. No operator password is needed. Use matching installer assets and control-plane images that support `deployment-check`.
+
+If the candidate does not become ready, the installer reports the candidate control-plane log tail. Do not restart the old image on state the candidate has already opened. Keep the saved backup and follow the recovery guidance below.
 
 ## The existing control-plane container
 
@@ -83,7 +85,7 @@ Stop every external execution container before initializing the control-plane le
 
    `--confirm-execution-stopped` asserts that every external predecessor execution container and updater is stopped. The installer controls its local node; it cannot inspect other hosts. For a custom directory, also provide `FLUXOMNI_DIR`.
 
-3. The installer stops the local updater before downloading deployment assets or pulling images. It then stops local execution and controllers, starts the upgraded control plane alone with a temporary acknowledgement, verifies its authenticated admission API, stops it and verifies persisted ledger initialization. It recreates the control plane without that acknowledgement and verifies again before starting local media and the frontend. Watchtower stays stopped.
+3. The installer stops the local updater before downloading deployment assets or pulling images. It then stops local execution and controllers, starts the upgraded control plane alone with a temporary acknowledgement, checks its private deployment interface and HTTP sign-in status, stops it and verifies persisted ledger initialization. It recreates the control plane without that acknowledgement and verifies again before starting local media and the frontend. Watchtower stays stopped.
 
 4. Update each already stopped standalone node only after the full-stack step succeeds:
 

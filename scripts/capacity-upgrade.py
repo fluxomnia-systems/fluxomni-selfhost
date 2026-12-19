@@ -217,24 +217,33 @@ class Docker:
         ]
         return database_path({"environment": environment, "volumes": mounts}), environment
 
-    def api_ready(self):
-        payload = json.dumps({"query": "query { fleet { mediaNodes { admissionCapacity { committedRoutes startingRoutes retiringRoutes committedOutputs startingOutputs retiringOutputs } } } }"})
-        script = '''curl --fail --silent --max-time 5 \
--H "Authorization: Bearer $FLUXOMNI_CONTROL_PLANE_INTERNAL_AUTH_TOKEN" \
--H 'Content-Type: application/json' --data-binary "$1" http://127.0.0.1:80/api'''
+    def deployment_check(self, request):
+        return document(self.compose(
+            "exec", "-T", "control-plane", "fluxomni-control-plane",
+            "deployment-check", json.dumps(request), timeout=15,
+        ))
+
+    def api_ready(self, node_id):
         deadline = time.monotonic() + self.timeout
         while True:
             try:
-                response = document(self.compose("exec", "-T", "control-plane", "sh", "-ec", script, "capacity-upgrade", payload, timeout=10))
-                nodes = response.get("data", {}).get("fleet", {}).get("mediaNodes")
-                if response.get("errors") or not isinstance(nodes, list):
-                    raise UpgradeError("Candidate does not expose the admission API")
-                for node in nodes:
-                    counts = node.get("admissionCapacity", {})
-                    if len(counts) != 6 or any(type(v) is not int or v < 0 for v in counts.values()):
-                        raise UpgradeError("Invalid admission API response")
+                ready = self.deployment_check({"op": "ready"})
+                if type(ready.get("version")) is not int or ready["version"] != 1:
+                    raise UpgradeError("Unsupported deployment protocol")
+                # The node operation builds the fleet admission projection.
+                # A new node may not have registered yet while execution is stopped.
+                node = self.deployment_check({"op": "node", "node": node_id})
+                if node and node.get("id") != node_id:
+                    raise UpgradeError("Unexpected deployment node")
+                status = document(self.compose(
+                    "exec", "-T", "control-plane", "curl", "--fail", "--silent",
+                    "--max-time", "5", "--max-filesize", "4096",
+                    "http://127.0.0.1:80/api/auth/status", timeout=10,
+                ))
+                if type(status.get("authRequired")) is not bool:
+                    raise UpgradeError("Invalid authentication status")
                 return
-            except (UpgradeError, AttributeError, TypeError):
+            except UpgradeError as error:
                 if time.monotonic() >= deadline:
                     try:
                         logs = self.compose("logs", "--no-color", "--tail=80", "control-plane", timeout=10, include_stderr=True)
@@ -242,7 +251,7 @@ class Docker:
                         logs = ""
                     detail = logs.strip()[-16000:] or "(no logs available)"
                     raise UpgradeError(
-                        "Control-plane admission API did not become ready.\n"
+                        f"Control-plane admission API did not become ready. {error}\n"
                         f"Recent candidate control-plane logs:\n{detail}"
                     ) from None
                 time.sleep(min(1, max(0, deadline - time.monotonic())))
@@ -275,6 +284,7 @@ def maintenance(docker, mode, expected_path):
     config = docker.config()
     services = config.get("services", {})
     path = database_path(services.get("control-plane", {}))
+    node_id = services["media-node"].get("environment", {}).get("FLUXOMNI_MEDIA_NODE_ID", "media-node-1")
     actual_path, environment = docker.owner()
     if path != actual_path or str(path) != expected_path:
         raise UpgradeError("Control-plane storage changed; explicit manual migration is required")
@@ -313,7 +323,7 @@ def maintenance(docker, mode, expected_path):
             docker.compose("run", "--rm", "--no-deps", "garage-init", timeout=120)
         temporary_control_plane = mode == "initial"
         docker.start_control_plane(config, acknowledgement=temporary_control_plane)
-        docker.api_ready()
+        docker.api_ready(node_id)
         actual_path, _ = docker.owner()
         if actual_path != path:
             raise UpgradeError("Candidate control-plane storage differs from the previous owner")
@@ -322,7 +332,7 @@ def maintenance(docker, mode, expected_path):
         if not read_ledger(path)[0]:
             raise UpgradeError("Candidate did not persist capacity initialization")
         docker.start_control_plane(config)
-        docker.api_ready()
+        docker.api_ready(node_id)
         actual_path, environment = docker.owner()
         if actual_path != path or "FLUXOMNI_CAPACITY_UPGRADE_STOPPED" in environment:
             raise UpgradeError("Candidate retains the acknowledgement or uses different storage")
