@@ -391,6 +391,12 @@ def test_full_install_isolates_writable_node_cache(installation):
     result = run("full")
     assert result.returncode == 0, result.stdout + result.stderr
     services = json.loads((destination / "started.json").read_text())["services"]
+    assert "garage" in services
+    control = services["control-plane"]["environment"]
+    assert control["AWS_REQUEST_CHECKSUM_CALCULATION"] == "WHEN_REQUIRED"
+    assert "endpoint_url=http://garage:3900" in control["FLUXOMNI_STORAGE_BACKEND"]
+    for service in ("media-node", "frontend"):
+        assert control["AWS_SECRET_ACCESS_KEY"] not in json.dumps(services[service])
     mounts = services["media-node"]["volumes"]
     cache, = [mount for mount in mounts if mount["target"] == "/app/fluxomni-data/videos"]
     assert cache["type"] == "volume"
@@ -1161,3 +1167,28 @@ def test_old_release_without_the_tool_still_installs(installation, tmp_path):
     assert result.returncode == 0, result.stderr
     assert "fluxomnictl is not published for this release" in result.stderr
     assert not (tmp_path / "ctl-bin").exists()
+
+
+# @lat: [[installation#External S3]]
+def test_full_install_external_s3_is_private_and_survives_upgrade(installation):
+    _, destination, run = installation
+    setup = subprocess.run(
+        ["python3", str(ROOT / "scripts/fluxomnictl.py"), "--dir", str(destination),
+         "configure-s3", "--region", "hel1", "--endpoint", "https://hel1.your-objectstorage.com",
+         "--bucket", "demo"],
+        env={**os.environ, "AWS_ACCESS_KEY_ID": "sample-key", "AWS_SECRET_ACCESS_KEY": "sample-secret"},
+        capture_output=True, text=True,
+    )
+    assert setup.returncode == 0, setup.stderr
+    for _ in range(2):
+        result = run("full")
+        assert result.returncode == 0, result.stdout + result.stderr
+        services = json.loads((destination / "started.json").read_text())["services"]
+        assert "garage" not in services and "garage-init" not in services
+        control = services.pop("control-plane")["environment"]
+        assert "bucket=demo" in control["FLUXOMNI_STORAGE_BACKEND"]
+        assert control["AWS_SECRET_ACCESS_KEY"] == "sample-secret"
+        assert "sample-secret" not in json.dumps(services) + (destination / ".env").read_text()
+        assert "sample-secret" not in result.stdout + result.stderr
+    (destination / "object-storage/external.env").unlink()
+    assert run("full").returncode != 0

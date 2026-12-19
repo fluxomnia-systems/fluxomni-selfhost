@@ -688,11 +688,68 @@ def run_check(args, host, interactive, ask, environ=None):
     return 0 if print_checks(preparation_checks(host, environ)) else 1
 
 
+def configure_s3(args, environ):
+    """Prepare a private control-plane env file before the installer runs."""
+    import getpass
+    import tempfile
+
+    if not args.dir or args.target == "media-node":
+        raise CtlError("specify --dir for a full install")
+    root = Path(args.dir).expanduser().resolve()
+    if install_target(root) == "media-node":
+        raise CtlError("external storage needs a control plane")
+    if not re.fullmatch(r"https://[A-Za-z0-9][A-Za-z0-9.-]*(?::[0-9]{1,5})?", args.endpoint):
+        raise CtlError("use an HTTPS S3 endpoint without a path or credentials")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]", args.bucket):
+        raise CtlError("invalid bucket")
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", args.region):
+        raise CtlError("invalid region")
+    directory = root / "object-storage"
+    output = directory / "external.env"
+    if directory.is_symlink() or output.is_symlink():
+        raise CtlError("refusing a linked storage configuration")
+    if (directory / "config.toml").exists():
+        raise CtlError("Garage data may be in use. Migrate the bucket before switching")
+    backend = (
+        "id=control_plane_relay,label=Local staging,path=/app/fluxomni-data/videos;"
+        f"id=object_storage,label=S3 storage,location_type=OBJECT_STORAGE,kind=s3,bucket={args.bucket},"
+        f"region={args.region},endpoint_url={args.endpoint},path_style=true,fetch_mode=presigned,presign_ttl_seconds=300"
+    )
+    if output.exists() and output.read_text().splitlines()[:1] != ["FLUXOMNI_STORAGE_BACKEND=" + backend]:
+        raise CtlError("migrate existing objects before changing destination")
+    values = {}
+    for key in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"):
+        value = environ.get(key)
+        if not value and sys.stdin.isatty():
+            value = getpass.getpass(key + " ")
+        if not value or not re.fullmatch(r"[a-zA-Z0-9_+/=.-]+", value):
+            raise CtlError(f"missing or invalid {key}")
+        values[key] = value
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", dir=directory, delete=False) as handle:
+        try:
+            print("FLUXOMNI_STORAGE_BACKEND=" + backend, file=handle)
+            print("AWS_EC2_METADATA_DISABLED=true", file=handle)
+            for key, value in values.items():
+                print(key + "=" + value, file=handle)
+            handle.flush()
+            os.fsync(handle.fileno())
+            os.replace(handle.name, output)
+        finally:
+            Path(handle.name).unlink(missing_ok=True)
+    print("External S3 configuration saved. Run the full installer to apply it.")
+    return 0
+
+
 def build_parser():
     parser = argparse.ArgumentParser(prog="fluxomnictl", description=__doc__)
     parser.add_argument("--dir", help="install folder (default: find it automatically)")
     parser.add_argument("--target", choices=TARGETS, help="only consider installs of this target")
     commands = parser.add_subparsers(dest="command", metavar="COMMAND")
+    s3 = commands.add_parser("configure-s3", help="prepare existing S3 credentials for a full install")
+    s3.add_argument("--endpoint", required=True)
+    s3.add_argument("--bucket", required=True)
+    s3.add_argument("--region", required=True)
     commands.add_parser("where", help="print the selected install folder and target")
     commands.add_parser("check-support", help="fail when the installed version is not supported by this tool")
     commands.add_parser("doctor", help="check one install: prerequisites, config, ports, containers, disk")
@@ -728,6 +785,11 @@ def main(argv=None, environ=None, cwd=None, interactive=None, host=None, ask=inp
     environ = os.environ if environ is None else environ
     runner = runner or run_installer
     try:
+        if args.command == "configure-s3":
+            try:
+                return configure_s3(args, environ)
+            except (OSError, UnicodeError, EOFError) as error:
+                raise CtlError("cannot read or write private S3 configuration") from error
         if args.command == "preparation" and args.action == "check":
             return run_check(args, host, interactive, ask, environ)
         install = select_install(args.dir, args.target, cwd, environ, interactive, ask)

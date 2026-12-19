@@ -4,7 +4,7 @@ Back up runtime data and configuration, and preserve capacity ownership when sto
 
 ## What to back up
 
-Keep `data/state.db`, `.env` and cached playlist files in `data/videos/`. Include configured external data binds. SQLite may also create `state.db-wal` and `state.db-shm`; retain them beside the database for live filesystem snapshots.
+Keep `data/state.db`, `.env`, the full `object-storage/` directory and any local originals in `data/videos/`. Garage uses `data/garage/` by default. Include both Garage data and configuration. The node playback cache can be rebuilt. Include configured external data binds. SQLite may also create `state.db-wal` and `state.db-shm`; retain them beside the database for live filesystem snapshots.
 
 Also save standalone `node-secrets/` and the full installation's `control-secrets` and `local-node-secrets` Docker volumes. The data archive below does not include Docker volumes; back them up separately before restart.
 
@@ -19,8 +19,15 @@ Then stop the full-stack installation, retaining its containers for storage veri
 ```bash
 cd ~/fluxomni
 docker compose --profile auto-update stop --timeout 30
-tar czf ~/fluxomni-backup-$(date +%Y%m%d).tar.gz data/ .env
+umask 077
+files=(data/ .env)
+if [[ -d object-storage ]]; then files+=(object-storage/); fi
+sudo tar czf - "${files[@]}" > ~/fluxomni-backup-$(date +%Y%m%d-%H%M%S).tar.gz
 ```
+
+Keep this archive private. It contains credentials. Back up any custom Garage data path separately while stopped. For external S3, snapshot or copy the private bucket separately at the same stopped boundary. The archive contains only its connection settings and keys in `object-storage/external.env`.
+
+Restore the archive and any separate data into an empty installation before running the installer. Preserve file ownership and private permissions. Restore the matching bucket and keys. Verify a video range read with an empty node cache before enabling routes.
 
 Restart the same tested build with the drained installer mode from the upgrade guide. Verify Fleet and playback, then restore the recorded enabled routes. Keep automatic updates stopped.
 
