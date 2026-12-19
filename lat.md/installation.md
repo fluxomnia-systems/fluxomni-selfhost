@@ -168,7 +168,13 @@ The legacy runtime serializer omits `capacity_reservations` when empty, even wit
 
 Maintenance stops local automatic updates before replacing assets or pulling candidates. Full-stack upgrades verify control-plane initialization before restarting execution.
 
-[[scripts/capacity-upgrade.py#maintenance]] freezes writers and rechecks later drains before stopping nodes. Initial mode starts only the control plane with a private temporary Compose acknowledgement, verifies authenticated admission API readiness and persisted initialization, then recreates and verifies without acknowledgement. Watchtower stays stopped, including containers from an inactive profile. Failure stops the temporary acknowledged control plane and retains data and selected assets; no predecessor rollback occurs after state may have changed. An admission API timeout includes a bounded candidate control-plane log tail.
+[[scripts/capacity-upgrade.py#maintenance]] freezes writers and rechecks later drains before stopping nodes. Initial mode starts only the control plane with a private temporary Compose acknowledgement, verifies private deployment readiness, HTTP status and persisted initialization, then recreates and verifies without acknowledgement. Watchtower stays stopped, including containers from an inactive profile. Failure stops the temporary acknowledged control plane and retains data and selected assets; no predecessor rollback occurs after state may have changed. An admission API timeout includes a bounded candidate control-plane log tail.
+
+## Private upgrade readiness tests
+
+[[scripts/capacity-upgrade.py#Docker#api_ready]] checks protocol version 1 and the Fleet projection over the control plane’s private socket. It also checks the HTTP sign-in status for both open and protected installations.
+
+The node command builds the Fleet admission projection. A node may be offline or absent before execution restarts. The command does not return the six GraphQL counters. The SQLite ledger remains the source of drain and initialization proof.
 
 ## Capacity marker classification tests
 

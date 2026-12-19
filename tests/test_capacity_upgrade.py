@@ -146,7 +146,7 @@ class Lifecycle:
         else:
             self.environment.pop("FLUXOMNI_CAPACITY_UPGRADE_STOPPED", None)
 
-    def api_ready(self):
+    def api_ready(self, node_id):
         self.events.append(("api",))
         if self.fail_api:
             raise upgrade.UpgradeError("API not ready")
@@ -250,7 +250,7 @@ def test_admission_timeout_reports_candidate_log_tail(monkeypatch, log_failure):
 
     monkeypatch.setattr(docker, "compose", compose)
     with pytest.raises(upgrade.UpgradeError, match="admission API did not become ready") as error:
-        docker.api_ready()
+        docker.api_ready("media-node-1")
     assert calls[-1] == (("logs", "--no-color", "--tail=80", "control-plane"), {"timeout": 10, "include_stderr": True})
     assert ("no logs available" if log_failure else "Failed to load media-node projection") in str(error.value)
 
@@ -313,3 +313,47 @@ def test_fresh_retry_requires_absent_containers_and_empty_storage(tmp_path):
     docker.containers = 'created-or-established-container'
     with pytest.raises(upgrade.UpgradeError):
         upgrade.fresh_preflight(docker, 'full')
+
+
+# @lat: [[installation#Private upgrade readiness tests]]
+@pytest.mark.parametrize("protected", [False, True])
+def test_private_probe_accepts_both_login_modes(monkeypatch, protected):
+    docker = upgrade.Docker(["docker"], 0)
+    operations = []
+
+    def compose(*args, **kwargs):
+        assert args[:3] == ("exec", "-T", "control-plane")
+        if args[3:5] == ("fluxomni-control-plane", "deployment-check"):
+            request = json.loads(args[5])
+            operations.append(request)
+            if request["op"] == "ready":
+                return '{"version": 1}'
+            # A node can be offline during the stopped upgrade window.
+            return '{"id":"studio","healthy":false,"controlConnected":false}'
+        assert args[3] == "curl"
+        assert args[-1] == "http://127.0.0.1:80/api/auth/status"
+        assert not any("authorization" in arg.lower() for arg in args)
+        return json.dumps({"authRequired": protected})
+
+    monkeypatch.setattr(docker, "compose", compose)
+    docker.api_ready("studio")
+    assert operations == [{"op": "ready"}, {"op": "node", "node": "studio"}]
+
+
+@pytest.mark.parametrize(("ready", "node", "status"), [
+    ({"version": True}, {}, {"authRequired": True}),
+    ({"version": 2}, {}, {"authRequired": False}),
+    ({"version": 1}, {"id": "other"}, {"authRequired": True}),
+    ({"version": 1}, {}, {"authRequired": "false"}),
+    ({"version": 1}, {}, {"message": "Authentication required"}),
+])
+def test_invalid_private_or_http_evidence_blocks_upgrade(monkeypatch, ready, node, status):
+    docker = upgrade.Docker(["docker"], 0)
+    responses = iter([ready, node, status])
+
+    def compose(*args, **kwargs):
+        return "" if args[0] == "logs" else json.dumps(next(responses))
+
+    monkeypatch.setattr(docker, "compose", compose)
+    with pytest.raises(upgrade.UpgradeError, match="admission API did not become ready"):
+        docker.api_ready("studio")

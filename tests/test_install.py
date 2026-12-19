@@ -185,8 +185,15 @@ elif name == "docker":
         if args[3] == "control-plane":
             if os.environ.get("TEST_CAPACITY_API_FAIL") or os.environ.get("TEST_CAPACITY_UNSUPPORTED"):
                 print('{"errors":[{"message":"unavailable"}]}')
+            elif args[4:6] == ["fluxomni-control-plane", "deployment-check"]:
+                control = json.loads(Path("control-plane.json").read_text())
+                assert control["environment"]["FLUXOMNI_DEPLOY_OPS_SOCKET"] == "/run/fluxomni-deploy/ops.sock"
+                request = json.loads(args[6])
+                assert request["op"] in ("ready", "node")
+                print(json.dumps({"version": 1} if request["op"] == "ready" else {"id": request["node"]}))
             else:
-                print('{"data":{"fleet":{"mediaNodes":[]}}}')
+                assert args[4] == "curl" and args[-1].endswith("/api/auth/status")
+                print('{"authRequired":false}')
             sys.exit(0)
         assert args[2:6] == ["-T", "media-node", "sh", "-c"]
         if "root=$FLUXOMNI_PREPARATION_CGROUP_ROOT" in args[6]:
