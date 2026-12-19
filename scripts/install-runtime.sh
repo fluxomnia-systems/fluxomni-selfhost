@@ -1111,21 +1111,8 @@ YAML
   case "$enabled" in
     0|false)
       if [ "$saved_garage" = 1 ] || [ "$saved_garage" = true ] || [ -f "$FLUXOMNI_DIR/object-storage/config.toml" ]; then
-        python3 - "${CAPACITY_DATABASE:-}" <<'PYTHON' || return 1
-import pathlib, sqlite3, sys
-database = pathlib.Path(sys.argv[1])
-if not database.is_file():
-    sys.exit("Error: cannot verify Garage references. Keep Garage enabled.")
-with sqlite3.connect(database.resolve().as_uri() + "?mode=ro", uri=True) as db:
-    uses_storage = db.execute("""
-        SELECT 1 FROM files
-        WHERE json_extract(payload, '$.artifact.location.location_type') = 'ObjectStorage'
-           OR json_extract(payload, '$.artifact.lookup.object_key') GLOB 'sources/*'
-        LIMIT 1
-    """).fetchone()
-    if uses_storage:
-        sys.exit("Error: the library still uses object storage. Migrate the objects before disabling Garage.")
-PYTHON
+        python3 "$CAPACITY_HELPER" check-garage --database "${CAPACITY_DATABASE:-}" || return 1
+        export FLUXOMNI_UPGRADE_GARAGE=off
       fi
       # Disabled: drop the include and persist that choice so later verification
       # does not still expect Garage services.

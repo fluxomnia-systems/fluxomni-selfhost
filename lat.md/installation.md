@@ -369,4 +369,6 @@ The Garage overlay passes its bucket byte quota as the S3 headroom value. Artifa
 
 ## Garage disable and backup
 
-The drained installer checks the SQLite file catalog before dropping a configured Garage overlay. It rejects a missing database or an object reference. Back up object-storage/ with data/ and .env. Save external buckets separately.
+The drained installer checks the SQLite file catalog before dropping a configured Garage overlay and again after stopping the control plane. It rejects a missing database or an object reference.
+
+Back up object-storage/ with data/ and .env. Save external buckets separately.

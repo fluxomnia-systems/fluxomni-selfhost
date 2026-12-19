@@ -414,6 +414,7 @@ def test_drained_garage_disable_checks_catalog(tmp_path, with_objects):
     script = """
 FLUXOMNI_DIR=$1
 CAPACITY_DATABASE=$1/state.db
+CAPACITY_HELPER=$2
 CAPACITY_UPGRADE_MODE=drained
 FLUXOMNI_INSTALL_TARGET=full
 FLUXOMNI_UPGRADE_GARAGE=off
@@ -423,6 +424,6 @@ upsert_env_value() { :; }
 """ + function + "configure_object_storage\n"
     compose = tmp_path / "docker-compose.yml"
     compose.write_text("      - docker-compose.object-storage.yml\n")
-    result = subprocess.run(["bash", "-c", script, "fixture", str(tmp_path)], check=False, capture_output=True, text=True)
+    result = subprocess.run(["bash", "-c", script, "fixture", str(tmp_path), str(ROOT / "scripts/capacity-upgrade.py")], check=False, capture_output=True, text=True)
     assert (result.returncode != 0) == with_objects
     assert ("docker-compose.object-storage.yml" in compose.read_text()) == with_objects
