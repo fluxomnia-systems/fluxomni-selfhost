@@ -19,6 +19,8 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
+      FLUXOMNI_OBJECT_STORAGE_ACCESS_KEY: ""
+      FLUXOMNI_OBJECT_STORAGE_SECRET_KEY: ""
       FLUXOMNI_CONTROL_PLANE_HTTP_ENDPOINT: http://control-plane:80
       FLUXOMNI_SERVICE_NAME: fluxomni-frontend
     ports:
@@ -35,6 +37,8 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
+      FLUXOMNI_OBJECT_STORAGE_ACCESS_KEY: ""
+      FLUXOMNI_OBJECT_STORAGE_SECRET_KEY: ""
       FLUXOMNI_DEPLOY_OPS_SOCKET: /run/fluxomni-deploy/ops.sock
       FLUXOMNI_APP_ROOT: /app/fluxomni-data
       FLUXOMNI_CONTROL_PLANE_RPC_BIND: 0.0.0.0:50052
@@ -69,6 +73,8 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
+      FLUXOMNI_OBJECT_STORAGE_ACCESS_KEY: ""
+      FLUXOMNI_OBJECT_STORAGE_SECRET_KEY: ""
       FLUXOMNI_APP_ROOT: /app/fluxomni-data
       FLUXOMNI_CONTROL_PLANE_INTERNAL_AUTH_TOKEN: ${FLUXOMNI_CONTROL_PLANE_INTERNAL_AUTH_TOKEN:?Set FLUXOMNI_CONTROL_PLANE_INTERNAL_AUTH_TOKEN in .env}
       FLUXOMNI_CONTROL_PLANE_RPC_ENDPOINT: https://control-plane:50052

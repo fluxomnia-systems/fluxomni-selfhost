@@ -813,3 +813,18 @@ def test_upgrade_does_not_call_the_runner_when_no_install_is_selected(home, tmp_
         runner=stub,
     )
     assert_refused(capsys, code, stub)
+
+
+def test_external_bucket_setup_is_private_and_refuses_destination_change(tmp_path, capsys):
+    args = ["--dir", str(tmp_path), "configure-s3", "--region", "hel1",
+            "--endpoint", "https://hel1.your-objectstorage.com", "--bucket", "demo"]
+    credentials = {"AWS_ACCESS_KEY_ID": "sample-key", "AWS_SECRET_ACCESS_KEY": "example-secret"}
+    assert ctl.main(args, environ=credentials) == 0
+    file = tmp_path / "object-storage" / "external.env"
+    assert file.stat().st_mode & 0o777 == 0o600
+    initial = file.read_text()
+    assert "bucket=demo" in initial
+    assert ctl.main([*args[:-1], "other"], environ=credentials) == 1
+    assert file.read_text() == initial
+    captured = capsys.readouterr()
+    assert "example-secret" not in captured.out + captured.err

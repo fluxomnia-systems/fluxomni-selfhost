@@ -105,6 +105,7 @@ def test_overlay_defaults_to_local_relay_and_private_garage():
     assert relay["path"] == "/app/fluxomni-data/videos"
     assert garage["location_type"] == "OBJECT_STORAGE"
     assert garage["endpoint_url"] == "http://garage:3900"
+    assert garage["headroom"] == overlay["services"]["garage-init"]["environment"]["FLUXOMNI_OBJECT_STORAGE_QUOTA_SIZE"]
     assert garage["fetch_mode"] == "presigned"
 
 
@@ -396,3 +397,33 @@ def test_live_garage_provision_round_trip(tmp_path):
         )
     finally:
         subprocess.run([*compose, "down", "-v"], check=False, env=env, cwd=tmp_path, capture_output=True)
+
+
+@pytest.mark.parametrize("with_objects", [True, False])
+def test_drained_garage_disable_checks_catalog(tmp_path, with_objects):
+    import sqlite3
+
+    db = tmp_path / "state.db"
+    with sqlite3.connect(db) as conn:
+        conn.execute("CREATE TABLE files(payload TEXT)")
+        conn.execute("INSERT INTO files VALUES (?)", ('{"name":"ObjectStorage.mp4"}',))
+        if with_objects:
+            conn.execute("INSERT INTO files VALUES (?)", ('{"artifact":{"lookup":{"object_key":"sources/clip"}}}',))
+    runtime = (ROOT / "scripts/install-runtime.sh").read_text()
+    function = "configure_object_storage() {" + runtime.split("configure_object_storage() {", 1)[1].split("\n}\n", 1)[0] + "\n}\n"
+    script = """
+FLUXOMNI_DIR=$1
+CAPACITY_DATABASE=$1/state.db
+CAPACITY_HELPER=$2
+CAPACITY_UPGRADE_MODE=drained
+FLUXOMNI_INSTALL_TARGET=full
+FLUXOMNI_UPGRADE_GARAGE=off
+ENV_FILE=$1/.env
+read_env_file_value() { if [ "$1" = FLUXOMNI_OBJECT_STORAGE_ENABLED ]; then printf 1; fi; }
+upsert_env_value() { :; }
+""" + function + "configure_object_storage\n"
+    compose = tmp_path / "docker-compose.yml"
+    compose.write_text("      - docker-compose.object-storage.yml\n")
+    result = subprocess.run(["bash", "-c", script, "fixture", str(tmp_path), str(ROOT / "scripts/capacity-upgrade.py")], check=False, capture_output=True, text=True)
+    assert (result.returncode != 0) == with_objects
+    assert ("docker-compose.object-storage.yml" in compose.read_text()) == with_objects

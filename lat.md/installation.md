@@ -358,3 +358,17 @@ The approved default-address slice delivers the official default for new gateway
 Identify a supported Connect setup by its image digests, matching application contracts and observed agent workflows. Moving tags and version labels alone are not qualification evidence.
 
 Keep the Installation ID, gateway trust, database and generated private RPC volumes together across drained upgrades. A standards-compatible AI agent can use Connect; native MCP remains independently configured. Codex is a qualification example, not an exclusive client requirement.
+
+## External S3
+
+A full installation can use an existing private S3 bucket instead of provisioning Garage. The installer regression checks fresh setup, upgrade, control-plane-only credentials and refusal to continue after credentials disappear.
+
+Run fluxomnictl with an explicit directory and configure-s3 before the full installer. The tool writes object-storage/external.env with mode 0600. It accepts a region, HTTPS endpoint and bucket. It reads access keys from AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY or hidden input. It does not create remote resources or migrate data.
+
+The Garage overlay passes its bucket byte quota as the S3 headroom value. Artifacts uses this for an estimate and keeps staging space in Technical details.
+
+## Garage disable and backup
+
+The drained installer checks the SQLite file catalog before dropping a configured Garage overlay and again after stopping the control plane. It rejects a missing database or an object reference.
+
+Back up object-storage/ with data/ and .env. Save external buckets separately.

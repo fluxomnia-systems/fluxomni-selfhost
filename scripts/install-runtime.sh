@@ -969,7 +969,7 @@ preflight_preparation_host() {
 begin_config_transaction() {
   INSTALL_BACKUP="$(mktemp -d)"
   INSTALL_CONFIG_COMMITTED=0
-  INSTALL_MANAGED_FILES=(node-credentials.py node-enrollment.sh auto-https.sh Caddyfile.auto-https docker-compose.https.yml compose.node-media.yml .install-pending docker-compose.yml compose.release.yml compose.defaults.yml .env .env.example doctor.sh docker-compose.preparation-cgroup.yml preparation-cgroup.py verify-preparation-compose.py docker-compose.object-storage.yml scripts/object-storage.py)
+  INSTALL_MANAGED_FILES=(node-credentials.py node-enrollment.sh auto-https.sh Caddyfile.auto-https docker-compose.https.yml compose.node-media.yml .install-pending docker-compose.yml compose.release.yml compose.defaults.yml .env .env.example doctor.sh docker-compose.preparation-cgroup.yml preparation-cgroup.py verify-preparation-compose.py docker-compose.object-storage.yml compose.external-s3.yml scripts/object-storage.py)
   if [ "$FLUXOMNI_INSTALL_TARGET" = full ] &&
      { [ -f "${FLUXOMNI_DIR}/compose.installer-connect.yml" ] ||
        [ -n "${FLUXOMNI_CONNECT_GATEWAY_KEY_ID:-}${FLUXOMNI_CONNECT_GATEWAY_PUBLIC_KEY:-}" ]; }; then
@@ -1054,8 +1054,9 @@ YAML
 # installs have a control-plane to configure, so media-node installs refuse an
 # explicit enable.
 configure_object_storage() {
-  local enabled
-  enabled="$(read_env_file_value FLUXOMNI_OBJECT_STORAGE_ENABLED "$ENV_FILE")"
+  local enabled saved_garage
+  saved_garage="$(read_env_file_value FLUXOMNI_OBJECT_STORAGE_ENABLED "$ENV_FILE")"
+  enabled="$saved_garage"
   [ -n "${FLUXOMNI_OBJECT_STORAGE_ENABLED:-}" ] && enabled="$FLUXOMNI_OBJECT_STORAGE_ENABLED"
   case "${FLUXOMNI_UPGRADE_GARAGE:-}" in
     on) enabled=1 ;;
@@ -1073,8 +1074,46 @@ configure_object_storage() {
     fi
     return 0
   fi
+  local external="${FLUXOMNI_DIR}/object-storage/external.env"
+  if [ -f "$external" ]; then
+    if [ "${FLUXOMNI_UPGRADE_GARAGE:-}" = on ] || [ -f "${FLUXOMNI_DIR}/object-storage/config.toml" ] || [ "${FLUXOMNI_OBJECT_STORAGE_ENABLED:-}" = 1 ]; then
+      echo 'Error: external S3 and Garage cannot be active together.' >&2
+      return 1
+    fi
+    python3 - "$external" <<'PYTHON' || return 1
+import os, stat, sys
+p = sys.argv[1]
+st = os.lstat(p)
+if not stat.S_ISREG(st.st_mode) or st.st_mode & 0o077:
+    sys.exit("Error: external.env must be a private regular file (0600).")
+values = dict(line.rstrip().partition("=")[::2] for line in open(p))
+if set(values) != {"AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_EC2_METADATA_DISABLED", "FLUXOMNI_STORAGE_BACKEND"} or not all(values.values()) or "endpoint_url=https://" not in values["FLUXOMNI_STORAGE_BACKEND"]:
+    sys.exit("Error: configure external S3 with fluxomnictl configure-s3.")
+PYTHON
+    cat > "${FLUXOMNI_DIR}/compose.external-s3.yml" <<'YAML'
+services:
+  control-plane:
+    env_file:
+      - ./object-storage/external.env
+    environment:
+      AWS_REQUEST_CHECKSUM_CALCULATION: WHEN_REQUIRED
+YAML
+    if ! grep -q 'compose.external-s3.yml' "${FLUXOMNI_DIR}/docker-compose.yml"; then
+      printf '      - compose.external-s3.yml\n' >> "${FLUXOMNI_DIR}/docker-compose.yml"
+    fi
+    upsert_env_value "$ENV_FILE" FLUXOMNI_OBJECT_STORAGE_ENABLED 0
+    upsert_env_value "$ENV_FILE" FLUXOMNI_EXTERNAL_S3 1
+    return 0
+  elif [ "$(read_env_file_value FLUXOMNI_EXTERNAL_S3 "$ENV_FILE")" = 1 ]; then
+    echo 'Error: missing object-storage/external.env. Restore it before upgrading.' >&2
+    return 1
+  fi
   case "$enabled" in
     0|false)
+      if [ "$saved_garage" = 1 ] || [ "$saved_garage" = true ] || [ -f "$FLUXOMNI_DIR/object-storage/config.toml" ]; then
+        python3 "$CAPACITY_HELPER" check-garage --database "${CAPACITY_DATABASE:-}" || return 1
+        export FLUXOMNI_UPGRADE_GARAGE=off
+      fi
       # Disabled: drop the include and persist that choice so later verification
       # does not still expect Garage services.
       if [ -f "${FLUXOMNI_DIR}/docker-compose.yml" ]; then

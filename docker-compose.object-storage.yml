@@ -15,11 +15,12 @@ services:
       garage-init:
         condition: service_completed_successfully
     environment:
-      FLUXOMNI_STORAGE_BACKEND: ${FLUXOMNI_STORAGE_BACKEND:-id=control_plane_relay,label=Local,location_type=CONTROL_PLANE_RELAY,kind=filesystem,path=/app/fluxomni-data/videos;id=object_storage,label=Object-storage,location_type=OBJECT_STORAGE,kind=s3,bucket=${FLUXOMNI_OBJECT_STORAGE_BUCKET:?set FLUXOMNI_OBJECT_STORAGE_BUCKET in .env},region=us-east-1,endpoint_url=http://garage:3900,path_style=true,fetch_mode=presigned,presign_ttl_seconds=300}
+      FLUXOMNI_STORAGE_BACKEND: ${FLUXOMNI_STORAGE_BACKEND:-id=control_plane_relay,label=Staging,location_type=CONTROL_PLANE_RELAY,kind=filesystem,path=/app/fluxomni-data/videos;id=object_storage,label=Garage,location_type=OBJECT_STORAGE,kind=s3,bucket=${FLUXOMNI_OBJECT_STORAGE_BUCKET:?set FLUXOMNI_OBJECT_STORAGE_BUCKET in .env},region=us-east-1,endpoint_url=http://garage:3900,headroom=${FLUXOMNI_OBJECT_STORAGE_QUOTA_SIZE:-10737418240},path_style=true,fetch_mode=presigned,presign_ttl_seconds=300}
       AWS_ACCESS_KEY_ID: ${FLUXOMNI_OBJECT_STORAGE_ACCESS_KEY:?run scripts/object-storage.py init}
       AWS_SECRET_ACCESS_KEY: ${FLUXOMNI_OBJECT_STORAGE_SECRET_KEY:?run scripts/object-storage.py init}
       AWS_REGION: us-east-1
       AWS_EC2_METADATA_DISABLED: "true"
+      AWS_REQUEST_CHECKSUM_CALCULATION: WHEN_REQUIRED
 
   garage:
     image: dxflrs/garage:v2.5.0@sha256:677e5b758e4425a325b811c425c026bf35a4bf42f7ddbaa773de3f4fd779a5a5

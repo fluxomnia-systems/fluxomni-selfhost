@@ -279,6 +279,23 @@ class Docker:
                 raise UpgradeError("Execution container has not stopped")
 
 
+def require_unused_garage(path):
+    if not path.is_file():
+        raise UpgradeError("Cannot verify Garage references. Keep Garage enabled")
+    try:
+        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+            uses_storage = db.execute("""
+                SELECT 1 FROM files
+                WHERE json_extract(payload, '$.artifact.location.location_type') = 'ObjectStorage'
+                   OR json_extract(payload, '$.artifact.lookup.object_key') GLOB 'sources/*'
+                LIMIT 1
+            """).fetchone()
+    except sqlite3.Error as error:
+        raise UpgradeError("Cannot verify Garage references. Keep Garage enabled") from error
+    if uses_storage:
+        raise UpgradeError("The library still uses object storage. Migrate the objects before disabling Garage")
+
+
 # @lat: [[installation#Capacity upgrade service ordering]]
 def maintenance(docker, mode, expected_path):
     config = docker.config()
@@ -305,6 +322,8 @@ def maintenance(docker, mode, expected_path):
             # Freeze durable writes, then confirm there was no growth after the
             # online preflight. Keep old execution available for proof on refusal.
             require_mode(path, mode)
+            if os.environ.get("FLUXOMNI_UPGRADE_GARAGE") == "off":
+                require_unused_garage(path)
         docker.compose("stop", "--timeout", "30", "media-node")
         execution_stopped = True
         docker.stopped("media-node")
@@ -312,6 +331,8 @@ def maintenance(docker, mode, expected_path):
             docker.compose("stop", "--timeout", "30", "control-plane")
             control_plane_stopped = True
             require_mode(path, mode)
+            if os.environ.get("FLUXOMNI_UPGRADE_GARAGE") == "off":
+                require_unused_garage(path)
         require_compatible_node_labels(path)
         for toggle, service in (("FLUXOMNI_UPGRADE_GARAGE", "garage"), ("FLUXOMNI_UPGRADE_HTTPS", "caddy")):
             if os.environ.get(toggle) == "off":
@@ -394,7 +415,7 @@ def fresh_preflight(docker, target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["preflight", "run", "fresh-preflight"])
+    parser.add_argument("action", choices=["preflight", "run", "fresh-preflight", "check-garage"])
     parser.add_argument("--mode", choices=["initial", "drained"])
     parser.add_argument("--target", choices=["full", "media-node"])
     parser.add_argument("--database")
@@ -406,7 +427,9 @@ def main():
     prefix = args.docker
     docker = Docker(prefix or ["docker"], args.timeout)
     try:
-        if args.action == "fresh-preflight":
+        if args.action == "check-garage":
+            require_unused_garage(Path(args.database or ""))
+        elif args.action == "fresh-preflight":
             if not args.target:
                 parser.error("fresh-preflight requires --target")
             fresh_preflight(docker, args.target)

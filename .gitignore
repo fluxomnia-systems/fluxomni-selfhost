@@ -24,3 +24,4 @@ screenshots/test-results/
 screenshots/playwright-report/
 screenshots/auth-state.json
 screenshots/capture-unavailable.json
+/object-storage/

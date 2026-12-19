@@ -357,3 +357,28 @@ def test_invalid_private_or_http_evidence_blocks_upgrade(monkeypatch, ready, nod
     monkeypatch.setattr(docker, "compose", compose)
     with pytest.raises(upgrade.UpgradeError, match="admission API did not become ready"):
         docker.api_ready("studio")
+
+
+@pytest.mark.parametrize("mode", ["drained", "initial"])
+def test_garage_disable_rechecks_upload_after_control_plane_stop(database, monkeypatch, mode):
+    if mode == "drained":
+        write_ledger(database, True)
+    with sqlite3.connect(database) as db:
+        db.execute("CREATE TABLE files(payload TEXT)")
+    upgrade.require_unused_garage(database)
+    monkeypatch.setenv("FLUXOMNI_UPGRADE_GARAGE", "off")
+
+    class UploadDuringUpgrade(Lifecycle):
+        def compose(self, *args, **kwargs):
+            super().compose(*args, **kwargs)
+            if args == ("stop", "--timeout", "30", "control-plane"):
+                with sqlite3.connect(database) as db:
+                    db.execute("INSERT INTO files VALUES (?)", ('{"artifact":{"location":{"location_type":"ObjectStorage"}}}',))
+
+    docker = UploadDuringUpgrade(database)
+    with pytest.raises(upgrade.UpgradeError, match="still uses object storage"):
+        upgrade.maintenance(docker, mode, str(database))
+    assert not any(event[0] == "candidate" for event in docker.events)
+    if mode == "drained":
+        assert ("start", "control-plane") in docker.events
+        assert ("stop", "--timeout", "30", "media-node") not in docker.events
