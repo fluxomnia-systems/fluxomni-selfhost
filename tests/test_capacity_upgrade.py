@@ -382,3 +382,47 @@ def test_garage_disable_rechecks_upload_after_control_plane_stop(database, monke
     if mode == "drained":
         assert ("start", "control-plane") in docker.events
         assert ("stop", "--timeout", "30", "media-node") not in docker.events
+
+
+def hls_fixture(data):
+    app = "/app/fluxomni-data"
+    node = {
+        "environment": {"FLUXOMNI_APP_ROOT": app, "FLUXOMNI_SRS_HTTP_DIR": app + "/srs-http"},
+        "volumes": [{"type": "bind", "source": str(data), "target": app}],
+    }
+    root = data / "srs-http"
+    root.mkdir()
+    (root / "stream.ts").write_bytes(b"segment")
+    ledger = data / "hls-ownership.json"
+    ledger.write_text(json.dumps({"version": 1, "device": root.stat().st_dev,
+                                  "inode": root.stat().st_ino, "entries": []}))
+    return node, root, ledger
+
+
+def test_restored_hls_preserves_pair_and_keeps_current_cache(tmp_path):
+    node, root, ledger = hls_fixture(tmp_path)
+    original = ledger.read_bytes()
+    upgrade.isolate_restored_hls(tmp_path, node)
+    assert (root / "stream.ts").read_bytes() == b"segment"
+    root.rename(tmp_path / "previous")
+    root.mkdir()
+    (root / "stream.ts").write_bytes(b"restored")
+    upgrade.isolate_restored_hls(tmp_path, node)
+    upgrade.isolate_restored_hls(tmp_path, node)
+    saved, = tmp_path.glob(".restored-hls-*")
+    assert (saved / ledger.name).read_bytes() == original
+    assert (saved / root.name / "stream.ts").read_bytes() == b"restored"
+    assert not root.exists() and not ledger.exists()
+
+
+def test_hls_rejects_symlink_and_invalid_ledger(tmp_path):
+    node, root, ledger = hls_fixture(tmp_path)
+    root.rename(tmp_path / "other")
+    root.symlink_to(tmp_path / "other")
+    with pytest.raises(upgrade.UpgradeError):
+        upgrade.isolate_restored_hls(tmp_path, node)
+    root.unlink()
+    ledger.write_text("{}")
+    with pytest.raises(upgrade.UpgradeError):
+        upgrade.isolate_restored_hls(tmp_path, node)
+    assert ledger.exists() and (tmp_path / "other" / "stream.ts").exists()

@@ -8,7 +8,7 @@ Keep `data/state.db`, `.env`, the full `object-storage/` directory and any local
 
 Also save standalone `node-secrets/` and the full installation's `control-secrets` and `local-node-secrets` Docker volumes. The data archive below does not include Docker volumes; back them up separately before restart.
 
-DVR recordings in `data/dvr/` are optional backup data. Generated `data/srs-http/` media can be recreated.
+DVR recordings in `data/dvr/` are optional backup data. The node regenerates `data/srs-http/` and `data/hls-ownership.json` together. The ownership record identifies the original directory by device and inode. Exclude both from archive backups.
 
 ## Create a backup
 
@@ -22,14 +22,16 @@ docker compose --profile auto-update stop --timeout 30
 umask 077
 files=(data/ .env)
 if [[ -d object-storage ]]; then files+=(object-storage/); fi
-sudo tar czf - "${files[@]}" > ~/fluxomni-backup-$(date +%Y%m%d-%H%M%S).tar.gz
+sudo tar --exclude=data/srs-http --exclude=data/hls-ownership.json --exclude='data/.restored-hls-*' -czf - "${files[@]}" > ~/fluxomni-backup-$(date +%Y%m%d-%H%M%S).tar.gz
 ```
 
 Keep this archive private. It contains credentials. Back up any custom Garage data path separately while stopped. For external S3, snapshot or copy the private bucket separately at the same stopped boundary. The archive contains only its connection settings and keys in `object-storage/external.env`.
 
-Restore the archive and any separate data into an empty installation before running the installer. Preserve file ownership and private permissions. Restore the matching bucket and keys. Verify a video range read with an empty node cache before enabling routes.
+Restore files into an empty data directory with all services stopped. Keep the existing stopped Compose containers for the storage checks. Preserve file ownership and private permissions. Restore the matching bucket and keys. For older archives, exclude `data/srs-http` and `data/hls-ownership.json` during extraction. Never edit the ownership record to make it match a different directory.
 
-Restart the same tested build with the drained installer mode from the upgrade guide. Verify Fleet and playback, then restore the recorded enabled routes. Keep automatic updates stopped.
+If you already extracted both paths, the drained installer checks the default shared data directory after stopping execution. When the identity differs, it moves the cache and record to a private `data/.restored-hls-*` directory. Keep that copy until you verify playback. Custom mounts need manual review.
+
+Restart the same tested build with the drained installer mode from the upgrade guide. Verify Fleet registration and a video range read with an empty node cache. Restore the recorded enabled routes and verify playback. Keep automatic updates stopped.
 
 For a live SQLite backup, use SQLite's backup command instead of copying only `state.db`:
 

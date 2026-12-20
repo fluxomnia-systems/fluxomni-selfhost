@@ -1392,22 +1392,24 @@ wait_for_container_ready() {
 wait_for_media_node_registration() {
   local container_name="$1"
   local timeout_secs="${2:-90}"
-  local deadline started_at
-
-  started_at=$("${DOCKER_CMD[@]}" inspect --format '{{.State.StartedAt}}' "$container_name") || return 1
-  [ -n "$started_at" ] || return 1
+  local deadline started_at logs
   deadline=$((SECONDS + timeout_secs))
-
   while [ "$SECONDS" -lt "$deadline" ]; do
-    if "${DOCKER_CMD[@]}" logs --since "$started_at" "$container_name" 2>&1 | grep -q "Registered media node with control plane"; then
-      return 0
+    started_at=$("${DOCKER_CMD[@]}" inspect --format '{{.State.StartedAt}}' "$container_name") || return 1
+    [ -n "$started_at" ] || return 1
+    logs=$("${DOCKER_CMD[@]}" logs --since "$started_at" "$container_name" 2>&1) || return 1
+    if [[ "$logs" == *"HLS ownership ledger belongs to a different storage root"* ]]; then
+      echo "Error: HLS cache belongs to another directory. Follow the backup recovery guide." >&2
+      return 1
     fi
-
-    if "${DOCKER_CMD[@]}" logs --since "$started_at" "$container_name" 2>&1 | grep -q "Failed to register media node with control plane"; then
+    if [[ "$logs" == *"Registered media node with control plane"* ]]; then
       sleep 2
-    else
-      sleep 2
+      if [ "$started_at" = "$("${DOCKER_CMD[@]}" inspect --format '{{.State.StartedAt}}' "$container_name")" ] &&
+         wait_for_container_ready "$container_name" "media-node" 3; then
+        return 0
+      fi
     fi
+    sleep 2
   done
 
   echo "Error: media node did not confirm registration with the control plane within ${timeout_secs}s." >&2
@@ -2260,7 +2262,7 @@ if [ "$FLUXOMNI_INSTALL_TARGET" = "media-node" ]; then
   echo "Media node is connected"
   echo "Node ID : ${MEDIA_NODE_ID}"
   if [ -n "$MEDIA_HOST" ]; then
-    echo "RTMP    : rtmp://${MEDIA_HOST}:1935/app"
+    echo "RTMP    : rtmp://${MEDIA_HOST}:$(published_port "$MEDIA_NODE_RTMP_PORT_DEFAULT")/app"
   else
     echo "Media   : no public ingest or playback ports"
   fi
@@ -2289,6 +2291,7 @@ if ! wait_for_container_ready "$MEDIA_NODE_CONTAINER_NAME" "media-node"; then
   exit 1
 fi
 
+wait_for_media_node_registration "$MEDIA_NODE_CONTAINER_NAME" || exit 1
 verify_preparation_runtime
 install_fluxomnictl || true
 
@@ -2303,7 +2306,7 @@ echo
 rm -f "${FLUXOMNI_DIR}/.install-pending"
 echo "Fluxomni is ready"
 echo "Web UI: $(derive_browser_http_url "$HOST" "$HTTP_PORT")"
-echo "RTMP : rtmp://${MEDIA_HOST}:1935/app"
+echo "RTMP : rtmp://${MEDIA_HOST}:$(published_port "$MEDIA_NODE_RTMP_PORT_DEFAULT")/app"
 echo "Data : ${FLUXOMNI_DIR}/data"
 echo
 echo "Common commands:"

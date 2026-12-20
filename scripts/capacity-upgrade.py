@@ -296,6 +296,42 @@ def require_unused_garage(path):
         raise UpgradeError("The library still uses object storage. Migrate the objects before disabling Garage")
 
 
+def isolate_restored_hls(data, node):
+    """Keep generated HLS and its old ownership proof together outside the HTTP root."""
+    ledger = data / "hls-ownership.json"
+    root = data / "srs-http"
+    if not ledger.exists() and not ledger.is_symlink():
+        return
+    app = "/app/fluxomni-data"
+    env = node.get("environment", {})
+    if (env.get("FLUXOMNI_APP_ROOT") != app or env.get("FLUXOMNI_SRS_HTTP_DIR") != app + "/srs-http"
+            or node.get("command") or node.get("entrypoint")):
+        return
+    binds = [m for m in node.get("volumes", []) if m.get("target") == app]
+    if len(binds) != 1 or binds[0].get("type") != "bind" or binds[0].get("source") != str(data):
+        return
+    if any(m.get("target", "").startswith((app + "/srs-http", app + "/hls-ownership.json"))
+           for m in node["volumes"]):
+        raise UpgradeError("Custom HLS mounts require manual recovery")
+    if ledger.is_symlink() or not ledger.is_file() or root.is_symlink() or root.is_mount():
+        raise UpgradeError("Unsafe HLS paths require manual recovery")
+    record = document(ledger.read_text())
+    if (record.get("version") != 1 or not isinstance(record.get("entries"), list)
+            or any(type(record.get(key)) is not int for key in ("device", "inode"))):
+        raise UpgradeError("Invalid HLS ownership record")
+    if root.exists():
+        if not root.is_dir():
+            raise UpgradeError("Expected an HLS directory")
+        current = root.stat()
+        if (record["device"], record["inode"]) == (current.st_dev, current.st_ino):
+            return
+    saved = Path(tempfile.mkdtemp(prefix=".restored-hls-", dir=data))
+    if root.exists():
+        root.rename(saved / root.name)
+    ledger.rename(saved / ledger.name)
+    print(f"Archived restored HLS cache and ownership record in {saved.name}", file=sys.stderr)
+
+
 # @lat: [[installation#Capacity upgrade service ordering]]
 def maintenance(docker, mode, expected_path):
     config = docker.config()
@@ -334,6 +370,8 @@ def maintenance(docker, mode, expected_path):
             if os.environ.get("FLUXOMNI_UPGRADE_GARAGE") == "off":
                 require_unused_garage(path)
         require_compatible_node_labels(path)
+        if mode == "drained":
+            isolate_restored_hls(path.parent, services["media-node"])
         for toggle, service in (("FLUXOMNI_UPGRADE_GARAGE", "garage"), ("FLUXOMNI_UPGRADE_HTTPS", "caddy")):
             if os.environ.get(toggle) == "off":
                 if service in services:
