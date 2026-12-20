@@ -217,6 +217,9 @@ elif name == "docker":
             digest = hashlib.sha256(credential.read_bytes().strip()).hexdigest()
             assert digest in saved.values(), "control authority rejected the saved credential"
             assert "--since" in args
+        if os.environ.get("TEST_HLS_ROOT_CHANGED"):
+            print("Error: HLS ownership ledger belongs to a different storage root")
+            sys.exit(0)
         print("Registered media node with control plane")
         if os.environ.get("TEST_ISOLATION_UNAVAILABLE"):
             print("Preparation isolation unavailable")
@@ -359,6 +362,7 @@ def test_publish_ports_preserve_mapping_advertisement_and_firewall(installation,
     assert media["environment"]["FLUXOMNI_MEDIA_NODE_WHIP_PORT"] == "8003"
     assert media["environment"]["FLUXOMNI_SRS_RTC_PORT"] == "8000"
     assert any(p["target"] == 8003 and p["published"] == "8003" and p["protocol"] == "tcp" for p in media["ports"])
+    assert "rtmp://127.0.0.1:1935/app" in result.stdout
     custom = {
         "FLUXOMNI_MEDIA_NODE_RTMP_PORT": "21387",
         "FLUXOMNI_MEDIA_NODE_HLS_PORT": "22387",
@@ -370,9 +374,11 @@ def test_publish_ports_preserve_mapping_advertisement_and_firewall(installation,
     }
     result = run(target, custom)
     assert result.returncode == 0, result.stdout + result.stderr
+    assert "rtmp://127.0.0.1:21387/app" in result.stdout
     # No overrides: saved port and candidate choices must survive reinstall.
     result = run(target, {firewall: "1"})
     assert result.returncode == 0, result.stdout + result.stderr
+    assert "rtmp://127.0.0.1:21387/app" in result.stdout
     media = json.loads((destination / "started.json").read_text())["services"]["media-node"]
     for name, value in custom.items():
         if name.startswith("FLUXOMNI_"):
@@ -1192,3 +1198,11 @@ def test_full_install_external_s3_is_private_and_survives_upgrade(installation):
         assert "sample-secret" not in result.stdout + result.stderr
     (destination / "object-storage/external.env").unlink()
     assert run("full").returncode != 0
+
+
+def test_full_install_rejects_stale_hls_before_reporting_success(installation):
+    _, _, run = installation
+    result = run("full", {"TEST_HLS_ROOT_CHANGED": "1"})
+    assert result.returncode != 0
+    assert "HLS cache" in result.stderr
+    assert "Fluxomni is ready" not in result.stdout

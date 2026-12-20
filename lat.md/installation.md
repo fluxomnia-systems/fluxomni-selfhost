@@ -56,7 +56,7 @@ Run `uv run --no-project --with-requirements scripts/requirements-test.txt pytes
 
 Installations expose and advertise independent RTMP, HLS, SRT, WHIP signaling, and RTC media ports in both full-stack and standalone modes.
 
-WHIP defaults to TCP 8003 and RTC media to UDP 8000. The RTC host mapping equals its SRS listener port; changing HLS never changes RTC. ICE candidates default to the public media-node host. Installer reruns preserve saved values unless explicit environment overrides are supplied, and firewall configuration runs after resolving those values.
+WHIP defaults to TCP 8003 and RTC media to UDP 8000. The RTC host mapping equals its SRS listener port; changing HLS never changes RTC. ICE candidates default to the public media-node host. The final RTMP address uses the resolved published port. Installer reruns preserve saved values unless explicit environment overrides are supplied, and firewall configuration runs after resolving those values.
 
 ## Publisher Port Regression Coverage
 
@@ -173,6 +173,12 @@ The legacy runtime serializer omits `capacity_reservations` when empty, even wit
 Maintenance stops local automatic updates before replacing assets or pulling candidates. Full-stack upgrades verify control-plane initialization before restarting execution.
 
 [[scripts/capacity-upgrade.py#maintenance]] freezes writers and rechecks later drains before stopping nodes. Initial mode starts only the control plane with a private temporary Compose acknowledgement, verifies private deployment readiness, HTTP status and persisted initialization, then recreates and verifies without acknowledgement. Watchtower stays stopped, including containers from an inactive profile. Failure stops the temporary acknowledged control plane and retains data and selected assets; no predecessor rollback occurs after state may have changed. An admission API timeout includes a bounded candidate control-plane log tail.
+
+## HLS cache recovery
+
+During drained maintenance, [[scripts/capacity-upgrade.py#isolate_restored_hls]] preserves an old HLS cache and ownership record together if archive extraction changed the directory identity. Matching directories stay in place.
+
+Only the default shared data layout supports automatic recovery. Backups exclude both generated paths. The installer checks registration from the current node startup before reporting success.
 
 ## Private upgrade readiness tests
 
