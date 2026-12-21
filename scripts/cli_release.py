@@ -12,8 +12,10 @@ import sys
 import tempfile
 from pathlib import Path
 
-# Set the public Ed25519 key at the first release. Never ship a test key.
-PUBLIC_KEY: str = ""
+# Trusted Ed25519 public key for CLI release manifests.
+PUBLIC_KEY: str = """-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEA+7BNChcqlTos1cJmCLAxJTPm0i969O8r6CytZUUpSt8=
+-----END PUBLIC KEY-----"""
 REPO = "fluxomnia-systems/fluxomni-selfhost"
 BOOTSTRAP = f"https://raw.githubusercontent.com/{REPO}/c38ac9386e00f3eeefc02c01f1dbcd74bda5ae50/scripts/fluxomnictl.py"
 BOOTSTRAP_SHA256 = "0295ec4cc51fba05b41fdc4a555fdc95e5bcfb1ce8f290f434c4516ec2c9c054"

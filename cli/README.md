@@ -17,7 +17,7 @@ The CLI workflow builds and runs each architecture on a native runner. PR artifa
 
 ## First release
 
-1. Configure a protected GitHub environment named `cli-release` for main with required approval. Store the Ed25519 private PEM as environment secret `CLI_SIGNING_KEY`. Commit the matching public PEM as the multiline PUBLIC_KEY string in scripts/cli_release.py. Review the public key before merging. Leave cli/stable set to bootstrap. Keep the private key out of the source tree and build jobs.
+1. Configure a protected GitHub environment named `cli-release` for main with required approval. Store the Ed25519 private PEM as environment secret `CLI_SIGNING_KEY`. Verify that the private key matches the public key committed in scripts/cli_release.py. Leave cli/stable set to bootstrap. Keep the private key out of the source tree and build jobs.
 2. Run the CLI workflow manually from main with `v0.1.0`. It builds both binaries with the committed public key, signs SHA256SUMS and publishes `cli-v0.1.0` without changing the latest application release.
 3. Download both binaries, SHA256SUMS and SHA256SUMS.sig. Use a trusted copy of the public key. Verify the release before promotion.
 
