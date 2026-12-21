@@ -86,6 +86,34 @@ def add_navigation(site, books, latest):
             page.write_text(html.replace("<main>", "<main>\n" + nav, 1), encoding="utf-8")
 
 
+# The app links to these names. Only the book paths change when chapters move.
+GUIDES = {
+    "routes": "user-guide/routes",
+    "fleet": "user-guide/fleet",
+    "attention": "user-guide/attention",
+    "artifacts": "user-guide/artifacts",
+    "settings": "user-guide/settings",
+    "rundowns": "user-guide/rundowns",
+    "updates": "getting-started/quick-start#auto-updates",
+}
+
+
+def write_redirects(site, versions, base):
+    rules = []
+    for topic, target in GUIDES.items():
+        chapter, _, anchor = target.partition("#")
+        for version in ["", *versions]:
+            page = site / version / (chapter + ".html")
+            if not page.is_file() or (anchor and f'id="{anchor}"' not in page.read_text()):
+                if version == "v26.3.2" and topic == "rundowns":
+                    continue
+                raise ValueError(f"Missing guide for {topic} in {version or 'stable'}: {target}")
+            suffix = f"/{version}" if version else ""
+            prefix = f"{version}/" if version else ""
+            rules.append(f"{base}go/{topic}{suffix} {base}{prefix}{target} 302")
+    (site / "_redirects").write_text("\n".join(rules) + "\n", encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
@@ -124,6 +152,7 @@ def main():
             build(source, site / version, base + version + "/", refs[version])
         build(ROOT / "docs", site / "edge", base + "edge/", None)
         add_navigation(site, books, latest)
+        write_redirects(site, versions, base)
         shutil.copytree(site, output, dirs_exist_ok=True)
 
 
