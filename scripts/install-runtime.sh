@@ -2091,7 +2091,8 @@ ENVVARS
         if ! grep -q '^FLUXOMNI_TRUSTED_PROXY_IPS_BEFORE_HTTPS=' "$ENV_FILE" 2>/dev/null; then
           upsert_env_value "$ENV_FILE" FLUXOMNI_TRUSTED_PROXY_IPS_BEFORE_HTTPS "$(read_env_file_value FLUXOMNI_TRUSTED_PROXY_IPS "$ENV_FILE")"
         fi
-        upsert_env_value "$ENV_FILE" "FLUXOMNI_PUBLIC_URL" "https://$PUBLIC_HOST_DEFAULT"
+        PUBLIC_URL_DEFAULT="https://$PUBLIC_HOST_DEFAULT"
+        upsert_env_value "$ENV_FILE" "FLUXOMNI_PUBLIC_URL" "$PUBLIC_URL_DEFAULT"
         upsert_env_value "$ENV_FILE" "FLUXOMNI_TRUSTED_PROXY_IPS" "127.0.0.1"
         upsert_env_value "$ENV_FILE" "FLUXOMNI_FRONTEND_HTTP_PORT" "127.0.0.1:18080"
         if ! grep -q 'docker-compose.https.yml' "${FLUXOMNI_DIR}/docker-compose.yml"; then
@@ -2154,6 +2155,39 @@ if [ "$WITH_FIREWALLD" = "1" ] || [ "$WITH_UFW" = "1" ]; then
 fi
 
 cd "${FLUXOMNI_DIR}"
+
+# @lat: [[installation#Connect discovery]]
+discover_connect_key() {
+  curl -q --silent --fail --proto '=https' --connect-timeout 4 --max-time 10 \
+    --max-filesize 1024 --write-out '\n%{http_code}' \
+    https://connect.fluxomni.io/.well-known/fluxomni-gateway.json |
+    python3 -c '
+import json
+import re
+import sys
+
+def unique(pairs):
+    if len(dict(pairs)) != len(pairs):
+        raise ValueError()
+    return dict(pairs)
+
+try:
+    raw = sys.stdin.buffer.read(1030)
+    body, _, status = raw.rpartition(b"\n")
+    if len(body) > 1024 or status != b"200":
+        sys.exit(1)
+    data = json.loads(body.decode("utf-8"), object_pairs_hook=unique)
+    if not isinstance(data, dict) or set(data) != {"keyId", "publicKey"}:
+        sys.exit(1)
+    if not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", data["keyId"]):
+        sys.exit(1)
+    if not re.fullmatch(r"[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]", data["publicKey"]):
+        sys.exit(1)
+    print(data["keyId"], data["publicKey"])
+except (ValueError, TypeError, RecursionError):
+    sys.exit(1)
+'
+}
 
 validate_connect_origin() {
   local origin_format='^https://([a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*|\[[0-9a-f]*:[0-9a-f:]*\])(:([1-9][0-9]{0,4}))?$'
@@ -2239,6 +2273,26 @@ if [ "$FLUXOMNI_INSTALL_TARGET" = full ]; then
   connect_key_id="${FLUXOMNI_CONNECT_GATEWAY_KEY_ID:-}"
   connect_public_key="${FLUXOMNI_CONNECT_GATEWAY_PUBLIC_KEY:-}"
   connect_portal="${FLUXOMNI_CONNECT_PORTAL_ORIGIN:-}"
+  case "${FLUXOMNI_CONNECT_ENABLED:-1}" in
+    0|1) ;;
+    *) echo "Error: FLUXOMNI_CONNECT_ENABLED must be 0 or 1." >&2; exit 1 ;;
+  esac
+  if [ "${FLUXOMNI_CONNECT_ENABLED:-1}" = 1 ] &&
+     [ -z "$connect_key_id$connect_public_key$connect_portal" ] &&
+     [ ! -f "$INSTALL_BACKUP/.env" ] && [ -z "$CAPACITY_UPGRADE_MODE" ] &&
+     [ ! -e gateway.json ] && [ ! -L gateway.json ] &&
+     [ ! -e compose.installer-connect.yml ] && [ ! -L compose.installer-connect.yml ] &&
+     [ ! -e compose.connect.yml ] &&
+     validate_connect_origin "$PUBLIC_URL_DEFAULT" &&
+     connect_origins_differ https://connect.fluxomni.io "$PUBLIC_URL_DEFAULT"; then
+    if discovered="$(discover_connect_key)"; then
+      read -r connect_key_id connect_public_key <<< "$discovered"
+      INSTALL_MANAGED_FILES+=(compose.installer-connect.yml gateway.json)
+      echo "Using the public Connect gateway. Register this installation in Settings → Connected apps."
+    else
+      echo "Warning: Connect key discovery failed. Continuing without MCP through Connect. See the Connect setup guide." >&2
+    fi
+  fi
   if [ -n "$connect_key_id$connect_public_key" ] &&
      [ ! -f compose.installer-connect.yml ] && [ -z "$connect_portal" ]; then
     connect_portal=https://connect.fluxomni.io
