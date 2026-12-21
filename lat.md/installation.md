@@ -489,4 +489,4 @@ The CLI workflow tests Linux amd64 and arm64 separately. Manual publication from
 
 Test replacement with a disposable signing key. Invalid signatures, hashes, versions, linked executables and incompatible installations must leave both executables unchanged. Reinstalling the same binary must preserve the rollback copy.
 
-[[scripts/cli_release.py#fetch]] checks the signature and the checksum for the exact version and architecture. [[scripts/cli_release.py#replace]] stages the executable in the destination directory, tests support and replaces it atomically. The previous executable stays beside it.
+[[scripts/cli_release.py#fetch]] checks the signature and the checksum for the exact version and architecture. [[scripts/cli_release.py#replace]] stages the executable in the destination directory, tests support and replaces it atomically. The previous executable stays beside it. New bin and completion directories use mode 0755 even on servers with a private umask. Existing directory modes and the umask for secrets stay unchanged.

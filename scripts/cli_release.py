@@ -90,8 +90,17 @@ def completion_files(binary, prefix):
     )
 
 
+def public_directory(path):
+    # Server installs use 077 for secrets. Only new tool directories need 0755.
+    mask = os.umask(0o022)
+    try:
+        path.mkdir(mode=0o755, parents=True, exist_ok=True)
+    finally:
+        os.umask(mask)
+
+
 def write_completion(path, text):
-    path.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
+    public_directory(path.parent)
     regular(path)
     with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
         staged = Path(tmp) / path.name
@@ -103,7 +112,7 @@ def write_completion(path, text):
 def replace(binary, installs, version=None, rollback=False, current=None, source=None):
     binary = binary.absolute()
     parent = binary.parent
-    parent.mkdir(mode=0o755, parents=True, exist_ok=True)
+    public_directory(parent)
     if parent.is_symlink() or parent.stat().st_uid != os.geteuid() or parent.stat().st_mode & 0o022:
         raise ValueError(f"unsafe CLI directory {parent}")
     previous = binary.with_name("fluxomnictl.previous")

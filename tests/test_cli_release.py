@@ -81,3 +81,24 @@ def test_failed_update_keeps_both_executables(signed, tmp_path, failure):
                         current="0.2.0" if failure == "older" else None)
     assert installed.read_bytes() == original
     assert backup.read_text() == "previous"
+
+
+def test_server_umask_keeps_new_completion_directories_traversable(tmp_path):
+    import os
+
+    existing = tmp_path / "share"
+    existing.mkdir(mode=0o750)
+    mode = existing.stat().st_mode
+    path = existing / "bash-completion/completions/fluxomnictl"
+    original = os.umask(0o077)
+    try:
+        release.write_completion(path, "complete")
+        secret = tmp_path / "secret"
+        secret.touch()
+    finally:
+        os.umask(original)
+    assert existing.stat().st_mode == mode
+    assert path.parent.stat().st_mode & 0o777 == 0o755
+    assert path.parent.parent.stat().st_mode & 0o777 == 0o755
+    assert path.stat().st_mode & 0o777 == 0o644
+    assert secret.stat().st_mode & 0o777 == 0o600
