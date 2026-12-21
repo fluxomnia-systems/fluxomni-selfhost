@@ -12,7 +12,7 @@ curl -fsSL https://install.fluxomni.io | bash -s
 From the installer release after v26.4.0, a new Linux host with a normal Docker Engine also turns preparation limits on. Docker Desktop and WSL stay off. The installer prints the budgets. Set `FLUXOMNI_PREPARATION_CGROUP_ENABLED=0` before `bash` to skip them.
 
 On Debian/Ubuntu hosts, this automatically installs Docker if it is missing.
-The default install path is `~/fluxomni`.
+The default path is `~/fluxomni` for personal installs and `/opt/fluxomni` for server installs.
 
 ## General Requirements
 
@@ -56,7 +56,8 @@ curl -fsSL https://install.fluxomni.io | WITH_UFW=1 FLUXOMNI_VERSION=edge bash -
 
 ### Install target
 
-- `FLUXOMNI_DIR` — install path (default: `~/fluxomni`, or `~/fluxomni-media-node` for media-node installs)
+- `FLUXOMNI_INSTALL_MODE` — `personal` or `server`. See [Quick Start](../getting-started/quick-start.md) for account selection.
+- `FLUXOMNI_DIR` — custom install path. Standalone nodes use the folder `fluxomni-media-node` under the same home or `/opt` parent.
 - `FLUXOMNI_VERSION` — image tag: `latest` (default), `edge`, canonical public `vYY.Q.N`, or core-image `vX.Y.Z`
 - `FLUXOMNI_FRONTEND_IMAGE` — override frontend image repository
 - `FLUXOMNI_CONTROL_PLANE_IMAGE` — override control-plane image repository

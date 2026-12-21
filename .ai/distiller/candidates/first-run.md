@@ -3,9 +3,9 @@
   "scope": "latest stable launcher; installer default verified locally",
   "sources": {
     "docs/src/getting-started/first-stream.md": "0e59d3b7e850f3d60ce4a26fd0fd1a6c3a8336c089a2b7135ddc2c88cccbefa6",
-    "docs/src/getting-started/quick-start.md": "ce510d66e450b5255aa109bf7df1fb29e5767b269c7ba132e66e2ef71c254d8e",
+    "docs/src/getting-started/quick-start.md": "e6337e36b5fb38053ffcb546946e74cc937082a35d623c1ad326660994fddd8b",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-    "install.sh": "edebafac5462de0f0809b8012c1a9c58048ca353352986bd72e7ec5f38092ce7",
+    "install.sh": "bc9bfdadb1691371751e7eba12f44d5d84a814f4e6609f4cf5f2f5c20d648766",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {
@@ -70,7 +70,17 @@ Source: docs/src/getting-started/quick-start.md
 curl -fsSL https://install.fluxomni.io | bash
 ```
 
-By default, Fluxomni installs to `~/fluxomni` and uses the newest stable release channel (`latest`).
+For a new install, the launcher asks for a mode on a terminal. To skip the prompt, set `FLUXOMNI_INSTALL_MODE=server` or `FLUXOMNI_INSTALL_MODE=personal` on the Bash side of the pipe.
+
+- **Server** — Run as root on Linux. Unattended root installs, including cloud-init, use this mode. The launcher creates a `fluxomni` system account without a login shell or home directory. It owns the new data directories under `/opt/fluxomni`. Root owns the Compose files and private configuration. The installer gives the account no sudo or Docker group access.
+- **Personal** — Run as your regular user. Unattended installs by a regular user use this mode. Setup uses `~/fluxomni` and creates no account.
+
+The edge installer runs the application, setup containers, Garage and Caddy under the selected account’s numeric user and group. Docker and host setup still need elevated access. The optional Watchtower profile has access to the Docker socket and is off by default. The default release channel is `latest`.
+
+Use a local Linux Docker Engine for this setup. The installer prepares empty local Docker volumes. It refuses to take over populated volumes owned by another user. Keep existing root-owned installations on their current version until their data, credentials and preparation settings have been migrated.
+
+The launcher saves the mode in `.install-mode`. Repeat the command as the same user. Existing installations without a marker keep their path and ownership. If you have multiple installations or use a custom path, set `FLUXOMNI_DIR`. Changing modes requires a separate migration.
+
 The installer creates one Docker Compose stack and stores data in `./data`.
 The web UI is included in the default install. The public launcher selects the stable release's matching installer and Compose assets, including its file-limit repair. Existing installs keep their saved version unless you set `FLUXOMNI_VERSION` explicitly. A saved `latest` continues following stable.
 

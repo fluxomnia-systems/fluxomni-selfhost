@@ -90,10 +90,14 @@ The web UI is included in the default install.
 
 ## Installed Files and Default Paths
 
-| Install type | Default directory | Main services |
+The launcher asks for a mode on a terminal. For unattended installs, root selects `server` and a regular user selects `personal`. Set `FLUXOMNI_INSTALL_MODE` to skip the prompt.
+
+| Install type | Personal | Server |
 | --- | --- | --- |
-| Self-hosted stack | `~/fluxomni` | Fluxomni |
-| Standalone media node | `~/fluxomni-media-node` | `media-node` |
+| Self-hosted stack | `~/fluxomni` | `/opt/fluxomni` |
+| Standalone media node | `~/fluxomni-media-node` | `/opt/fluxomni-media-node` |
+
+Server setup runs as root and creates a dedicated `fluxomni` account for the data directories. Personal setup uses your account. The edge installer runs Fluxomni services as that account’s numeric user and group. Docker and the host setup still need elevated access. See [Quick Start](docs/src/getting-started/quick-start.md) for permissions and upgrades.
 
 The installer manages:
 
@@ -121,7 +125,7 @@ See the What's New section above for recent changes.
 If you used the default single-host install:
 
 ```bash
-cd ~/fluxomni
+cd ~/fluxomni  # Use /opt/fluxomni for a server
 
 # Troubleshooting (Connection & Health Doctor)
 fluxomnictl doctor
@@ -137,7 +141,7 @@ docker compose --profile auto-update stop --timeout 30
 
 If you used a custom directory or installed only a media node, pass `--dir` to `fluxomnictl`, or run `./doctor.sh` from that directory.
 
-If `fluxomnictl` is missing, download the current launcher and run `bash install.sh tools`. A `curl | bash` install does not leave `install.sh` on disk. `tools` does not pull images or restart services. It looks in `~/fluxomni` and `~/fluxomni-media-node` unless you set `FLUXOMNI_DIR`. Root gets `/usr/local/bin/fluxomnictl`. Other users get `~/.local/bin/fluxomnictl`.
+If `fluxomnictl` is missing, download the current launcher and run `bash install.sh tools`. A `curl | bash` install does not leave `install.sh` on disk. `tools` does not pull images or restart services. It checks the personal and server paths above unless you set `FLUXOMNI_DIR`. Root gets `/usr/local/bin/fluxomnictl`. Other users get `~/.local/bin/fluxomnictl`.
 
 Installer reruns preserve data and known `.env` settings. v26.3.2 keeps its release-specific rerun behavior. v26.4.0 requires an explicit capacity maintenance mode on established installations. Follow the [capacity upgrade guide](docs/src/getting-started/capacity-upgrades.md) for initial upgrades, later drained upgrades and standalone nodes.
 

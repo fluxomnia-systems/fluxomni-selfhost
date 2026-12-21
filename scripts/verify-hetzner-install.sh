@@ -105,8 +105,8 @@ collect_remote_diagnostics() {
   ssh_cmd 'tail -n 200 /var/log/cloud-init-output.log || true' || true
   ssh_cmd 'tail -n 200 /var/log/fluxomni-provision.log || true' || true
   ssh_cmd 'docker ps -a || true' || true
-  ssh_cmd 'cd /root/fluxomni && docker compose ps || true' || true
-  ssh_cmd 'cd /root/fluxomni && docker compose logs --tail=80 control-plane media-node || true' || true
+  ssh_cmd 'cd /opt/fluxomni && docker compose ps || true' || true
+  ssh_cmd 'cd /opt/fluxomni && docker compose logs --tail=80 control-plane media-node || true' || true
 }
 
 write_summary() {
@@ -303,11 +303,14 @@ verify_provisioning() {
     ssh "${args[@]}" "root@${SERVER_IP}" 'cloud-init status --wait'
 
   echo "Verifying Fluxomni installation on the server"
-  ssh_cmd 'test -f /root/fluxomni/.env'
+  ssh_cmd 'test -f /opt/fluxomni/.env'
+  ssh_cmd 'test "$(cat /opt/fluxomni/.install-mode)" = server'
+  ssh_cmd 'test "$(stat -c %U /opt/fluxomni/data)" = fluxomni'
+  ssh_cmd 'test "$(stat -c %a /opt/fluxomni/.env)" = 600'
   ssh_cmd 'docker inspect -f "{{.State.Status}}" fluxomni-control-plane | grep -qx running'
   ssh_cmd 'docker inspect -f "{{.State.Status}}" fluxomni-media-node | grep -qx running'
   ssh_cmd 'docker logs --since 20m fluxomni-media-node 2>&1 | grep -q "Registered media node with control plane"'
-  ssh_cmd 'cd /root/fluxomni && docker compose ps'
+  ssh_cmd 'cd /opt/fluxomni && docker compose ps'
 
   echo "Checking public HTTP endpoint"
   deadline=$((SECONDS + 180))

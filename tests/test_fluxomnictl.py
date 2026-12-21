@@ -211,7 +211,7 @@ class FakeHost(ctl.Host):
 GOOD_COMMANDS = {
     "systemctl show-environment": (0, ""),
     "docker context": lambda args: (0, "default") if args[2] == "show" else (0, "unix:///var/run/docker.sock"),
-    "docker info": (0, '2 ["name=seccomp,profile=builtin","name=cgroupns"]'),
+    "docker info": (0, '2 systemd ["name=seccomp,profile=builtin","name=cgroupns"]'),
     "stat": (0, "cgroup2fs"),
 }
 
@@ -246,7 +246,7 @@ def test_all_failures_are_reported_together_with_fixes(monkeypatch, capsys):
 
 def test_rootless_userns_and_remote_docker_are_refused(monkeypatch):
     monkeypatch.delenv("DOCKER_HOST", raising=False)
-    for info in ('2 ["name=rootless"]', '2 ["name=userns"]', '1 ["name=seccomp"]'):
+    for info in ('2 systemd ["name=rootless"]', '2 systemd ["name=userns"]', '1 ["name=seccomp"]'):
         host = good_host()
         host.commands["docker info"] = (0, info)
         assert not next(i for i in ctl.preparation_checks(host, {}) if i.label.startswith("Docker uses")).ok

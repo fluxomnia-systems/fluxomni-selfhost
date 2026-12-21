@@ -20,15 +20,23 @@ def host(tmp_path, monkeypatch):
     spec.loader.exec_module(module)
     for name in ("CGROUPS", "OWNERS", "HELPERS", "UNITS"):
         path = tmp_path / name.lower()
-        path.mkdir()
+        path.mkdir(mode=0o700)
         monkeypatch.setattr(module, name, path)
     monkeypatch.setattr(module, "ROOT_UID", os.getuid())
     monkeypatch.setattr(module, "check_host", lambda: None)
     calls = []
     monkeypatch.setattr(module, "systemctl", lambda *args: calls.append(args))
 
+    def provision(root, cpu, memory, tasks, new):
+        root.parent.mkdir(parents=True, exist_ok=True)
+
+    module.real_provision = module.provision_slice
+    monkeypatch.setattr(module, "provision_slice", provision)
+    module.owners = {}
+    monkeypatch.setattr(module.os, "chown", lambda path, uid, gid: module.owners.update({path: uid}))
+
     def create(root):
-        root.mkdir()
+        root.mkdir(parents=True)
         for name, value in {
             "cgroup.procs": "",
             "cgroup.controllers": "cpu memory pids",
@@ -48,7 +56,7 @@ def host(tmp_path, monkeypatch):
 # @lat: [[installation#Preparation provisioning regression coverage]]
 def test_owned_rerun_and_reboot_recreation_preserve_runtime_limits(host):
     module, install, calls = host
-    root = module.perform("install", str(install))
+    root = module.perform("install", str(install), 999, 500, 1024, 64)
     key, owner = module.identity(install)
     marker = module.OWNERS / key / "owner.json"
     assert json.loads(marker.read_text()) == owner
@@ -60,7 +68,7 @@ def test_owned_rerun_and_reboot_recreation_preserve_runtime_limits(host):
     assert f"ExecStart={module.HELPERS / key / 'prepare.py'} ensure {key}" in unit
     assert ("enable", f"fluxomni-preparation-{key}.service") in calls
     (root / "cpu.max").write_text("50000 100000")
-    module.perform("install", str(install))
+    module.perform("install", str(install), 999, 500, 1024, 64)
     assert (root / "cpu.max").read_text() == "50000 100000"
     module.perform("disable", str(install))
     assert root.exists() and marker.exists()
@@ -76,7 +84,7 @@ def test_live_runtime_rerun_does_not_enumerate_attempts_or_change_limits(
     host, monkeypatch
 ):
     module, install, _ = host
-    root = module.perform("install", str(install))
+    root = module.perform("install", str(install), 999, 500, 1024, 64)
     with module.open_directory(root) as fd:
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         monkeypatch.setattr(
@@ -84,7 +92,7 @@ def test_live_runtime_rerun_does_not_enumerate_attempts_or_change_limits(
             "children",
             lambda _: pytest.fail("must not enumerate a live runtime"),
         )
-        assert module.perform("install", str(install)) == root
+        assert module.perform("install", str(install), 999, 500, 1024, 64) == root
         key, _ = module.identity(install)
         with pytest.raises(RuntimeError, match="stop the media node"):
             module.perform("cleanup", key)
@@ -109,7 +117,7 @@ def test_refuses_foreign_or_corrupt_group_without_touching_limits(host, kind):
     if kind == "unmarked":
         module.create_root(root)
     else:
-        module.perform("install", str(install))
+        module.perform("install", str(install), 999, 500, 1024, 64)
         if kind == "symlink":
             alternate = root.with_name("foreign")
             root.rename(alternate)
@@ -126,7 +134,7 @@ def test_refuses_foreign_or_corrupt_group_without_touching_limits(host, kind):
             value["root"] = "/sys/fs/cgroup/foreign"
             marker.write_text(json.dumps(value))
     with pytest.raises(RuntimeError):
-        module.perform("install", str(install))
+        module.perform("install", str(install), 999, 500, 1024, 64)
     assert (root / "cpu.max").read_text() == "max 100000"
 
 
@@ -134,8 +142,8 @@ def test_different_install_directories_have_independent_budgets(host):
     module, install, _ = host
     other = install.parent / "other-install"
     other.mkdir()
-    first = module.perform("install", str(install))
-    second = module.perform("install", str(other))
+    first = module.perform("install", str(install), 999, 500, 1024, 64)
+    second = module.perform("install", str(other), 999, 500, 1024, 64)
     assert first != second
     assert module.identity(install / ".." / "install") == module.identity(install)
 
@@ -148,18 +156,37 @@ def test_failed_first_provision_does_not_claim_foreign_group(host, monkeypatch):
 
     monkeypatch.setattr(module, "create_root", fail)
     with pytest.raises(OSError):
-        module.perform("install", str(install))
+        module.perform("install", str(install), 999, 500, 1024, 64)
     key, _ = module.identity(install)
     assert not (module.OWNERS / key / "owner.json").exists()
 
 
 def test_marker_symlink_is_not_followed(host):
     module, install, _ = host
-    module.perform("install", str(install))
+    module.perform("install", str(install), 999, 500, 1024, 64)
     key, _ = module.identity(install)
     marker = module.OWNERS / key / "owner.json"
     foreign = marker.with_name("foreign.json")
     marker.rename(foreign)
     marker.symlink_to(foreign)
     with pytest.raises(RuntimeError, match="unsafe preparation ownership marker"):
-        module.perform("install", str(install))
+        module.perform("install", str(install), 999, 500, 1024, 64)
+
+# @lat: [[installation#Preparation delegation tests]]
+def test_delegate_only_the_worker_controls_and_local_migration(host):
+    module, install, _ = host
+    root = module.perform("install", str(install), 999, 500, 768, 64)
+    budget = root.parent
+    for name in ("cpu.max", "memory.max", "memory.swap.max", "pids.max"):
+        (budget / name).write_text("max")
+    module.real_provision(root, 500, 768, 64, False)
+    assert (budget / "cpu.max").read_text() == "50000 100000"
+    assert (budget / "memory.max").read_text() == str(768 * 1048576)
+    assert (budget / "memory.swap.max").read_text() == "0"
+    assert (budget / "pids.max").read_text() == "64"
+    assert module.owners[budget.parent / "cgroup.procs"] == 999
+    assert module.owners[root / "cpu.max"] == 999
+    assert all(path == budget.parent / "cgroup.procs" or path == root or path.parent == root
+               for path in module.owners)
+    with pytest.raises(RuntimeError, match="user changed"):
+        module.perform("install", str(install), 1000, 500, 768, 64)

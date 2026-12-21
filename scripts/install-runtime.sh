@@ -21,6 +21,8 @@ Usage:
 
 Defaults:
   - No argument installs the full single-host stack.
+  - The launcher accepts FLUXOMNI_INSTALL_MODE=server or personal.
+  - Unattended setup uses server for root and personal for a regular user.
   - media-node installs a standalone remote media node.
 
 Existing installs:
@@ -932,9 +934,9 @@ preflight_preparation_host() {
     endpoint="$("${DOCKER_CMD[@]}" context inspect "$context" --format '{{.Endpoints.docker.Host}}')"
   fi
   [[ "$endpoint" == unix://* ]] || preparation_refuse "$strict" 'preparation provisioning requires a local Unix Docker socket.' || return 1
-  info="$("${DOCKER_CMD[@]}" info --format '{{.CgroupVersion}} {{json .SecurityOptions}}')"
-  if [[ "$info" != 2\ * || "$info" == *rootless* || "$info" == *userns* ]]; then
-    preparation_refuse "$strict" 'preparation isolation requires rootful cgroup-v2 Docker without user namespace remapping.' || return 1
+  info="$("${DOCKER_CMD[@]}" info --format '{{.CgroupVersion}} {{.CgroupDriver}} {{json .SecurityOptions}}')"
+  if [[ "$info" != 2\ systemd\ * || "$info" == *rootless* || "$info" == *userns* ]]; then
+    preparation_refuse "$strict" 'preparation isolation requires rootful cgroup-v2 Docker with the systemd driver and without user namespace remapping.' || return 1
   fi
   [ "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs ] || preparation_refuse "$strict" 'host cgroup v2 is required.' || return 1
   docker_os="$("${DOCKER_CMD[@]}" info --format '{{.OperatingSystem}}')"
@@ -1006,6 +1008,96 @@ finish_config_transaction() {
   return "$status"
 }
 
+runtime_identity() {
+  local account
+  account=$(id -un)
+  if [ "$(id -u)" = 0 ]; then account=fluxomni; fi
+  runtime_uid=$(id -u "$account")
+  runtime_gid=$(id -g "$account")
+  [ "$runtime_uid" -gt 0 ] && [ "$runtime_gid" -gt 0 ] || { echo "Error: a non-root runtime account is required." >&2; exit 1; }
+  runtime_user="$runtime_uid:$runtime_gid"
+}
+
+runtime_data() {
+  if [ "$(id -u)" = 0 ]; then
+    runuser -u fluxomni -- "$@"
+  else
+    "$@"
+  fi
+}
+
+runtime_config() {
+  local file
+  if [ "$(id -u)" = 0 ]; then
+    [ ! -L node-secrets ] || exit 1
+    for file in gateway.json Caddyfile.auto-https object-storage/config.toml scripts/object-storage.py node-secrets/{credential,ca.crt}; do
+      if [ -f "$file" ]; then
+        [ ! -L "$file" ] || exit 1
+        chgrp "$runtime_gid" "$file"
+        chmod 0640 "$file"
+      fi
+    done
+    if [ -d node-secrets ]; then
+      chgrp "$runtime_gid" node-secrets
+      chmod 0710 node-secrets
+    fi
+  fi
+  if [ "$(read_env_file_value FLUXOMNI_OBJECT_STORAGE_ENABLED "$ENV_FILE")" = 1 ]; then
+    runtime_data mkdir -p data/garage
+  fi
+  "${DOCKER_CMD[@]}" compose config --format json | python3 -c '
+import json, sys
+for name, service in json.load(sys.stdin)["services"].items():
+    allowed = {"NET_BIND_SERVICE", "CAP_NET_BIND_SERVICE"} if name in ("frontend", "caddy") else set()
+    if (service.get("user") != sys.argv[1] or service.get("privileged")
+            or set(service.get("cap_add", [])) - allowed
+            or "ALL" not in service.get("cap_drop", [])
+            or "no-new-privileges:true" not in service.get("security_opt", [])):
+        sys.exit("Error: unsafe runtime identity for " + name)
+' "$runtime_user"
+}
+
+prepare_runtime_volumes() {
+  [ "$FLUXOMNI_INSTALL_TARGET" = full ] || return 0
+  # Let Compose create the project volumes with its own names and labels.
+  "${DOCKER_CMD[@]}" compose run --rm --no-deps --entrypoint /bin/true control-init
+  "${DOCKER_CMD[@]}" compose run --rm --no-deps --entrypoint /bin/true media-node
+  if [ -f docker-compose.https.yml ]; then
+    "${DOCKER_CMD[@]}" compose run --rm --no-deps --entrypoint /bin/true caddy
+  fi
+  local volumes
+  volumes=$("${DOCKER_CMD[@]}" compose config --format json | python3 -c '
+import json, sys
+config = json.load(sys.stdin)
+for key in ("control-secrets", "local-node-secrets", "media-node-cache", "caddy_data"):
+    if key in config.get("volumes", {}):
+        name = config["volumes"][key]["name"]
+        if name != config["name"] + "_" + key:
+            sys.exit("Error: unexpected runtime volume name")
+        print(name)
+')
+  local volume
+  while read -r volume; do
+    [ -n "$volume" ] || continue
+    "${DOCKER_CMD[@]}" volume inspect "$volume" | run_privileged python3 -c '
+import json, os, sys
+volume, = json.load(sys.stdin)
+name, uid, gid = sys.argv[1:]
+labels = volume.get("Labels") or {}
+if (not volume["Mountpoint"].endswith("/volumes/" + name + "/_data")
+        or "/" in name or name in (".", "..") or volume["Driver"] != "local" or volume.get("Options") or volume["Name"] != name
+        or labels.get("com.docker.compose.project", "") + "_" + labels.get("com.docker.compose.volume", "") != name):
+    sys.exit("Error: expected a local Compose volume")
+fd = os.open(volume["Mountpoint"], os.O_DIRECTORY | os.O_NOFOLLOW)
+if os.fstat(fd).st_uid != int(uid):
+    if os.listdir(fd):
+        sys.exit("Error: migrate existing volume ownership before switching runtime users")
+    os.fchown(fd, int(uid), int(gid))
+    os.fchmod(fd, 0o700)
+' "$volume" "$runtime_uid" "$runtime_gid"
+  done <<< "$volumes"
+}
+
 write_preparation_config() {
   upsert_env_value "$ENV_FILE" FLUXOMNI_PREPARATION_CGROUP_ENABLED "$PREPARATION_ENABLED"
   local tmp
@@ -1016,7 +1108,9 @@ write_preparation_config() {
     download_asset scripts/verify-preparation-compose.py "${FLUXOMNI_DIR}/verify-preparation-compose.py"
     # Downloaded code is syntax checked before any privileged invocation.
     python3 -c 'import ast,sys; [ast.parse(open(p).read()) for p in sys.argv[1:]]' "${FLUXOMNI_DIR}/preparation-cgroup.py" "${FLUXOMNI_DIR}/verify-preparation-compose.py"
-    PREPARATION_HOST_ROOT="$(run_privileged python3 "${FLUXOMNI_DIR}/preparation-cgroup.py" install "$FLUXOMNI_DIR")"
+    PREPARATION_HOST_ROOT="$(run_privileged python3 "${FLUXOMNI_DIR}/preparation-cgroup.py" install "$FLUXOMNI_DIR" "$runtime_uid" "$PREPARATION_CPU" "$PREPARATION_MEMORY" "$PREPARATION_TASKS")"
+    local slice_dir="${PREPARATION_HOST_ROOT%/budget/workers}"
+    upsert_env_value "$ENV_FILE" FLUXOMNI_PREPARATION_SLICE "${slice_dir##*/}"
     export FLUXOMNI_PREPARATION_HOST_ROOT="$PREPARATION_HOST_ROOT"
     export FLUXOMNI_PREPARATION_CPU_MILLICORES="$PREPARATION_CPU"
     export FLUXOMNI_PREPARATION_MEMORY_MIB="$PREPARATION_MEMORY"
@@ -1164,7 +1258,7 @@ YAML
 
 verify_preparation_compose() {
   if [ "$PREPARATION_ENABLED" = 1 ]; then
-    "${DOCKER_CMD[@]}" compose config --format json | python3 "${FLUXOMNI_DIR}/verify-preparation-compose.py" "$PREPARATION_HOST_ROOT" "$PREPARATION_CPU" "$PREPARATION_MEMORY" "$PREPARATION_TASKS"
+    "${DOCKER_CMD[@]}" compose config --format json | python3 "${FLUXOMNI_DIR}/verify-preparation-compose.py" "$PREPARATION_HOST_ROOT" "$PREPARATION_CPU" "$PREPARATION_MEMORY" "$PREPARATION_TASKS" "$runtime_user"
   elif "${DOCKER_CMD[@]}" compose config | grep -Eq '^ +FLUXOMNI_PREPARATION_(CGROUP_ROOT|CPU_MILLICORES|MEMORY_MIB|TASKS):'; then
     echo 'Error: preparation is disabled but Compose overrides inject runtime preparation settings.' >&2
     return 1
@@ -1582,7 +1676,9 @@ if ! "${DOCKER_CMD[@]}" compose version --short 2>/dev/null |
   exit 1
 fi
 
-mkdir -p "${FLUXOMNI_DIR}" "${FLUXOMNI_DIR}/data/videos" "${FLUXOMNI_DIR}/data/dvr" "${FLUXOMNI_DIR}/data/srs-http"
+runtime_identity
+mkdir -p "$FLUXOMNI_DIR"
+runtime_data mkdir -p "${FLUXOMNI_DIR}/data/videos" "${FLUXOMNI_DIR}/data/dvr" "${FLUXOMNI_DIR}/data/srs-http"
 
 stop_capacity_updater
 verify_fresh_retry
@@ -1938,6 +2034,8 @@ ENVVARS
   fi
 fi
 
+upsert_env_value "$ENV_FILE" FLUXOMNI_RUNTIME_UID "$runtime_uid"
+upsert_env_value "$ENV_FILE" FLUXOMNI_RUNTIME_GID "$runtime_gid"
 write_preparation_config
 configure_object_storage || exit 1
 if [ "$FLUXOMNI_INSTALL_TARGET" = media-node ]; then
@@ -1965,7 +2063,7 @@ if [ "$WITH_FIREWALLD" = "1" ] || [ "$WITH_UFW" = "1" ]; then
   configure_firewall
 fi
 
-touch "${FLUXOMNI_DIR}/data/state.db"
+runtime_data touch "${FLUXOMNI_DIR}/data/state.db"
 
 cd "${FLUXOMNI_DIR}"
 
@@ -2190,6 +2288,7 @@ fi
 
 assert_compose_services_match_target
 verify_preparation_compose
+runtime_config
 if [ "$(read_env_file_value FLUXOMNI_OBJECT_STORAGE_ENABLED "$ENV_FILE")" = 1 ]; then
   "${DOCKER_CMD[@]}" compose config --format json | python3 "${FLUXOMNI_DIR}/scripts/object-storage.py" verify-compose \
     || { echo 'Error: rendered Compose weakens the object-storage security contract.' >&2; exit 1; }
@@ -2211,6 +2310,7 @@ INSTALL_CONFIG_COMMITTED=1
 
 echo "Pulling images and starting containers..."
 "${DOCKER_CMD[@]}" compose pull
+prepare_runtime_volumes
 # Maintenance starts the control plane without dependencies. Prepare only its
 # credential files first; this helper never starts media execution.
 if [ "$FLUXOMNI_INSTALL_TARGET" = full ] && [ -n "$CAPACITY_UPGRADE_MODE" ]; then
@@ -2249,6 +2349,7 @@ if [ "$FLUXOMNI_INSTALL_TARGET" = "media-node" ]; then
   confirm_node_enrollment
   if [ -n "${FLUXOMNI_CREDENTIAL_MODE:-}" ]; then
     python3 "${FLUXOMNI_DIR}/node-credentials.py" --node "$MEDIA_NODE_ID_DEFAULT" --endpoint "$CONTROL_PLANE_RPC_ENDPOINT_DEFAULT" --complete
+    runtime_config
     unset FLUXOMNI_CREDENTIAL_MODE
   fi
   verify_preparation_runtime

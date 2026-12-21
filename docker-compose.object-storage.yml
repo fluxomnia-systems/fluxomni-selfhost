@@ -23,6 +23,9 @@ services:
       AWS_REQUEST_CHECKSUM_CALCULATION: WHEN_REQUIRED
 
   garage:
+    user: "${FLUXOMNI_RUNTIME_UID:-1000}:${FLUXOMNI_RUNTIME_GID:-1000}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     image: dxflrs/garage:v2.5.0@sha256:677e5b758e4425a325b811c425c026bf35a4bf42f7ddbaa773de3f4fd779a5a5
     container_name: ${FLUXOMNI_GARAGE_CONTAINER_NAME:-fluxomni-garage}
     restart: unless-stopped
@@ -46,6 +49,9 @@ services:
       retries: 24
 
   garage-init:
+    user: "${FLUXOMNI_RUNTIME_UID:-1000}:${FLUXOMNI_RUNTIME_GID:-1000}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     image: python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df
     depends_on:
       garage:

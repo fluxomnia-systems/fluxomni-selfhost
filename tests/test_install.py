@@ -80,7 +80,7 @@ elif name == "python3":
         if os.environ.get("TEST_PROVISION_FAIL"):
             sys.exit(1)
         key = hashlib.sha256(str(Path(args[2]).resolve()).encode()).hexdigest()[:24]
-        print("/sys/fs/cgroup/fluxomni-preparation-" + key)
+        print("/sys/fs/cgroup/fluxomni" + key + ".slice/budget/workers")
     else:
         sys.exit(subprocess.run([sys.executable, *args]).returncode)
 elif name == "uname":
@@ -142,11 +142,20 @@ elif name == "docker":
         if "OperatingSystem" in fmt:
             print(os.environ.get("TEST_DOCKER_OS", "Docker Engine"))
         else:
-            print(os.environ.get("TEST_DOCKER_INFO", '2 ["name=seccomp"]'))
+            print(os.environ.get("TEST_DOCKER_INFO", '2 systemd ["name=seccomp"]'))
     elif args[:2] == ["context", "show"]:
         print("default")
     elif args[:2] == ["context", "inspect"]:
         print(os.environ.get("TEST_DOCKER_ENDPOINT", "unix:///var/run/docker.sock"))
+    elif args[:2] == ["volume", "inspect"]:
+        name = args[2]
+        path = Path(os.environ["TEST_ASSETS"]).parent / "volumes" / name / "_data"
+        path.mkdir(parents=True, exist_ok=True)
+        project, key = name.split("_", 1)
+        print(json.dumps([{"Name": name, "Mountpoint": str(path), "Driver": "local",
+                           "Labels": {"com.docker.compose.project": project, "com.docker.compose.volume": key}}]))
+    elif args[:2] == ["compose", "run"] and "--entrypoint" in args:
+        sys.exit(0)
     elif args[:4] == ["compose", "run", "--rm", "--no-deps"] and args[4:] in (["control-init"], ["garage-init"]):
         if args[-1] == "garage-init" and not json.loads(Path("states.json").read_text()).get("garage"):
             sys.exit(1)
@@ -241,6 +250,7 @@ else:
         "TEST_ASSETS": str(assets),
         "FLUXOMNI_REPO_RAW": "https://assets.invalid/v26.3.2",
         "FLUXOMNI_DIR": str(destination),
+        "FLUXOMNI_CTL_BIN_DIR": str(tmp_path / "ctl-bin"),
         "FLUXOMNI_VERSION": "v26.3.2",
         "FLUXOMNI_CONTROL_PLANE_RPC_ENDPOINT": "https://127.0.0.1:50052",
         "FLUXOMNI_ENROLLMENT_URL": "https://control.invalid/api/node-enrollment/redeem",
@@ -398,6 +408,12 @@ def test_full_install_isolates_writable_node_cache(installation):
     assert result.returncode == 0, result.stdout + result.stderr
     services = json.loads((destination / "started.json").read_text())["services"]
     assert "garage" in services
+    for name, service in services.items():
+        assert service["user"] == f"{os.getuid()}:{os.getgid()}"
+        assert service["cap_drop"] == ["ALL"]
+        assert "no-new-privileges:true" in service["security_opt"]
+        if name != "frontend":
+            assert not service.get("cap_add")
     control = services["control-plane"]["environment"]
     assert control["AWS_REQUEST_CHECKSUM_CALCULATION"] == "WHEN_REQUIRED"
     assert "endpoint_url=http://garage:3900" in control["FLUXOMNI_STORAGE_BACKEND"]
@@ -535,9 +551,11 @@ def test_preparation_enable_preserve_update_disable_reenable(installation, targe
     first = run(target, PREPARATION)
     assert first.returncode == 0, first.stdout + first.stderr
     node = started_node(destination)
-    assert node['cgroup'] == 'host' and node['user'] == '0:0'
+    assert node['cgroup'] == 'host' and node['user'] == f"{os.getuid()}:{os.getgid()}"
+    assert node["init"] is True
+    assert node['cgroup_parent'].endswith('.slice')
     mount = next(v for v in node['volumes'] if v['target'] == '/preparation-cgroup')
-    assert mount['source'].startswith('/sys/fs/cgroup/fluxomni-preparation-')
+    assert mount['source'] == f"/sys/fs/cgroup/{node['cgroup_parent']}/budget/workers"
     assert mount['type'] == 'bind' and not mount.get('read_only')
     assert isinstance(mount.get('bind'), dict)
     assert mount['bind'].get('create_host_path', False) is False
@@ -587,8 +605,8 @@ def test_partial_preparation_configuration_rejected(installation, target):
 # @lat: [[installation#Preparation host prerequisites]]
 @pytest.mark.parametrize('override', [
     {'TEST_HOST_OS': 'Darwin'}, {'TEST_CGROUP_FS': 'tmpfs'},
-    {'TEST_DOCKER_INFO': '1 []'}, {'TEST_DOCKER_INFO': '2 ["name=rootless"]'},
-    {'TEST_DOCKER_INFO': '2 ["name=userns"]'},
+    {'TEST_DOCKER_INFO': '2 cgroupfs []'}, {'TEST_DOCKER_INFO': '1 []'}, {'TEST_DOCKER_INFO': '2 systemd ["name=rootless"]'},
+    {'TEST_DOCKER_INFO': '2 systemd ["name=userns"]'},
     {'TEST_DOCKER_ENDPOINT': 'ssh://other-host'}, {'DOCKER_HOST': 'tcp://other-host:2375'},
 ])
 def test_preparation_host_preflight_rejects_unsupported_install(installation, override):
@@ -599,7 +617,7 @@ def test_preparation_host_preflight_rejects_unsupported_install(installation, ov
 
 
 @pytest.mark.parametrize('change', [
-    {'user': '1000:1000'}, {'cgroup': 'private'}, {'privileged': True},
+    {'user': '0:0'}, {'init': False}, {'cgroup_parent': 'system.slice'}, {'cgroup': 'private'}, {'privileged': True},
     {'environment': {'FLUXOMNI_PREPARATION_CPU_MILLICORES': '2000'}},
     {'volumes': [{'type': 'bind', 'source': '/sys/fs/cgroup', 'target': '/preparation-cgroup', 'read_only': True}]},
 ])
@@ -647,15 +665,15 @@ def test_preparation_supported_to_unsupported_image_rerun_cannot_reuse_old_limit
 
 @pytest.mark.parametrize('bind,accepted', [({}, True), ({'create_host_path': False}, True), ({'create_host_path': True}, False), (None, False)])
 def test_preparation_rendered_bind_creation_policy(bind, accepted):
-    root = '/sys/fs/cgroup/fluxomni-preparation-owned'
+    root = '/sys/fs/cgroup/fluxomniowned.slice/budget/workers'
     volume = {'type': 'bind', 'source': root, 'target': '/preparation-cgroup'}
     if bind is not None:
         volume['bind'] = bind
     config = {'services': {'media-node': {
-        'user': '0:0', 'cgroup': 'host', 'volumes': [volume],
+        'user': '999:999', 'init': True, 'cgroup_parent': 'fluxomniowned.slice', 'cgroup': 'host', 'volumes': [volume],
         'environment': {**{key: value for key, value in PREPARATION.items() if key != 'FLUXOMNI_PREPARATION_CGROUP_ENABLED'}, 'FLUXOMNI_PREPARATION_CGROUP_ROOT': '/preparation-cgroup'},
     }}}
-    result = subprocess.run([sys.executable, str(ROOT / 'scripts/verify-preparation-compose.py'), root, '500', '1024', '64'], input=json.dumps(config), text=True, capture_output=True)
+    result = subprocess.run([sys.executable, str(ROOT / 'scripts/verify-preparation-compose.py'), root, '500', '1024', '64', '999:999'], input=json.dumps(config), text=True, capture_output=True)
     assert (result.returncode == 0) is accepted, result.stderr
 
 

@@ -17,17 +17,27 @@ If Docker is already installed, the installer uses it. Installer deployments req
 curl -fsSL https://install.fluxomni.io | bash
 ```
 
-By default, Fluxomni installs to `~/fluxomni` and uses the newest stable release channel (`latest`).
+For a new install, the launcher asks for a mode on a terminal. To skip the prompt, set `FLUXOMNI_INSTALL_MODE=server` or `FLUXOMNI_INSTALL_MODE=personal` on the Bash side of the pipe.
+
+- **Server** — Run as root on Linux. Unattended root installs, including cloud-init, use this mode. The launcher creates a `fluxomni` system account without a login shell or home directory. It owns the new data directories under `/opt/fluxomni`. Root owns the Compose files and private configuration. The installer gives the account no sudo or Docker group access.
+- **Personal** — Run as your regular user. Unattended installs by a regular user use this mode. Setup uses `~/fluxomni` and creates no account.
+
+The edge installer runs the application, setup containers, Garage and Caddy under the selected account’s numeric user and group. Docker and host setup still need elevated access. The optional Watchtower profile has access to the Docker socket and is off by default. The default release channel is `latest`.
+
+Use a local Linux Docker Engine for this setup. The installer prepares empty local Docker volumes. It refuses to take over populated volumes owned by another user. Keep existing root-owned installations on their current version until their data, credentials and preparation settings have been migrated.
+
+The launcher saves the mode in `.install-mode`. Repeat the command as the same user. Existing installations without a marker keep their path and ownership. If you have multiple installations or use a custom path, set `FLUXOMNI_DIR`. Changing modes requires a separate migration.
+
 The installer creates one Docker Compose stack and stores data in `./data`.
 The web UI is included in the default install. The public launcher selects the stable release's matching installer and Compose assets, including its file-limit repair. Existing installs keep their saved version unless you set `FLUXOMNI_VERSION` explicitly. A saved `latest` continues following stable.
 
 ## Install with Custom Values
 
-This example uses the newest main-branch build and installs into `/opt/fluxomni`:
+Run this command as root for the newest main-branch build in `/opt/fluxomni`. A custom server path must be empty on first install. Use a root-owned path without symlinks or group or public write access.
 
 ```bash
 curl -fsSL https://install.fluxomni.io | \
-FLUXOMNI_DIR=/opt/fluxomni \
+FLUXOMNI_INSTALL_MODE=server \
 FLUXOMNI_VERSION=edge \
   bash
 ```
@@ -68,7 +78,7 @@ A VPN, public node address and inbound node control port are optional. Leave the
 
 Fleet distinguishes a consumed code from a connected node. After redemption, the existing outbound TLS handshake completes registration. Codes can be cancelled in Add Node, and expired codes can be replaced before successful enrollment.
 
-The installer keeps credentials in owner-only `node-secrets/` under `~/fluxomni-media-node`. Repeating an interrupted installation reuses the saved secret. For a node that already started, follow [Capacity Ledger Upgrades](capacity-upgrades.md) before recreating it; maintenance reruns do not repeat enrollment.
+The installer keeps credentials in owner-only `node-secrets/` under `~/fluxomni-media-node` (personal) or `/opt/fluxomni-media-node` (server). Repeating an interrupted installation reuses the saved secret. For a node that already started, follow [Capacity Ledger Upgrades](capacity-upgrades.md) before recreating it; maintenance reruns do not repeat enrollment.
 
 If redemption loses its response, the installer keeps the same credential and confirms it through the outbound control connection. Rerun the original command after an interrupted install. Never delete `node-secrets/` to retry.
 
