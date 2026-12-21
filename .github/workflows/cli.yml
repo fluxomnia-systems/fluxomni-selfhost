@@ -6,6 +6,7 @@ on:
       - scripts/cli_*.py
       - scripts/fluxomnictl.py
       - scripts/build-cli.sh
+      - scripts/typecheck.sh
       - tests/test_cli*.py
       - tests/test_fluxomnictl.py
       - cli/**
