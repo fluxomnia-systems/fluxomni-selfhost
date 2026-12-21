@@ -322,6 +322,15 @@ esac
     for name in ("id", "stat", "getent", "useradd", "install"):
         (tmp_path / name).symlink_to(script)
     directory = tmp_path / "opt" / folder
+    if target == "full":
+        storage = directory / "object-storage"
+        storage.mkdir(parents=True, mode=0o700)
+        config = storage / "external.env"
+        config.touch(mode=0o600)
+        extra = storage / "other"
+        extra.touch()
+        assert run([target], {"FLUXOMNI_DIR": str(directory), "FLUXOMNI_VERSION": "edge"}).returncode != 0
+        extra.unlink()
     values = {"FLUXOMNI_DIR": str(directory), "FLUXOMNI_VERSION": "edge"}
     result = run([target], values)
     assert result.returncode == 0, result.stderr

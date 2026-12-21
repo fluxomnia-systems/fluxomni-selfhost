@@ -854,6 +854,13 @@ resolve_preparation_config() {
   saved_enabled="$(read_env_file_value FLUXOMNI_PREPARATION_CGROUP_ENABLED "$CANDIDATE_ENV_FILE")"
   if [ -n "$REQUESTED_PREPARATION_ENABLED" ]; then
     PREPARATION_ENABLED="$REQUESTED_PREPARATION_ENABLED"
+    if [ "$PREPARATION_ENABLED" = 1 ] && [ ! -f "$CANDIDATE_ENV_FILE" ] &&
+       [ -z "$REQUESTED_PREPARATION_CPU$REQUESTED_PREPARATION_MEMORY$REQUESTED_PREPARATION_TASKS" ]; then
+      suggest_preparation_budgets
+      REQUESTED_PREPARATION_CPU=$PREPARATION_CPU
+      REQUESTED_PREPARATION_MEMORY=$PREPARATION_MEMORY
+      REQUESTED_PREPARATION_TASKS=$PREPARATION_TASKS
+    fi
   elif [ -n "$saved_enabled" ]; then
     PREPARATION_ENABLED="$saved_enabled"
   elif [ ! -f "$CANDIDATE_ENV_FILE" ]; then
@@ -1744,6 +1751,10 @@ runtime_identity
 MIGRATING_SERVER=0
 mkdir -p "$FLUXOMNI_DIR"
 
+if [ -e "$FLUXOMNI_DIR/.storage-migration-pending" ]; then
+  echo "Error: recover the interrupted storage migration before upgrading." >&2
+  exit 1
+fi
 if [ -e "$FLUXOMNI_DIR/.migration-pending" ]; then
   echo "Error: recover the interrupted migration before retrying. See .migration-pending." >&2
   exit 1

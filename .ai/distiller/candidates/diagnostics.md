@@ -71,6 +71,8 @@ Source: docs/src/getting-started/troubleshooting.md
 
 ## Installation Health Check (Doctor)
 
+For tab completion, add `source <(fluxomnictl completion bash)` to `~/.bashrc` in Bash 4 or later. In Zsh, add `source <(fluxomnictl completion zsh)` to `~/.zshrc` after `compinit`. Run the same command in the current shell to enable completion immediately. Try Tab after `fluxomnictl configure-s3 --endpoint ` for Hetzner examples.
+
 If you have issues during or after installation, run the admin tool. It finds the install folder, so you can run it from any directory:
 
 ```bash

@@ -1,6 +1,8 @@
 """Verify fluxomnictl finds the right install folder from any directory."""
 
 import importlib.util
+import json
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -369,7 +371,8 @@ def doctor_host(**options):
     host.commands.update({
         "docker version": (0, "28.0.1"),
         "docker compose": lambda args: (0, "2.40.0") if args[2] == "version" else (
-            (0, '{"Name":"x"}') if args[2] == "ps" and "--format" in args and args[-1] == "json" else
+            (0, json.dumps([{"Service": name, "State": "running", "Health": "healthy"}
+                            for name in ("frontend", "media-node", "control-plane")])) if args[2] == "ps" and "--format" in args and args[-1] == "json" else
             (0, "frontend\ncontrol-plane\nmedia-node") if args[2] == "config" else (0, "running (healthy)")),
         "hostname": (0, "10.0.0.5 172.17.0.1"),
         "lsof": (1, ""),
@@ -828,3 +831,208 @@ def test_external_bucket_setup_is_private_and_refuses_destination_change(tmp_pat
     assert file.read_text() == initial
     captured = capsys.readouterr()
     assert "example-secret" not in captured.out + captured.err
+
+
+S3_ARGS = ["configure-s3", "--region", "hel1", "--endpoint", "https://hel1.your-objectstorage.com", "--bucket", "flx"]
+S3_ENV = {"AWS_ACCESS_KEY_ID": "sample-key", "AWS_SECRET_ACCESS_KEY": "example-secret"}
+
+
+# @lat: [[installation#S3 directory selection]]
+def test_configure_s3_uses_only_selected_folder(tmp_path):
+    current = make_install(tmp_path / "current", "full")
+    other = make_install(tmp_path / "other", "full")
+    env = dict(S3_ENV, FLUXOMNI_DIR=str(other))
+    output = "object-storage/external.env"
+    assert ctl.main(S3_ARGS, environ=env, cwd=current) == 0
+    assert (other / output).is_file()
+    assert not (current / output).exists()
+    assert ctl.main(S3_ARGS, environ=S3_ENV, cwd=current) == 0
+    assert (current / output).is_file()
+    assert ctl.main(["--dir", "new", *S3_ARGS], environ=env, cwd=tmp_path) == 0
+    assert (tmp_path / "new" / output).is_file()
+
+
+def test_configure_s3_refuses_unrelated_node_and_garage(home):
+    full = make_install(home / "fluxomni", "full")
+    node = make_install(home / "node", "media-node")
+    env = dict(S3_ENV, HOME=str(home))
+    for folder in (home, node):
+        assert ctl.main(S3_ARGS, environ=env, cwd=folder) == 1
+        assert not (folder / "object-storage").exists()
+    assert not (full / "object-storage").exists()
+    garage = full / "object-storage/config.toml"
+    garage.parent.mkdir()
+    garage.write_text("existing")
+    assert ctl.main(S3_ARGS, environ=env, cwd=full) == 1
+    assert garage.read_text() == "existing"
+    assert not (garage.parent / "external.env").exists()
+
+
+# @lat: [[installation#Shell completion tests]]
+@pytest.mark.parametrize("shell", [
+    "bash",
+    pytest.param("zsh", marks=pytest.mark.skipif(not shutil.which("zsh"), reason="zsh is unavailable")),
+])
+def test_completion_candidates(shell, tmp_path):
+    script = ctl.completion_script(ctl.build_parser(), shell)
+    if shell == "bash":
+        setup = ""
+        query = """
+        COMP_WORDS=(fluxomnictl "$@")
+        COMP_CWORD=$((${#COMP_WORDS[@]} - 1))
+        _fluxomnictl
+        printf '%s\\n' "${COMPREPLY[@]}"
+        """
+    else:
+        setup = 'compdef() { :; }; compadd() { shift; print -l -- "$@"; }'
+        query = """
+        words=(fluxomnictl "$@")
+        CURRENT=${#words[@]}
+        _fluxomnictl
+        """
+    for args, expected in [
+        ([], "configure-s3"),
+        (["--dir", "my install", "configure-s3"], "--bucket"),
+        (["configure-s3", "--region"], "hel1"),
+        (["configure-s3", "--endpoint"], "https://hel1.your-objectstorage.com"),
+        (["upgrade", "--garage"], "off"),
+        (["preparation", "check"], "--enable-controllers"),
+        (["--target"], "media-node"),
+    ]:
+        result = subprocess.run([shell, "-c", setup + "\n" + script + "\n" + query, shell, *args, ""],
+                                check=True, capture_output=True, text=True, cwd=tmp_path)
+        assert expected in result.stdout.splitlines()
+
+
+# @lat: [[installation#Service health checks]]
+@pytest.mark.parametrize("ps", [(1, "denied"), (0, ""), (0, "[]"),
+                                (0, '{"Service":"media-node","State":"running","Health":"unhealthy"}')])
+def test_unhealthy_or_unknown_service_status(tmp_path, ps):
+    install = doctor_install(tmp_path, "media-node", extra_env="FLUXOMNI_CONTROL_PLANE_INTERNAL_AUTH_TOKEN=t\n")
+    host = doctor_host()
+    host.commands["docker compose"] = lambda args: ps if args[2] == "ps" else (0, "media-node")
+    assert ctl.doctor(install, host, environ={}) == 1
+    assert ctl.main([], cwd=install.path, environ={}, host=host) == 1
+
+
+def test_doctor_checks_saved_port_and_daemon_access(tmp_path, capsys):
+    install = doctor_install(tmp_path, extra_env="FLUXOMNI_CONTROL_PLANE_INTERNAL_AUTH_TOKEN=t\nFLUXOMNI_FRONTEND_HTTP_PORT=127.0.0.1:19001\n")
+    host = doctor_host()
+    host.commands["docker version"] = (1, "denied")
+    host.commands["lsof"] = (127, "")
+    assert ctl.doctor(install, host, environ={}) == 1
+    assert any("-iTCP:19001" in args for args in host.ran)
+    assert "Port 19001 (Web UI) available" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("key", ["FLUXOMNI_UPGRADE_GARAGE", "FLUXOMNI_UPGRADE_HTTPS",
+                                 "WITH_AUTO_HTTPS", "FLUXOMNI_OBJECT_STORAGE_ENABLED"])
+def test_hidden_upgrade_override_stops_before_launch(home, tmp_path, key):
+    folder = make_install(home / "fluxomni", "full")
+    script = installer_file(tmp_path / "install.sh")
+    result, runner = upgrade_main(home, folder, ["--installer", str(script), "--version", "v26.4.1",
+                                                "--capacity-upgrade", "drained", "--yes"], environ={key: "1"})
+    assert result == 1
+    assert not runner.calls
+
+
+def test_hetzner_stages_without_replacing_garage(tmp_path, capsys):
+    root = make_install(tmp_path / "full", "full")
+    storage = root / "object-storage"
+    storage.mkdir()
+    config = storage / "config.toml"
+    config.write_text("original")
+    args = ["storage", "configure", "hetzner", "--region", "hel1", "--bucket", "flx"]
+    assert ctl.main(args, environ=S3_ENV, cwd=root) == 0
+    assert (storage / "destination.env").stat().st_mode & 0o777 == 0o600
+    assert "endpoint_url=https://hel1.your-objectstorage.com" in (storage / "destination.env").read_text()
+    assert not (storage / "external.env").exists()
+    assert config.read_text() == "original"
+    assert "example-secret" not in capsys.readouterr().out
+
+
+# @lat: [[installation#S3 copy verification]]
+@pytest.mark.parametrize("corrupt", [False, True])
+def test_copy_reads_back_even_when_length_matches(corrupt):
+    from io import BytesIO
+
+    class Bucket:
+        def get_object(self, **args):
+            data = self.data
+            if args["Bucket"] == "new" and corrupt:
+                data = b"bad"
+            return {"ContentLength": 3, "Body": BytesIO(data), "Metadata": {"label": "ok"}}
+
+        def put_object(self, **args):
+            self.data = args["Body"]
+            assert args["Metadata"] == {"label": "ok"}
+
+        def head_object(self, **args):
+            return {"ETag": "new-version"}
+
+    source, target = Bucket(), Bucket()
+    source.data = b"abc"
+    args = (source, target, "old", "new", "files/test", 3, "old-version")
+    if corrupt:
+        with pytest.raises(ctl.CtlError, match="SHA-256"):
+            ctl.copy_object(*args)
+    else:
+        assert ctl.copy_object(*args)[0] == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    assert source.data == b"abc"
+
+
+def test_storage_preflight_refuses_claims_and_enabled_routes(tmp_path):
+    import sqlite3
+
+    (tmp_path / "data").mkdir()
+    with sqlite3.connect(tmp_path / "data/state.db") as db:
+        db.executescript("""
+        CREATE TABLE execution_control(singleton,capacity_initialized);
+        INSERT INTO execution_control VALUES (1,1);
+        CREATE TABLE capacity_claims(id);
+        INSERT INTO capacity_claims VALUES (1);
+        CREATE TABLE restreams(payload);
+        CREATE TABLE files(payload);
+        INSERT INTO files VALUES ('{"artifact":{"lookup":{"object_key":"sources/abc"}}}');
+        """)
+        with pytest.raises(ctl.CtlError, match="reservations"):
+            ctl.library_keys(tmp_path, drained=True)
+        db.executescript("""DELETE FROM capacity_claims; INSERT INTO restreams VALUES ('{"enabled":true}');""")
+        with pytest.raises(ctl.CtlError, match="routes"):
+            ctl.library_keys(tmp_path, drained=True)
+        db.executescript("DELETE FROM restreams;")
+        assert ctl.library_keys(tmp_path, drained=True) == {"sources/abc"}
+
+
+def test_failed_switch_restores_garage_configuration(tmp_path, monkeypatch):
+    storage = tmp_path / "object-storage"
+    storage.mkdir()
+    backup = tmp_path / "backup"
+    backup.mkdir()
+    files = {
+        ".env": b"FLUXOMNI_OBJECT_STORAGE_ENABLED=1\n",
+        "docker-compose.yml": b"      - docker-compose.object-storage.yml\n",
+        "object-storage/config.toml": b"original",
+        "object-storage/credentials.env": b"private",
+        "object-storage/destination.env": b"AWS_ACCESS_KEY_ID=test\n",
+    }
+    for name, value in files.items():
+        (tmp_path / name).write_bytes(value)
+        if "/" not in name:
+            (backup / name).write_bytes(value)
+
+    def compose(root, operation, *args):
+        if operation == "config":
+            assert (storage / "external.env").is_file()
+            raise ctl.CtlError("invalid project")
+        assert operation in ("stop", "rm")
+
+    monkeypatch.setattr(ctl, "compose", compose)
+    monkeypatch.setattr(ctl.os, "sync", lambda: None)
+    with pytest.raises(ctl.CtlError, match="invalid project"):
+        ctl.switch_storage(tmp_path, backup, files["object-storage/destination.env"])
+    for name, value in files.items():
+        assert (tmp_path / name).read_bytes() == value
+    assert not (storage / "external.env").exists()
+    assert not (tmp_path / "compose.external-s3.yml").exists()
+    assert not (tmp_path / ".storage-migration-pending").exists()
