@@ -481,12 +481,12 @@ Read back each destination object and compare its SHA-256 and supported metadata
 
 The CLI package has its own version and dependency lock. The launcher installs the tool on a fresh host and keeps it during application upgrades. The tools command updates the CLI and doctor wrapper separately from application maintenance.
 
-The command in [[scripts/fluxomnictl.py#main]] uses [[scripts/cli_install.py#install_target]] for discovery and [[scripts/cli_storage.py#storage_command]] for storage. [[scripts/cli_main.py#main]] registers the package version and update command. Before first promotion the installer assembles a Python archive from the same modules.
+The command in [[scripts/fluxomnictl.py#main]] uses [[scripts/cli_install.py#install_target]] for discovery and [[scripts/cli_storage.py#storage_command]] for storage. [[scripts/fluxomnictl.py#build_parser]] registers all commands. Before the first promotion the installer verifies the SHA-256 of the Python script pinned to the #64 commit.
 
-The CLI workflow tests Linux amd64 and arm64 separately. Manual publication from main uses a protected signing secret. Promotion sets the trusted public key in the installer and selects the default version in cli/stable. Application tags and the application version map do not select a CLI version.
+Common tests run once. Native builds and smoke tests run on Linux amd64 and arm64. Manual publication from main uses a protected signing secret and the public key committed in cli_release.py. Promotion selects the default version in cli/stable. Application tags and the application version map do not select a CLI version.
 
 ## CLI release verification
 
 Test replacement with a disposable signing key. Invalid signatures, hashes, versions, linked executables and incompatible installations must leave both executables unchanged. Reinstalling the same binary must preserve the rollback copy.
 
-[[scripts/cli_release.py#fetch]] checks the signature and the checksum for the exact version and architecture. [[scripts/cli_release.py#replace]] stages the executable in the destination directory, tests support and replaces it atomically. The previous executable stays beside it. New bin and completion directories use mode 0755 even on servers with a private umask. Existing directory modes and the umask for secrets stay unchanged.
+[[scripts/cli_release.py#fetch]] checks the signature and the checksum for the exact version and architecture. [[scripts/cli_release.py#replace]] stages the executable in the destination directory, tests support and replaces it atomically. The previous executable stays beside it. Both completion writes use the same lock as replacement. The CLI generates Zsh autoload code directly. New bin and completion directories use mode 0755 even on servers with a private umask. Existing directory modes and the umask for secrets stay unchanged.

@@ -15,6 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import cli_release
 from cli_install import (
     DEFAULT_FOLDERS,
     HETZNER_REGIONS,
@@ -25,6 +26,8 @@ from cli_install import (
     storage_kind,
 )
 from cli_storage import storage_command, storage_root
+
+VERSION = "0.1.0"
 
 
 class Install:
@@ -749,19 +752,27 @@ def completion_script(parser, shell):
             '}', 'complete -F _fluxomnictl fluxomnictl',
         ])
     else:
-        lines.extend(['  compadd -- ${=candidates}', '}', 'compdef _fluxomnictl fluxomnictl'])
+        lines.extend(['  compadd -- ${=candidates}', '}'])
+        if shell == "zsh-autoload":
+            lines.insert(0, "#compdef fluxomnictl")
+            lines.append('_fluxomnictl "$@"')
+        else:
+            lines.append("compdef _fluxomnictl fluxomnictl")
     return "\n".join(lines)
 
 
-def build_parser(release=None):
+def build_parser():
     parser = argparse.ArgumentParser(prog="fluxomnictl", description=__doc__)
     parser.add_argument("--dir", help="install folder (default: find it automatically)")
     parser.add_argument("--target", choices=TARGETS, help="only consider installs of this target")
     commands = parser.add_subparsers(dest="command", metavar="COMMAND")
-    if release:
-        release.register(parser, commands)
+    parser.add_argument("--version", action="version", version=f"fluxomnictl {VERSION}")
+    update = commands.add_parser("self-update", help="replace only the standalone CLI")
+    group = update.add_mutually_exclusive_group()
+    group.add_argument("--version", help="CLI version, e.g. v0.1.0")
+    group.add_argument("--rollback", action="store_true", help="restore the previous executable")
     completion = commands.add_parser("completion", help="print a shell script for tab completion")
-    completion.add_argument("shell", choices=("bash", "zsh"))
+    completion.add_argument("shell", choices=("bash", "zsh", "zsh-autoload"))
     storage = commands.add_parser("storage", help="inspect, test or migrate object storage")
     operations = storage.add_subparsers(dest="action", required=True)
     operations.add_parser("status", help="list saved settings and count objects without changing storage")
@@ -802,8 +813,25 @@ def build_parser(release=None):
     return parser
 
 
-def main(argv=None, environ=None, cwd=None, interactive=None, host=None, ask=input, runner=None, release=None):
-    parser = build_parser(release)
+def update(args, environ, cwd):
+    if not getattr(sys, "frozen", False):
+        raise CtlError("run install.sh tools or use the package manager that installed this CLI")
+    executable = Path(sys.executable)
+    paths = [Path(args.dir or environ.get("FLUXOMNI_DIR") or cwd or Path.cwd())]
+    for base in (Path.home(), Path("/opt")):
+        paths.extend(base / folder for folder in DEFAULT_FOLDERS.values())
+    installs = list(dict.fromkeys(path.resolve() for path in paths if install_target(path)))
+    if (args.dir or environ.get("FLUXOMNI_DIR")) and not install_target(paths[0]):
+        raise CtlError("invalid installation directory")
+    try:
+        cli_release.replace(executable, installs, args.version, args.rollback, current=VERSION)
+    except cli_release.ERRORS as error:
+        raise CtlError(str(error)) from None
+    return 0
+
+
+def main(argv=None, environ=None, cwd=None, interactive=None, host=None, ask=input, runner=None):
+    parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == "completion":
         print(completion_script(parser, args.shell))
@@ -815,8 +843,8 @@ def main(argv=None, environ=None, cwd=None, interactive=None, host=None, ask=inp
     environ = os.environ if environ is None else environ
     runner = runner or run_installer
     try:
-        if release and args.command == "self-update":
-            return release.update(args, environ, cwd)
+        if args.command == "self-update":
+            return update(args, environ, cwd)
         if args.command in ("storage", "configure-s3"):
             import fcntl
             if args.command == "configure-s3":
@@ -857,5 +885,15 @@ def main(argv=None, environ=None, cwd=None, interactive=None, host=None, ask=inp
     return 0
 
 
+def entrypoint():
+    if getattr(sys, "frozen", False):
+        # Host commands must use the system libraries.
+        if "LD_LIBRARY_PATH_ORIG" in os.environ:
+            os.environ["LD_LIBRARY_PATH"] = os.environ["LD_LIBRARY_PATH_ORIG"]
+        else:
+            os.environ.pop("LD_LIBRARY_PATH", None)
+    return main()
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(entrypoint())

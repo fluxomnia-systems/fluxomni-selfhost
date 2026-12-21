@@ -183,12 +183,12 @@ def test_launcher_help_matches_the_runtime_usage(launch):
     assert "fluxomnictl preparation" in result.stdout
     assert "--capacity-upgrade drained" in result.stdout
     assert not requests.exists()
-def tools_routes(routes):
-    routes[f"{RAW}/main/scripts/cli_release.py"] = re.sub(
-        r"(?m)^PUBLIC_KEY: str = .*", 'PUBLIC_KEY: str = ""', (ROOT / "scripts/cli_release.py").read_text()
-    )
-    for name in ("fluxomnictl", "cli_main", "cli_install", "cli_storage"):
-        routes[f"{RAW}/main/scripts/{name}.py"] = (ROOT / f"scripts/{name}.py").read_text()
+PINNED = f"{RAW}/c38ac9386e00f3eeefc02c01f1dbcd74bda5ae50/scripts/fluxomnictl.py"
+
+
+def tools_routes(routes, bootstrap_cli):
+    routes[f"{RAW}/main/scripts/cli_release.py"], routes[PINNED] = bootstrap_cli
+    routes[f"{RAW}/main/cli/stable"] = "bootstrap"
     routes[f"{RAW}/main/doctor.sh"] = (ROOT / "doctor.sh").read_text()
 
 
@@ -199,9 +199,9 @@ def make_install(destination, version):
     (destination / "doctor.sh").write_text("old\n")
 
 
-def test_tools_installs_the_tool_and_doctor_wrapper_without_touching_anything_else(launch, tmp_path):
+def test_tools_installs_the_tool_and_doctor_wrapper_without_touching_anything_else(launch, tmp_path, bootstrap_cli):
     routes, destination, requests, run = launch
-    tools_routes(routes)
+    tools_routes(routes, bootstrap_cli)
     make_install(destination, "26.4.0")
     before = (destination / ".env").read_text()
     bin_dir = tmp_path / "bin"
@@ -212,13 +212,15 @@ def test_tools_installs_the_tool_and_doctor_wrapper_without_touching_anything_el
     assert (destination / "doctor.sh").read_text() == (ROOT / "doctor.sh").read_text()
     assert (destination / ".env").read_text() == before
     assert sorted(path.name for path in destination.iterdir()) == [".env", "docker-compose.yml", "doctor.sh"]
-    assert requests.read_text().splitlines() == [f"{RAW}/main/scripts/cli_release.py", f"{RAW}/main/scripts/fluxomnictl.py", f"{RAW}/main/scripts/cli_storage.py", f"{RAW}/main/scripts/cli_install.py", f"{RAW}/main/scripts/cli_main.py", f"{RAW}/main/doctor.sh"]
+    assert requests.read_text().splitlines() == [
+        f"{RAW}/main/scripts/cli_release.py", f"{RAW}/main/cli/stable", f"{RAW}/main/doctor.sh", PINNED
+    ]
     assert "is not on PATH" in result.stderr
 
 
-def test_tools_refuses_unsupported_versions_before_writing(launch, tmp_path):
+def test_tools_refuses_unsupported_versions_before_writing(launch, tmp_path, bootstrap_cli):
     routes, destination, _, run = launch
-    tools_routes(routes)
+    tools_routes(routes, bootstrap_cli)
     make_install(destination, "v26.3.2")
     bin_dir = tmp_path / "bin"
     result = run(["tools"], {"FLUXOMNI_CTL_BIN_DIR": str(bin_dir)})
@@ -228,9 +230,9 @@ def test_tools_refuses_unsupported_versions_before_writing(launch, tmp_path):
     assert (destination / "doctor.sh").read_text() == "old\n"
 
 
-def test_tools_needs_an_install_and_no_extra_arguments(launch, tmp_path):
+def test_tools_needs_an_install_and_no_extra_arguments(launch, tmp_path, bootstrap_cli):
     routes, _, requests, run = launch
-    tools_routes(routes)
+    tools_routes(routes, bootstrap_cli)
     missing = run(["tools"], {"FLUXOMNI_CTL_BIN_DIR": str(tmp_path / "bin")})
     assert missing.returncode == 1 and "no existing install found" in missing.stderr
     extra = run(["tools", "full"])
@@ -347,3 +349,15 @@ esac
     assert run([target], values).returncode == 0
     assert (tmp_path / "created").read_text() == created
     assert run([target], {**values, "TEST_GROUPS": "fluxomni docker"}).returncode != 0
+
+
+def test_bootstrap_refuses_modified_script(launch, tmp_path, bootstrap_cli):
+    routes, destination, _, run = launch
+    tools_routes(routes, bootstrap_cli)
+    make_install(destination, "edge")
+    routes[PINNED] += "# changed"
+    target = tmp_path / "bin"
+    result = run(["tools"], {"FLUXOMNI_CTL_BIN_DIR": str(target)})
+    assert result.returncode != 0
+    assert not (target / "fluxomnictl").exists()
+    assert (destination / "doctor.sh").read_text() == "old\n"

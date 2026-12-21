@@ -15,6 +15,8 @@ from pathlib import Path
 # Set the public Ed25519 key at the first release. Never ship a test key.
 PUBLIC_KEY: str = ""
 REPO = "fluxomnia-systems/fluxomni-selfhost"
+BOOTSTRAP = f"https://raw.githubusercontent.com/{REPO}/c38ac9386e00f3eeefc02c01f1dbcd74bda5ae50/scripts/fluxomnictl.py"
+BOOTSTRAP_SHA256 = "0295ec4cc51fba05b41fdc4a555fdc95e5bcfb1ce8f290f434c4516ec2c9c054"
 CHANNEL = f"https://raw.githubusercontent.com/{REPO}/main/cli/stable"
 DOWNLOAD = f"https://github.com/{REPO}/releases/download"
 ERRORS = (OSError, ValueError, subprocess.SubprocessError)
@@ -83,11 +85,15 @@ def regular(path):
 
 def completion_files(binary, prefix):
     bash = output(binary, "completion", "bash")
-    zsh = output(binary, "completion", "zsh")
+    with binary.open("rb") as stream:
+        script = stream.read(2) == b"#!"
+    if script:
+        # The previous Python CLI only supports a sourceable Zsh script.
+        zsh = "#compdef fluxomnictl\n" + output(binary, "completion", "zsh") + '_fluxomnictl "$@"\n'
+    else:
+        zsh = output(binary, "completion", "zsh-autoload")
     yield prefix / "share/bash-completion/completions/fluxomnictl", bash
-    yield prefix / "share/zsh/site-functions/_fluxomnictl", (
-        "#compdef fluxomnictl\n" + zsh.rstrip().removesuffix("compdef _fluxomnictl fluxomnictl") + '_fluxomnictl "$@"\n'
-    )
+    yield prefix / "share/zsh/site-functions/_fluxomnictl", zsh
 
 
 def public_directory(path):
@@ -109,7 +115,7 @@ def write_completion(path, text):
         os.replace(staged, path)
 
 
-def replace(binary, installs, version=None, rollback=False, current=None, source=None):
+def replace(binary, installs, version=None, rollback=False, current=None):
     binary = binary.absolute()
     parent = binary.parent
     public_directory(parent)
@@ -129,13 +135,15 @@ def replace(binary, installs, version=None, rollback=False, current=None, source
                 candidate = stage / "restore"
                 shutil.copyfile(previous, candidate)
                 candidate.chmod(0o755)
-            elif source:
+            elif version == "bootstrap" and current is None:
                 if binary.exists():
                     with binary.open("rb") as installed:
                         if installed.read(4) == b"\x7fELF":
                             raise ValueError("keep the installed binary until the first release")
                 candidate = stage / "source"
-                shutil.copyfile(source, candidate)
+                download(BOOTSTRAP, candidate)
+                if hashlib.sha256(candidate.read_bytes()).hexdigest() != BOOTSTRAP_SHA256:
+                    raise ValueError("bootstrap CLI checksum mismatch")
                 candidate.chmod(0o755)
             else:
                 candidate = fetch(stage, version, current)
@@ -155,19 +163,19 @@ def replace(binary, installs, version=None, rollback=False, current=None, source
                 os.fsync(stream.fileno())
             os.replace(candidate, binary)
             os.fsync(fd)
+            for path, text in completions:
+                try:
+                    write_completion(path, text)
+                except ERRORS as error:
+                    print(f"Warning: cannot install completion {path}: {error}", file=sys.stderr)
         finally:
             os.close(fd)
-    for path, text in completions:
-        try:
-            write_completion(path, text)
-        except ERRORS as error:
-            print(f"Warning: cannot install completion {path}: {error}", file=sys.stderr)
     print(f"Installed fluxomnictl to {binary}")
 
 
 def install():
     try:
-        replace(Path(sys.argv[1]), sys.argv[3:], source=None if PUBLIC_KEY else sys.argv[2])
+        replace(Path(sys.argv[1]), sys.argv[3:], version=Path(sys.argv[2]).read_text().strip())
     except ERRORS as exc:
         sys.exit(f"Error: {exc}. Check the installed CLI before retrying.")
 

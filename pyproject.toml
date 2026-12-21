@@ -9,14 +9,14 @@ requires-python = ">=3.10"
 dependencies = ["boto3>=1.36,<2"]
 
 [project.scripts]
-fluxomnictl = "cli_main:main"
+fluxomnictl = "fluxomnictl:entrypoint"
 
 [tool.setuptools]
 package-dir = {"" = "scripts"}
-py-modules = ["fluxomnictl", "cli_main", "cli_release", "cli_install", "cli_storage"]
+py-modules = ["fluxomnictl", "cli_release", "cli_install", "cli_storage"]
 
 [tool.setuptools.dynamic]
-version = {attr = "cli_main.VERSION"}
+version = {attr = "fluxomnictl.VERSION"}
 
 [dependency-groups]
 build = ["pyinstaller>=6.16,<7"]

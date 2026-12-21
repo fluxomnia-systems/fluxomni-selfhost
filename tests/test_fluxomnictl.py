@@ -1050,3 +1050,17 @@ def test_migration_refuses_automatic_update_profile(tmp_path, monkeypatch, expor
     monkeypatch.setattr(ctl.subprocess, "check_output", unexpected_docker)
     with pytest.raises(ctl.CtlError, match="COMPOSE_PROFILES"):
         storage_cli.active_garage(tmp_path, ())
+
+
+@pytest.mark.skipif(not shutil.which("zsh"), reason="zsh is unavailable")
+def test_zsh_autoload(tmp_path):
+    (tmp_path / "_fluxomnictl").write_text(ctl.completion_script(ctl.build_parser(), "zsh-autoload"))
+    result = subprocess.run(["zsh", "-fc", """
+        fpath=("$PWD" $fpath)
+        autoload -Uz _fluxomnictl
+        compadd() { shift; print -l -- "$@"; }
+        words=(fluxomnictl self-update "")
+        CURRENT=3
+        _fluxomnictl
+    """], cwd=tmp_path, check=True, capture_output=True, text=True)
+    assert "--rollback" in result.stdout.splitlines()

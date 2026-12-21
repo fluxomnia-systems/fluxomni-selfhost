@@ -10,6 +10,6 @@ uv sync --locked --group build
 version=$(.venv/bin/fluxomnictl --version | cut -d' ' -f2)
 name="fluxomnictl-v$version-linux-$arch"
 .venv/bin/pyinstaller --noconfirm --clean --onefile --specpath build --name "$name" \
-  --collect-data botocore --collect-data boto3 --hidden-import cli_main scripts/cli_main.py
+  --collect-data botocore --collect-data boto3 scripts/fluxomnictl.py
 test "$(dist/"$name" --version)" = "fluxomnictl $version"
 dist/"$name" completion bash | bash -n

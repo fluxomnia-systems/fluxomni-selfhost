@@ -75,17 +75,7 @@ install_tools() {
     *) [ -n "${FLUXOMNI_REPO_RAW:-}" ] || { echo 'Error: tools needs an https download source.' >&2; return 1; } ;;
   esac
   curl -fsSL "$tool_root/scripts/cli_release.py" -o "$temporary/cli_release.py" || { echo 'Error: cannot download fluxomnictl installer. No files were changed.' >&2; return 1; }
-  if grep -q '^PUBLIC_KEY: str = ""$' "$temporary/cli_release.py"; then
-    # Until first promotion, install the source modules together as one executable.
-    mkdir "$temporary/source" || return 1
-    local module
-    for module in fluxomnictl cli_storage cli_install cli_main; do
-      curl -fsSL "$tool_root/scripts/$module.py" -o "$temporary/source/$module.py" || { echo 'Error: cannot download fluxomnictl. No files were changed.' >&2; return 1; }
-    done
-    cp "$temporary/cli_release.py" "$temporary/source/" || return 1
-    printf '%s\n' 'import cli_main' 'raise SystemExit(cli_main.main())' > "$temporary/source/__main__.py" || return 1
-    python3 -I -m zipapp "$temporary/source" -p '/usr/bin/env python3' -o "$temporary/fluxomnictl" || return 1
-  fi
+  curl -fsSL "$tool_root/cli/stable" -o "$temporary/stable" || { echo 'Error: cannot download the CLI version.' >&2; return 1; }
   curl -fsSL "$tool_root/doctor.sh" -o "$temporary/doctor.sh" || { echo 'Error: cannot download doctor.sh. No files were changed.' >&2; return 1; }
   bash -n "$temporary/doctor.sh" || return 1
   if [ "$(id -u)" -eq 0 ]; then bin_dir=/usr/local/bin; else bin_dir="$home_dir/.local/bin"; fi
@@ -94,7 +84,7 @@ install_tools() {
     echo "Error: $bin_dir or its fluxomnictl is a symlink. No files were changed." >&2
     return 1
   fi
-  python3 -I "$temporary/cli_release.py" "$bin_dir/fluxomnictl" "$temporary/fluxomnictl" "${found[@]}" || return 1
+  python3 -I "$temporary/cli_release.py" "$bin_dir/fluxomnictl" "$temporary/stable" "${found[@]}" || return 1
   for dir in "${found[@]}"; do
     install -m 0755 "$temporary/doctor.sh" "$dir/doctor.sh" || { echo "Error: cannot update $dir/doctor.sh. fluxomnictl is installed; rerun after fixing permissions." >&2; return 1; }
     echo "Updated $dir/doctor.sh"

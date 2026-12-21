@@ -7,13 +7,12 @@ Use the same account that installed the tool. To upgrade an existing installatio
 ```bash
 curl -fsSL https://install.fluxomni.io -o install.sh
 FLUXOMNI_DIR="$PWD" bash install.sh tools
-fluxomnictl --version
 fluxomnictl doctor
 ```
 
 The installer puts completions under the installation prefix in `share/bash-completion/completions` and `share/zsh/site-functions`. For personal Zsh installs add `fpath=("$HOME/.local/share/zsh/site-functions" $fpath)` before `compinit` if needed.
 
-Before the first binary release the installer supplies a Python archive. Use the tools command to upgrade it. The standalone release bundles Python and boto3 for Linux amd64 and arm64. It needs curl, OpenSSL 3 and a temporary directory that allows execution. A regular application upgrade keeps the installed CLI.
+Until the first signed binary is promoted, the tools command installs the previous Python CLI with its original dependencies. After promotion rerun the tools command to enable `--version` and `self-update`. The standalone release bundles Python and boto3 for Linux amd64 and arm64. It needs curl, OpenSSL 3 and a temporary directory that allows execution. A regular application upgrade keeps the installed CLI.
 
 With a standalone release installed, choose one of the following commands. Run it from the install folder or pass `--dir` before the command for a custom location.
 
