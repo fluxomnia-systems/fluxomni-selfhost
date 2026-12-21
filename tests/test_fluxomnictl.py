@@ -1036,3 +1036,18 @@ def test_failed_switch_restores_garage_configuration(tmp_path, monkeypatch):
     assert not (storage / "external.env").exists()
     assert not (tmp_path / "compose.external-s3.yml").exists()
     assert not (tmp_path / ".storage-migration-pending").exists()
+
+
+@pytest.mark.parametrize("exported", [True, False])
+def test_migration_refuses_automatic_update_profile(tmp_path, monkeypatch, exported):
+    monkeypatch.delenv("COMPOSE_PROFILES", raising=False)
+    if exported:
+        monkeypatch.setenv("COMPOSE_PROFILES", "auto-update")
+    else:
+        (tmp_path / ".env").write_text("COMPOSE_PROFILES=auto-update\n")
+    def unexpected_docker(*args, **kwargs):
+        raise AssertionError("Docker called")
+
+    monkeypatch.setattr(ctl.subprocess, "check_output", unexpected_docker)
+    with pytest.raises(ctl.CtlError, match="COMPOSE_PROFILES"):
+        ctl.active_garage(tmp_path, ())

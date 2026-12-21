@@ -972,6 +972,8 @@ def compose(root, *args):
 
 
 def active_garage(root, source):
+    if os.environ.get("COMPOSE_PROFILES") or read_env_value(root / ".env", "COMPOSE_PROFILES"):
+        raise CtlError("unset COMPOSE_PROFILES before migrating storage")
     if any(os.environ.get(key) for key in ("DOCKER_CONTEXT", "DOCKER_HOST", "COMPOSE_FILE", "COMPOSE_PROJECT_NAME")):
         raise CtlError("use the local Docker project without host or Compose overrides")
     if not subprocess.check_output(["docker", "context", "inspect", "--format", "{{.Endpoints.docker.Host}}"],
@@ -1087,6 +1089,7 @@ def switch_storage(root, backup, destination):
     print("S3 selected. Keep clients disconnected until startup and application reads are verified.", flush=True)
     # Start the default services only. Never enable the automatic updater here.
     result = subprocess.run(["docker", "compose", "up", "-d", "--wait", "--wait-timeout", "180"],
+                            env={**os.environ, "COMPOSE_PROFILES": ""},
                             check=False, cwd=root, capture_output=True, timeout=300)
     if result.returncode:
         raise CtlError("S3 selected but startup failed. Keep the backup and both buckets. Inspect docker compose ps")

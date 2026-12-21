@@ -467,7 +467,7 @@ Status and doctor check expected Compose services and health. A daemon error or 
 
 Garage keeps a separate staged destination. Migration needs a drained full install, exclusive access to both buckets and an empty destination. It keeps the original Garage files and a private SQLite and configuration backup.
 
-The Hetzner preset builds the regional HTTPS endpoint. The generic provider accepts a private HTTPS endpoint. Storage tests use boto3 and a random disposable object. Stop external writers and automatic updates before migration.
+The Hetzner preset builds the regional HTTPS endpoint. The generic provider accepts a private HTTPS endpoint. Storage tests use boto3 and a random disposable object. Stop external writers and automatic updates before migration. Migration rejects COMPOSE_PROFILES in the shell or .env to keep Watchtower stopped.
 
 The CLI stops application services, checks library references and copies all current objects. It compares both inventories before replacing the Compose include. A pending marker blocks upgrades after an interrupted switch. Verify application reads before allowing traffic.
 

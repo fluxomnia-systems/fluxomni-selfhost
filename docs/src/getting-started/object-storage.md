@@ -72,7 +72,7 @@ fluxomnictl storage test
 
 The Hetzner command builds `https://hel1.your-objectstorage.com` and prompts privately for both keys. For another provider, use `storage configure s3 --endpoint https://s3.example.org --region region1 --bucket flx`. Configuration stages object-storage/destination.env. Garage stays active. The test writes, reads and deletes a random probe.
 
-Disconnect clients, stop automatic updates and external writers, disable routes and drain reservations and uploads. Keep both buckets exclusive throughout migration. Avoid other installer commands.
+Unset `COMPOSE_PROFILES` in the shell and .env. Disconnect clients, stop automatic updates and external writers, disable routes and drain reservations and uploads. Keep both buckets exclusive throughout migration. Avoid other installer commands.
 
 ```bash
 fluxomnictl storage migrate
