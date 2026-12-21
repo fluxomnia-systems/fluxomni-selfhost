@@ -21,3 +21,9 @@ The public sizing guide presents a measured relay workload and explicit planning
 [[docs/src/scenarios/multistream-agency.md|The agency scenario]] applies the same budgets to client routes. [[docs/src/scenarios/power-creator.md|The creator scenario]] calculates outgoing payload from bitrate and destinations. [[docs/src/scenarios/distributed-fleet.md|The fleet scenario]] marks its combined-node example as an estimate.
 
 - [[agent-context]] — Offline operator context and public contract checks.
+
+## Public guide URLs
+
+The app depends on permanent guide URLs. Keep the published paths and version suffixes in `PUBLISHED_GUIDES` when a chapter moves. Update its destination in `GUIDES` and preserve existing bookmarks.
+
+The versioned build checks each chapter and anchor before it writes Cloudflare Pages redirects. The sitemap lists stable chapters only. Source links open the tagged Markdown for releases and the main branch editor for edge.

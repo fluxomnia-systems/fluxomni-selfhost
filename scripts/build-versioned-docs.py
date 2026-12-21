@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = re.compile(r"v\d+\.\d+\.\d+")
@@ -39,7 +40,7 @@ def build(source, output, url, ref):
     if ref:
         # Readers of a release should see its source. Editing happens on main.
         env["MDBOOK_OUTPUT__HTML__EDIT_URL_TEMPLATE"] = (
-            f"https://github.com/fluxomnia-systems/fluxomni-selfhost/blob/{ref}/docs/src/{{path}}"
+            f"https://github.com/fluxomnia-systems/fluxomni-selfhost/blob/{ref}/docs/{{path}}"
         )
     subprocess.run(["mdbook", "build", str(source), "-d", str(output)], env=env, check=True)
 
@@ -98,6 +99,16 @@ GUIDES = {
 }
 
 
+# Fluxomni clients depend on these paths. Only add entries to this list.
+# Keep it separate from GUIDES and the release manifest so deletions fail the build.
+PUBLISHED_GUIDES = {
+    "": ("routes", "fleet", "attention", "artifacts", "settings", "updates", "rundowns"),
+    "v26.3.2": ("routes", "fleet", "attention", "artifacts", "settings", "updates"),
+    "v26.4.0": ("routes", "fleet", "attention", "artifacts", "settings", "updates", "rundowns"),
+    "v26.4.1": ("routes", "fleet", "attention", "artifacts", "settings", "updates", "rundowns"),
+}
+
+
 def write_redirects(site, versions, base):
     rules = []
     for topic, target in GUIDES.items():
@@ -111,7 +122,32 @@ def write_redirects(site, versions, base):
             suffix = f"/{version}" if version else ""
             prefix = f"{version}/" if version else ""
             rules.append(f"{base}go/{topic}{suffix} {base}{prefix}{target} 302")
+    required = {
+        f"{base}go/{topic}" + (f"/{version}" if version else "")
+        for version, topics in PUBLISHED_GUIDES.items()
+        for topic in topics
+    }
+    missing = required - {rule.split()[0] for rule in rules}
+    if missing:
+        raise ValueError(f"Missing permanent guide URLs: {sorted(missing)}")
     (site / "_redirects").write_text("\n".join(rules) + "\n", encoding="utf-8")
+
+
+def write_discovery(site, base):
+    # Run before building the tagged and edge books. Only list stable chapters.
+    root = "https://docs.fluxomni.io" + base
+    urls = []
+    for page in sorted(site.rglob("*.html")):
+        if page.name in {"404.html", "print.html", "toc.html"}:
+            continue
+        if "<main>" not in page.read_text(encoding="utf-8"):
+            continue
+        path = page.relative_to(site).as_posix()
+        path = path.removesuffix("index.html") if page.name == "index.html" else path[:-5]
+        urls.append(f"<url><loc>{root}{quote(path)}</loc></url>")
+    sitemap = ['<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', *urls, "</urlset>"]
+    (site / "sitemap.xml").write_text("\n".join(sitemap) + "\n", encoding="utf-8")
+    (site / "robots.txt").write_text(f"Sitemap: {root}sitemap.xml\n", encoding="utf-8")
 
 
 def main():
@@ -145,10 +181,11 @@ def main():
     with tempfile.TemporaryDirectory() as work:
         work = Path(work)
         site = work / "site"
+        stable = snapshot(refs[latest], work / latest)
+        build(stable, site, base, refs[latest])
+        write_discovery(site, base)
         for version in versions:
-            source = snapshot(refs[version], work / version)
-            if version == latest:
-                build(source, site, base, refs[version])
+            source = stable if version == latest else snapshot(refs[version], work / version)
             build(source, site / version, base + version + "/", refs[version])
         build(ROOT / "docs", site / "edge", base + "edge/", None)
         add_navigation(site, books, latest)
