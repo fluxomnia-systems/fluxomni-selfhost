@@ -1063,6 +1063,7 @@ for name in ("control-plane", "media-node", "garage"):
     roots[name] = path
 
 # Only assign newly created directories. Never follow links while privileged.
+handles = {}
 if os.geteuid() == 0:
     flags = os.O_DIRECTORY | os.O_NOFOLLOW
     for path in sorted(set(roots.values())):
@@ -1080,12 +1081,16 @@ if os.geteuid() == 0:
                     os.fchmod(child, 0o710)
             os.close(fd)
             fd = child
-        os.close(fd)
+        handles[path] = fd
     os.setgroups([])
     os.setgid(gid)
     os.setuid(uid)
 
 for name, path in roots.items():
+    # A legacy install can be under /root. Never relax its parent permissions.
+    if path in handles:
+        os.fchdir(handles[path])
+        path = Path(".")
     path.mkdir(mode=0o700, parents=True, exist_ok=True)
     if not os.access(path, os.W_OK | os.X_OK):
         sys.exit("Error: runtime user cannot write " + str(path))
@@ -1736,11 +1741,34 @@ if ! "${DOCKER_CMD[@]}" compose version --short 2>/dev/null |
 fi
 
 runtime_identity
+MIGRATING_SERVER=0
 mkdir -p "$FLUXOMNI_DIR"
 
+if [ -e "$FLUXOMNI_DIR/.migration-pending" ]; then
+  echo "Error: recover the interrupted migration before retrying. See .migration-pending." >&2
+  exit 1
+fi
 stop_capacity_updater
 verify_fresh_retry
 prepare_capacity_maintenance
+if [ "$(id -u)" = 0 ] && [ -f "$CANDIDATE_ENV_FILE" ] && ! grep -q ^FLUXOMNI_RUNTIME_UID= "$CANDIDATE_ENV_FILE"; then
+  case "$FLUXOMNI_INSTALL_TARGET:$CAPACITY_UPGRADE_MODE" in
+    full:drained|media-node:node) ;;
+    *) echo "Error: existing root installations need drained or node maintenance." >&2; exit 1 ;;
+  esac
+  for setting in $(compgen -e); do
+    [[ "$setting" == FLUXOMNI_* ]] || continue
+    case "$setting" in
+      FLUXOMNI_DIR|FLUXOMNI_VERSION|FLUXOMNI_REPO_RAW|FLUXOMNI_SELFHOST_REF|FLUXOMNI_SELFHOST_REPO|FLUXOMNI_INSTALL_TARGET|FLUXOMNI_INSTALL_MODE) ;;
+      *) echo "Error: migrate with saved settings first. Unset $setting." >&2; exit 1 ;;
+    esac
+  done
+  migration=$(mktemp)
+  download_asset scripts/migrate-installation.py "$migration"
+  (cd "$FLUXOMNI_DIR" && python3 "$migration" "$FLUXOMNI_INSTALL_TARGET" "${CAPACITY_HELPER:-}" "$runtime_uid" "$runtime_gid")
+  if [ "$FLUXOMNI_INSTALL_TARGET" = media-node ]; then rm -f "$migration"; fi
+  MIGRATING_SERVER=1
+fi
 begin_config_transaction
 if [ -z "$CAPACITY_UPGRADE_MODE" ] && [ ! -f "$CANDIDATE_ENV_FILE" ]; then
   pending_marker=$(mktemp "${FLUXOMNI_DIR}/.install-pending.XXXXXX")
@@ -2008,6 +2036,10 @@ ENVVARS
     exit 1
   fi
   if [ "$https_action" = keep ] && [ -f "${FLUXOMNI_DIR}/docker-compose.https.yml" ] && [ -f "${FLUXOMNI_DIR}/Caddyfile.auto-https" ]; then
+    if [ "${MIGRATING_SERVER:-0}" = 1 ]; then
+      download_asset scripts/auto-https.sh "${FLUXOMNI_DIR}/auto-https.sh"
+      sh "${FLUXOMNI_DIR}/auto-https.sh" compose-override "$FLUXOMNI_DIR"
+    fi
     if [ -f "${FLUXOMNI_DIR}/docker-compose.yml" ] && ! grep -q 'docker-compose.https.yml' "${FLUXOMNI_DIR}/docker-compose.yml"; then
       printf '      - docker-compose.https.yml\n' >> "${FLUXOMNI_DIR}/docker-compose.yml"
     fi
@@ -2415,7 +2447,7 @@ if [ "$FLUXOMNI_INSTALL_TARGET" = "media-node" ]; then
   MEDIA_NODE_ID="$(read_env_file_value "FLUXOMNI_MEDIA_NODE_ID" .env)"
 
   echo
-  rm -f "${FLUXOMNI_DIR}/.install-pending"
+  rm -f "${FLUXOMNI_DIR}/.install-pending" "${FLUXOMNI_DIR}/.migration-pending"
   echo "Media node is connected"
   echo "Node ID : ${MEDIA_NODE_ID}"
   if [ -n "$MEDIA_HOST" ]; then
@@ -2450,6 +2482,13 @@ fi
 
 wait_for_media_node_registration "$MEDIA_NODE_CONTAINER_NAME" || exit 1
 verify_preparation_runtime
+if [ "${MIGRATING_SERVER:-0}" = 1 ]; then
+  if ! python3 "$migration" verify; then
+    "${DOCKER_CMD[@]}" compose --profile auto-update stop
+    exit 1
+  fi
+  rm -f "$migration"
+fi
 install_fluxomnictl || true
 
 HOST="$(read_env_file_value "FLUXOMNI_PUBLIC_HOST" .env)"
@@ -2460,7 +2499,7 @@ MEDIA_HOST="${MEDIA_HOST:-$HOST}"
 HTTP_PORT="${HTTP_PORT:-80}"
 
 echo
-rm -f "${FLUXOMNI_DIR}/.install-pending"
+rm -f "${FLUXOMNI_DIR}/.install-pending" "${FLUXOMNI_DIR}/.migration-pending"
 echo "Fluxomni is ready"
 echo "Web UI: $(derive_browser_http_url "$HOST" "$HTTP_PORT")"
 echo "RTMP : rtmp://${MEDIA_HOST}:$(published_port "$MEDIA_NODE_RTMP_PORT_DEFAULT")/app"

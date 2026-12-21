@@ -26,7 +26,7 @@ The edge installer runs all Compose services under the selected account’s nume
 
 For a full install, Docker runs a temporary root helper for each project volume. It has no network or Docker socket and mounts only that volume. It assigns empty root-owned volumes to the runtime user and refuses to take over populated volumes owned by another user. Docker removes the helper when it exits. Docker Desktop can prepare volumes inside its VM, but preparation limits require a supported Linux host.
 
-Keep existing root-owned installations on their current version until their data, credentials and preparation settings have been migrated.
+For a root-owned v26.4.1 server, follow the cold migration steps in Capacity Ledger Upgrades. Take a server snapshot before starting.
 
 The launcher saves the mode in `.install-mode`. Repeat the command as the same user. Existing installations without a marker keep their path and ownership. If you have multiple installations or use a custom path, set `FLUXOMNI_DIR`. Changing modes requires a separate migration.
 

@@ -383,7 +383,7 @@ Back up object-storage/ with data/ and .env. Save external buckets separately.
 
 The public launcher asks on a terminal. Without a terminal, root selects server and a regular user selects personal. Set FLUXOMNI_INSTALL_MODE to server or personal to skip the prompt.
 
-The launcher resolves the target directory before reading the release version. A saved .install-mode fixes the mode for reruns. Existing installs without a marker keep their path and ownership. Switching requires a separate migration. Tools and help never provision accounts.
+The launcher resolves the target directory before reading the release version. A saved .install-mode fixes the mode for reruns. Existing installs keep their path. Drained root upgrades migrate ownership in place. Switching requires a separate migration. Tools and help never provision accounts.
 
 Server setup creates a system account named fluxomni with a private group, no home and a disabled login shell. Root controls Compose and the private configuration. The service account owns only the new data directories. Personal setup uses the current account.
 
@@ -424,3 +424,15 @@ The full installer validates Compose volume names, labels and the local driver. 
 The helper uses a pinned Python image, a read-only root filesystem, no network, no Docker socket and only CHOWN. It mounts one volume with copying disabled. It leaves the runtime owner alone, assigns empty root-owned volumes and refuses other ownership changes. Docker removes the container after each run.
 
 The Desktop simulation provides inaccessible daemon paths. The live Docker test checks private permissions, non-root writes, retries, and refusal to change owners on populated data.
+
+## Cold server migration
+
+A root upgrade without a saved runtime UID uses drained full or standalone node maintenance. It keeps the original path and checks the live Compose project, bind paths, volume owners and preparation marker.
+
+After stop, the installer checks reservations again and saves the install tree, credential volumes and boot files in a private sibling directory. It assigns data to the service account and replaces the old preparation unit. A pending marker blocks retry after a partial change.
+
+## SQLite migration checks
+
+The control plane migrates SQLite. Before ownership changes and after startup, compare the live database with its cold copy. Check integrity, foreign keys, migration checksums, accounts, node credentials and durable IDs.
+
+The WAL test advances schema 37 to 38. It rejects missing rows, changed passwords, invalid foreign keys and broken migration history.

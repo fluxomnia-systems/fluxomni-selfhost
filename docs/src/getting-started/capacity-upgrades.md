@@ -150,3 +150,21 @@ The automated full-stack flow requires local Docker, Python 3, one identifiable 
 The helper reads SQLite with WAL participation and checks rendered storage against the actual control-plane container. Changed storage roots, custom commands/entrypoints, overlapping mounts, named volumes, symlink paths, remote Docker and active Compose profiles require a separately reviewed manual procedure. The helper never modifies SQLite directly.
 
 Keep the `auto-update` profile disabled for capacity-ledger builds. Uncoordinated Watchtower updates cannot perform the required drain and cluster shutdown sequence. Manual/custom rollouts must implement the same boundaries and verify the active control plane has no acknowledgement before starting nodes.
+
+## Cold migration from a root-owned v26.4.1 server
+
+Use a maintenance window. Keep users and publishers disconnected until verification finishes. Disable routes, drain execution, check for zero reservations and stop external updaters. Take a full server snapshot with the stack stopped, including Docker storage. Keep an independent backup of external storage. Start the old stack again and confirm it is healthy and still drained.
+
+Use the new launcher and matching Edge assets. As root, keep the same directory and saved settings. For the default full install run:
+
+```bash
+FLUXOMNI_VERSION=edge bash install.sh full --capacity-upgrade drained
+```
+
+For a standalone node use the node command above after upgrading the control plane. Leave mode and configuration overrides unset. Custom storage paths, shared volumes and unknown owners need manual migration.
+
+Allow space for a second copy of the install and local volumes. The installer stops the stack and prints a private backup path beside the installation. Keep this directory private. It contains credentials. The complete marker records the original path. The installer keeps this path, moves data ownership to the service account and replaces the preparation boot unit.
+
+The control plane upgrades SQLite at startup. Check the reported schema versions, sign in with the old password, verify routes, media, object access and preparation limits, then reconnect clients.
+
+If migration stops, keep the error and the backup path from .migration-pending. Before ownership changes, check the old configuration and restart the old stack if needed. After changes, stop the stack and restore the whole pre-upgrade server snapshot in isolation. Verify the old database, credentials, Docker volumes and preparation unit together before reconnecting. Never start the older image against an upgraded database or delete volumes. Keep the failed state separately for recovery of any newer writes.

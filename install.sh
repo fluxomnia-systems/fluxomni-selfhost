@@ -181,7 +181,7 @@ prepare_server() {
     path=$(dirname "$path")
   done
   [ ! -L "$install_dir/.install-mode" ] && [ ! -L "$install_dir/.env" ] || fail 'Server configuration cannot be a symlink.'
-  if [ ! -f "$install_dir/.install-mode" ] && [ -d "$install_dir" ]; then
+  if [ "${1:-}" != migrate ] && [ ! -f "$install_dir/.install-mode" ] && [ -d "$install_dir" ]; then
     [ -z "$(ls -A "$install_dir")" ] || fail 'Use an empty directory for a fresh server.'
   fi
   command -v getent >/dev/null || fail 'Server mode needs getent.'
@@ -197,7 +197,7 @@ prepare_server() {
      "$comment" = 'Fluxomni service' && "$home" = /nonexistent &&
      "$login" = "$shell" && "$(id -Gn fluxomni)" = fluxomni ]] ||
     fail 'The existing fluxomni account does not match the dedicated service account.'
-  if [ ! -f "$install_dir/.install-mode" ]; then
+  if [ "${1:-}" != migrate ] && [ ! -f "$install_dir/.install-mode" ]; then
     install -d -m 0710 -o root -g fluxomni "$install_dir"
     install -d -m 0700 -o fluxomni -g fluxomni "$install_dir/data" "$install_dir/data/"{videos,dvr,srs-http}
     printf '%s\n' server > "$install_dir/.install-mode"
@@ -262,6 +262,14 @@ if [ "$installer_path" = install.sh ] && { [ -n "${FLUXOMNI_ENROLLMENT_CODE:-}${
   exit 1
 fi
 bash -n "$temporary/install.sh"
+if [ -z "$mode" ] && [ "$(id -u)" = 0 ] && grep -q scripts/migrate-installation.py "$temporary/install.sh"; then
+  case " ${arguments[*]} " in
+    *" --capacity-upgrade drained "*|*" --capacity-upgrade node "*) ;;
+    *) fail 'Use drained maintenance or the standalone node upgrade for server migration.' ;;
+  esac
+  umask 077
+  prepare_server migrate
+fi
 if [ -n "$mode" ]; then
   umask 077
   export FLUXOMNI_INSTALL_MODE="$mode"
