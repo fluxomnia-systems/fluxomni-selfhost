@@ -476,3 +476,17 @@ A fresh server accepts only a private preconfigured external.env in an otherwise
 ## S3 copy verification
 
 Read back each destination object and compare its SHA-256 and supported metadata. Metadata header names ignore case. Larger objects use multipart transfer. A corrupt destination must fail even when the object size matches.
+
+## Independent CLI releases
+
+The CLI package has its own version and dependency lock. The launcher installs the tool on a fresh host and keeps it during application upgrades. The tools command updates the CLI and doctor wrapper separately from application maintenance.
+
+The command in [[scripts/fluxomnictl.py#main]] uses [[scripts/cli_install.py#install_target]] for discovery and [[scripts/cli_storage.py#storage_command]] for storage. [[scripts/cli_main.py#main]] registers the package version and update command. Before first promotion the installer assembles a Python archive from the same modules.
+
+The CLI workflow tests Linux amd64 and arm64 separately. Manual publication from main uses a protected signing secret. Promotion sets the trusted public key in the installer and selects the default version in cli/stable. Application tags and the application version map do not select a CLI version.
+
+## CLI release verification
+
+Test replacement with a disposable signing key. Invalid signatures, hashes, versions, linked executables and incompatible installations must leave both executables unchanged. Reinstalling the same binary must preserve the rollback copy.
+
+[[scripts/cli_release.py#fetch]] checks the signature and the checksum for the exact version and architecture. [[scripts/cli_release.py#replace]] stages the executable in the destination directory, tests support and replaces it atomically. The previous executable stays beside it.

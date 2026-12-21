@@ -6,6 +6,7 @@ Compose rendering uses the real CLI; no Docker daemon or network is needed.
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import sqlite3
 import subprocess
@@ -21,6 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def installation(tmp_path):
     assets = tmp_path / "assets"
     shutil.copytree(ROOT, assets, ignore=shutil.ignore_patterns(".git", "book", "docs", "screenshots", "tests", ".venv", "__pycache__", ".pytest_cache"))
+    helper = assets / "scripts/cli_release.py"
+    helper.write_text(re.sub(r"(?m)^PUBLIC_KEY: str = .*", 'PUBLIC_KEY: str = ""', helper.read_text()))
     commands = tmp_path / "bin"
     commands.mkdir()
     stub = commands / "stub"
@@ -1251,11 +1254,11 @@ def test_preparation_only_rerun_points_to_fluxomnictl(installation):
     plain = run("full", None, [])
     assert "fluxomnictl" not in plain.stderr
 def test_install_places_fluxomnictl_on_the_bin_path_and_warns_when_not_on_path(installation, tmp_path):
-    _, _, run = installation
+    _, destination, run = installation
     bin_dir = tmp_path / "ctl-bin"
-    result = run("full", {"FLUXOMNI_CTL_BIN_DIR": str(bin_dir)})
+    result = run("full", {"FLUXOMNI_CTL_BIN_DIR": str(bin_dir), "FLUXOMNI_VERSION": "v26.4.0"})
     assert result.returncode == 0, result.stderr
-    assert (bin_dir / "fluxomnictl").read_text() == (ROOT / "scripts/fluxomnictl.py").read_text()
+    assert subprocess.check_output([bin_dir / "fluxomnictl", "--dir", destination, "check-support"], text=True)
     assert os.access(bin_dir / "fluxomnictl", os.X_OK)
     assert f"Installed fluxomnictl to {bin_dir}/fluxomnictl" in result.stdout
     assert f"{bin_dir} is not on PATH" in result.stderr

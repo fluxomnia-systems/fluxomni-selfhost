@@ -1,0 +1,99 @@
+name: CLI
+on:
+  pull_request:
+    paths: &paths
+      - .github/workflows/cli.yml
+      - scripts/cli_*.py
+      - scripts/fluxomnictl.py
+      - scripts/build-cli.sh
+      - tests/test_cli*.py
+      - tests/test_fluxomnictl.py
+      - cli/**
+      - pyproject.toml
+      - uv.lock
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+    inputs:
+      version:
+        description: CLI version to publish, for example v0.1.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        runner: [ubuntu-22.04, ubuntu-22.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+      - name: Test command and release handling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zsh
+          uv run --locked --with-requirements scripts/requirements-test.txt pytest -q tests/test_fluxomnictl.py tests/test_cli_release.py
+          uvx ruff check scripts/cli_*.py scripts/fluxomnictl.py tests/test_cli_release.py tests/test_fluxomnictl.py
+          ./scripts/typecheck.sh
+      - name: Configure first release public key
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PUBLIC_KEY: ${{ vars.CLI_PUBLIC_KEY }}
+        run: python3 cli/configure-key.py
+      - name: Build and test standalone executable
+        run: |
+          ./scripts/build-cli.sh
+          python3 cli/smoke.py dist/fluxomnictl-*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cli-${{ runner.arch }}
+          path: dist/fluxomnictl-*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: cli-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cli-*
+          merge-multiple: true
+          path: dist
+      - name: Check both architectures and sign checksums
+        env:
+          VERSION: ${{ inputs.version }}
+          CLI_SIGNING_KEY: ${{ secrets.CLI_SIGNING_KEY }}
+          PUBLIC_KEY: ${{ vars.CLI_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          cd dist
+          sha256sum "fluxomnictl-$VERSION-linux-"{amd64,arm64} >SHA256SUMS
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/cli.key"' EXIT
+          printf '%s\n' "$CLI_SIGNING_KEY" >"$RUNNER_TEMP/cli.key"
+          printf '%s\n' "$PUBLIC_KEY" >release.pem
+          openssl pkeyutl -sign -inkey "$RUNNER_TEMP/cli.key" -rawin -in SHA256SUMS -out SHA256SUMS.sig
+          openssl pkeyutl -verify -pubin -inkey release.pem -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig
+      - name: Publish without changing the application release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh release create "cli-$VERSION" --target "$GITHUB_SHA" --latest=false \
+            --title "fluxomnictl $VERSION" --notes "Standalone Linux CLI. Verify SHA256SUMS with the trusted CLI release key." \
+            dist/fluxomnictl-* dist/SHA256SUMS dist/SHA256SUMS.sig dist/release.pem

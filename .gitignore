@@ -25,3 +25,8 @@ screenshots/playwright-report/
 screenshots/auth-state.json
 screenshots/capture-unavailable.json
 /object-storage/
+
+# CLI package builds
+/build/
+/dist/
+/scripts/*.egg-info/

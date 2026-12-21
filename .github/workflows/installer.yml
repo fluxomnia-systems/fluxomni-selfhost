@@ -17,9 +17,10 @@ on:
       - docker-compose*.yml
       - .env.example
       - tests/**
+      - "!tests/test_fluxomnictl.py"
+      - "!tests/test_cli_release.py"
       - scripts/requirements-test.txt
       - scripts/capacity-upgrade.py
-      - scripts/fluxomnictl.py
       - scripts/typecheck.sh
       - scripts/preparation-cgroup.py
       - scripts/verify-preparation-compose.py
@@ -40,9 +41,10 @@ on:
       - docker-compose*.yml
       - .env.example
       - tests/**
+      - "!tests/test_fluxomnictl.py"
+      - "!tests/test_cli_release.py"
       - scripts/requirements-test.txt
       - scripts/capacity-upgrade.py
-      - scripts/fluxomnictl.py
       - scripts/typecheck.sh
       - scripts/preparation-cgroup.py
       - scripts/verify-preparation-compose.py
@@ -54,7 +56,7 @@ permissions:
 jobs:
   installer:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/setup-uv@v7

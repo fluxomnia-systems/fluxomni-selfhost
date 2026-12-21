@@ -74,32 +74,31 @@ install_tools() {
     https://*) ;;
     *) [ -n "${FLUXOMNI_REPO_RAW:-}" ] || { echo 'Error: tools needs an https download source.' >&2; return 1; } ;;
   esac
-  curl -fsSL "$tool_root/scripts/fluxomnictl.py" -o "$temporary/fluxomnictl" || { echo 'Error: cannot download fluxomnictl. No files were changed.' >&2; return 1; }
+  curl -fsSL "$tool_root/scripts/cli_release.py" -o "$temporary/cli_release.py" || { echo 'Error: cannot download fluxomnictl installer. No files were changed.' >&2; return 1; }
+  if grep -q '^PUBLIC_KEY: str = ""$' "$temporary/cli_release.py"; then
+    # Until first promotion, install the source modules together as one executable.
+    mkdir "$temporary/source" || return 1
+    local module
+    for module in fluxomnictl cli_storage cli_install cli_main; do
+      curl -fsSL "$tool_root/scripts/$module.py" -o "$temporary/source/$module.py" || { echo 'Error: cannot download fluxomnictl. No files were changed.' >&2; return 1; }
+    done
+    cp "$temporary/cli_release.py" "$temporary/source/" || return 1
+    printf '%s\n' 'import cli_main' 'raise SystemExit(cli_main.main())' > "$temporary/source/__main__.py" || return 1
+    python3 -I -m zipapp "$temporary/source" -p '/usr/bin/env python3' -o "$temporary/fluxomnictl" || return 1
+  fi
   curl -fsSL "$tool_root/doctor.sh" -o "$temporary/doctor.sh" || { echo 'Error: cannot download doctor.sh. No files were changed.' >&2; return 1; }
-  python3 -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$temporary/fluxomnictl" || return 1
   bash -n "$temporary/doctor.sh" || return 1
-  # Refuse unsupported installed versions before writing anything.
-  local support
-  for dir in "${found[@]}"; do
-    support=$(python3 "$temporary/fluxomnictl" --dir "$dir" check-support 2>&1) || {
-      printf '%s\n' "$support" >&2
-      echo 'No files were changed.' >&2
-      return 1
-    }
-  done
   if [ "$(id -u)" -eq 0 ]; then bin_dir=/usr/local/bin; else bin_dir="$home_dir/.local/bin"; fi
   bin_dir="${FLUXOMNI_CTL_BIN_DIR:-$bin_dir}"
   if [ -L "$bin_dir" ] || [ -L "$bin_dir/fluxomnictl" ]; then
     echo "Error: $bin_dir or its fluxomnictl is a symlink. No files were changed." >&2
     return 1
   fi
-  mkdir -p "$bin_dir"
-  install -m 0755 "$temporary/fluxomnictl" "$bin_dir/fluxomnictl"
+  python3 -I "$temporary/cli_release.py" "$bin_dir/fluxomnictl" "$temporary/fluxomnictl" "${found[@]}" || return 1
   for dir in "${found[@]}"; do
     install -m 0755 "$temporary/doctor.sh" "$dir/doctor.sh" || { echo "Error: cannot update $dir/doctor.sh. fluxomnictl is installed; rerun after fixing permissions." >&2; return 1; }
     echo "Updated $dir/doctor.sh"
   done
-  echo "Installed fluxomnictl to $bin_dir/fluxomnictl"
   case ":$PATH:" in *":$bin_dir:"*) ;; *) echo "Warning: $bin_dir is not on PATH. Add it to PATH, or run $bin_dir/fluxomnictl directly." >&2 ;; esac
 }
 
@@ -296,7 +295,14 @@ fi
 export FLUXOMNI_VERSION="$version"
 export FLUXOMNI_DIR="$install_dir"
 if [ -n "$ref" ]; then export FLUXOMNI_SELFHOST_REF="$ref"; fi
-bash "$temporary/install.sh" "${arguments[@]}"
+# Keep historical installers from overwriting the independently installed tool.
+FLUXOMNI_CTL_BIN_DIR="$temporary/legacy-bin" bash "$temporary/install.sh" "${arguments[@]}"
+tool_bin="$home_dir/.local/bin"
+if [ "$(id -u)" = 0 ]; then tool_bin=/usr/local/bin; fi
+tool_bin="${FLUXOMNI_CTL_BIN_DIR:-$tool_bin}"
+if [ -f "$install_dir/docker-compose.yml" ] && [ -f "$install_dir/.env" ] && [ ! -e "$tool_bin/fluxomnictl" ]; then
+  install_tools || echo "Warning: fluxomnictl is not published for this release or installation failed. Retry with install.sh tools." >&2
+fi
 if [ "$mode" = personal ] && [ -f "$install_dir/.env" ] && [ ! -e "$install_dir/.install-mode" ]; then
   printf '%s\n' personal > "$install_dir/.install-mode"
 fi

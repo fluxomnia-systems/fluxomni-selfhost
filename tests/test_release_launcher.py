@@ -184,7 +184,11 @@ def test_launcher_help_matches_the_runtime_usage(launch):
     assert "--capacity-upgrade drained" in result.stdout
     assert not requests.exists()
 def tools_routes(routes):
-    routes[f"{RAW}/main/scripts/fluxomnictl.py"] = (ROOT / "scripts/fluxomnictl.py").read_text()
+    routes[f"{RAW}/main/scripts/cli_release.py"] = re.sub(
+        r"(?m)^PUBLIC_KEY: str = .*", 'PUBLIC_KEY: str = ""', (ROOT / "scripts/cli_release.py").read_text()
+    )
+    for name in ("fluxomnictl", "cli_main", "cli_install", "cli_storage"):
+        routes[f"{RAW}/main/scripts/{name}.py"] = (ROOT / f"scripts/{name}.py").read_text()
     routes[f"{RAW}/main/doctor.sh"] = (ROOT / "doctor.sh").read_text()
 
 
@@ -203,12 +207,12 @@ def test_tools_installs_the_tool_and_doctor_wrapper_without_touching_anything_el
     bin_dir = tmp_path / "bin"
     result = run(["tools"], {"FLUXOMNI_CTL_BIN_DIR": str(bin_dir)})
     assert result.returncode == 0, result.stderr
-    assert (bin_dir / "fluxomnictl").read_text() == (ROOT / "scripts/fluxomnictl.py").read_text()
+    assert subprocess.check_output([bin_dir / "fluxomnictl", "--dir", destination, "check-support"], text=True)
     assert os.access(bin_dir / "fluxomnictl", os.X_OK)
     assert (destination / "doctor.sh").read_text() == (ROOT / "doctor.sh").read_text()
     assert (destination / ".env").read_text() == before
     assert sorted(path.name for path in destination.iterdir()) == [".env", "docker-compose.yml", "doctor.sh"]
-    assert requests.read_text().splitlines() == [f"{RAW}/main/scripts/fluxomnictl.py", f"{RAW}/main/doctor.sh"]
+    assert requests.read_text().splitlines() == [f"{RAW}/main/scripts/cli_release.py", f"{RAW}/main/scripts/fluxomnictl.py", f"{RAW}/main/scripts/cli_storage.py", f"{RAW}/main/scripts/cli_install.py", f"{RAW}/main/scripts/cli_main.py", f"{RAW}/main/doctor.sh"]
     assert "is not on PATH" in result.stderr
 
 
@@ -220,7 +224,7 @@ def test_tools_refuses_unsupported_versions_before_writing(launch, tmp_path):
     result = run(["tools"], {"FLUXOMNI_CTL_BIN_DIR": str(bin_dir)})
     assert result.returncode == 1
     assert "supports v26.4.0 and newer" in result.stderr and "No files were changed" in result.stderr
-    assert not bin_dir.exists()
+    assert not (bin_dir / "fluxomnictl").exists()
     assert (destination / "doctor.sh").read_text() == "old\n"
 
 

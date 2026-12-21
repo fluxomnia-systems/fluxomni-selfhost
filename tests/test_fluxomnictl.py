@@ -1,18 +1,17 @@
 """Verify fluxomnictl finds the right install folder from any directory."""
 
-import importlib.util
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("fluxomnictl", ROOT / "scripts/fluxomnictl.py")
-assert spec is not None and spec.loader is not None
-ctl = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(ctl)
+sys.path.insert(0, str(ROOT / "scripts"))
+import cli_storage as storage_cli
+import fluxomnictl as ctl
 
 
 def make_install(path, target):
@@ -975,9 +974,9 @@ def test_copy_reads_back_even_when_length_matches(corrupt):
     args = (source, target, "old", "new", "files/test", 3, "old-version")
     if corrupt:
         with pytest.raises(ctl.CtlError, match="SHA-256"):
-            ctl.copy_object(*args)
+            storage_cli.copy_object(*args)
     else:
-        assert ctl.copy_object(*args)[0] == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        assert storage_cli.copy_object(*args)[0] == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
     assert source.data == b"abc"
 
 
@@ -996,12 +995,12 @@ def test_storage_preflight_refuses_claims_and_enabled_routes(tmp_path):
         INSERT INTO files VALUES ('{"artifact":{"lookup":{"object_key":"sources/abc"}}}');
         """)
         with pytest.raises(ctl.CtlError, match="reservations"):
-            ctl.library_keys(tmp_path, drained=True)
+            storage_cli.library_keys(tmp_path, drained=True)
         db.executescript("""DELETE FROM capacity_claims; INSERT INTO restreams VALUES ('{"enabled":true}');""")
         with pytest.raises(ctl.CtlError, match="routes"):
-            ctl.library_keys(tmp_path, drained=True)
+            storage_cli.library_keys(tmp_path, drained=True)
         db.executescript("DELETE FROM restreams;")
-        assert ctl.library_keys(tmp_path, drained=True) == {"sources/abc"}
+        assert storage_cli.library_keys(tmp_path, drained=True) == {"sources/abc"}
 
 
 def test_failed_switch_restores_garage_configuration(tmp_path, monkeypatch):
@@ -1027,10 +1026,10 @@ def test_failed_switch_restores_garage_configuration(tmp_path, monkeypatch):
             raise ctl.CtlError("invalid project")
         assert operation in ("stop", "rm")
 
-    monkeypatch.setattr(ctl, "compose", compose)
+    monkeypatch.setattr(storage_cli, "compose", compose)
     monkeypatch.setattr(ctl.os, "sync", lambda: None)
     with pytest.raises(ctl.CtlError, match="invalid project"):
-        ctl.switch_storage(tmp_path, backup, files["object-storage/destination.env"])
+        storage_cli.switch_storage(tmp_path, backup, files["object-storage/destination.env"])
     for name, value in files.items():
         assert (tmp_path / name).read_bytes() == value
     assert not (storage / "external.env").exists()
@@ -1050,4 +1049,4 @@ def test_migration_refuses_automatic_update_profile(tmp_path, monkeypatch, expor
 
     monkeypatch.setattr(ctl.subprocess, "check_output", unexpected_docker)
     with pytest.raises(ctl.CtlError, match="COMPOSE_PROFILES"):
-        ctl.active_garage(tmp_path, ())
+        storage_cli.active_garage(tmp_path, ())
