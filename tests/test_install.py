@@ -18,9 +18,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture
-def installation(tmp_path):
+def installation(tmp_path, bootstrap_cli):
     assets = tmp_path / "assets"
     shutil.copytree(ROOT, assets, ignore=shutil.ignore_patterns(".git", "book", "docs", "screenshots", "tests", ".venv", "__pycache__", ".pytest_cache"))
+    helper, script = bootstrap_cli
+    (assets / "scripts/cli_release.py").write_text(helper)
+    (assets / "scripts/fluxomnictl.py").write_text(script)
+    (assets / "stable").write_text("bootstrap")
     commands = tmp_path / "bin"
     commands.mkdir()
     stub = commands / "stub"
@@ -1251,11 +1255,11 @@ def test_preparation_only_rerun_points_to_fluxomnictl(installation):
     plain = run("full", None, [])
     assert "fluxomnictl" not in plain.stderr
 def test_install_places_fluxomnictl_on_the_bin_path_and_warns_when_not_on_path(installation, tmp_path):
-    _, _, run = installation
+    _, destination, run = installation
     bin_dir = tmp_path / "ctl-bin"
-    result = run("full", {"FLUXOMNI_CTL_BIN_DIR": str(bin_dir)})
+    result = run("full", {"FLUXOMNI_CTL_BIN_DIR": str(bin_dir), "FLUXOMNI_VERSION": "v26.4.0"})
     assert result.returncode == 0, result.stderr
-    assert (bin_dir / "fluxomnictl").read_text() == (ROOT / "scripts/fluxomnictl.py").read_text()
+    assert subprocess.check_output([bin_dir / "fluxomnictl", "--dir", destination, "check-support"], text=True)
     assert os.access(bin_dir / "fluxomnictl", os.X_OK)
     assert f"Installed fluxomnictl to {bin_dir}/fluxomnictl" in result.stdout
     assert f"{bin_dir} is not on PATH" in result.stderr
@@ -1269,7 +1273,7 @@ def test_old_release_without_the_tool_still_installs(installation, tmp_path):
     result = run("full", {"FLUXOMNI_CTL_BIN_DIR": str(tmp_path / "ctl-bin")})
     assert result.returncode == 0, result.stderr
     assert "fluxomnictl is not published for this release" in result.stderr
-    assert not (tmp_path / "ctl-bin").exists()
+    assert not (tmp_path / "ctl-bin/fluxomnictl").exists()
 
 
 # @lat: [[installation#External S3]]

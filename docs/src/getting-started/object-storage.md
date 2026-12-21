@@ -60,7 +60,7 @@ For key rotation, configure the same bucket and rerun the installer. With Garage
 
 Plan downtime for the full copy and readback. Back up the installation and Garage data first. Use an empty, private bucket with list, multipart, read, write and delete permissions. The command copies current objects, including files outside the library. It does not transfer bucket policies, tags or version history.
 
-On Ubuntu, run as the installation owner. Install the Python dependency with sudo if needed.
+On Ubuntu, run as the installation owner. Only the Python source version needs the separate boto3 package. Skip the apt command for standalone binaries.
 
 ```bash
 sudo apt install python3-boto3
