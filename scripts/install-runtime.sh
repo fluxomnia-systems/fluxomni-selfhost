@@ -1098,44 +1098,62 @@ for name, path in roots.items():
 ' "$runtime_user"
 }
 
+initialize_runtime_volume() {
+  local volume=$1
+  # The daemon may live inside Docker Desktop. Never open its paths on the host.
+  "${DOCKER_CMD[@]}" volume inspect "$volume" | python3 -c '
+import json, sys
+volume, = json.load(sys.stdin)
+name = sys.argv[1]
+labels = volume.get("Labels") or {}
+if (volume["Driver"] != "local" or volume.get("Options") or volume["Name"] != name
+        or labels.get("com.docker.compose.project", "") + "_" + labels.get("com.docker.compose.volume", "") != name):
+    sys.exit("Error: expected a local Compose volume")
+' "$volume" || return 1
+
+  # Use the same pinned Python image as Garage. Give it only this volume.
+  "${DOCKER_CMD[@]}" run --rm --network none --read-only --user 0:0 \
+    --cap-drop ALL --cap-add CHOWN --security-opt no-new-privileges:true \
+    --mount "type=volume,source=$volume,target=/volume,volume-nocopy" \
+    --entrypoint python3 \
+    python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df \
+    -I -B -c '
+import os, sys
+uid, gid = map(int, sys.argv[1:])
+owner = os.stat("/volume").st_uid
+if owner == uid:
+    sys.exit(0)
+if owner != 0 or os.listdir("/volume"):
+    sys.exit("Error: migrate existing volume ownership before switching runtime users")
+os.chmod("/volume", 0o700)
+os.chown("/volume", uid, gid)
+' "$runtime_uid" "$runtime_gid"
+}
+
 prepare_runtime_volumes() {
   [ "$FLUXOMNI_INSTALL_TARGET" = full ] || return 0
+  local volumes volume
+  volumes=$("${DOCKER_CMD[@]}" compose config --format json | python3 -c '
+import json, re, sys
+config = json.load(sys.stdin)
+for key in ("control-secrets", "local-node-secrets", "media-node-cache", "caddy_data"):
+    if key in config.get("volumes", {}):
+        spec = config["volumes"][key]
+        name = spec["name"]
+        if (name != config["name"] + "_" + key or not re.fullmatch(r"[a-z0-9][a-z0-9_-]+", name)
+                or spec.get("external") or spec.get("driver_opts") or spec.get("driver", "local") != "local"):
+            sys.exit("Error: expected a local Compose volume")
+        print(name)
+')
   # Let Compose create the project volumes with its own names and labels.
   "${DOCKER_CMD[@]}" compose run --rm --no-deps --entrypoint /bin/true control-init
   "${DOCKER_CMD[@]}" compose run --rm --no-deps --entrypoint /bin/true media-node
   if [ -f docker-compose.https.yml ]; then
     "${DOCKER_CMD[@]}" compose run --rm --no-deps --entrypoint /bin/true caddy
   fi
-  local volumes
-  volumes=$("${DOCKER_CMD[@]}" compose config --format json | python3 -c '
-import json, sys
-config = json.load(sys.stdin)
-for key in ("control-secrets", "local-node-secrets", "media-node-cache", "caddy_data"):
-    if key in config.get("volumes", {}):
-        name = config["volumes"][key]["name"]
-        if name != config["name"] + "_" + key:
-            sys.exit("Error: unexpected runtime volume name")
-        print(name)
-')
-  local volume
   while read -r volume; do
     [ -n "$volume" ] || continue
-    "${DOCKER_CMD[@]}" volume inspect "$volume" | run_privileged python3 -c '
-import json, os, sys
-volume, = json.load(sys.stdin)
-name, uid, gid = sys.argv[1:]
-labels = volume.get("Labels") or {}
-if (not volume["Mountpoint"].endswith("/volumes/" + name + "/_data")
-        or "/" in name or name in (".", "..") or volume["Driver"] != "local" or volume.get("Options") or volume["Name"] != name
-        or labels.get("com.docker.compose.project", "") + "_" + labels.get("com.docker.compose.volume", "") != name):
-    sys.exit("Error: expected a local Compose volume")
-fd = os.open(volume["Mountpoint"], os.O_DIRECTORY | os.O_NOFOLLOW)
-if os.fstat(fd).st_uid != int(uid):
-    if os.listdir(fd):
-        sys.exit("Error: migrate existing volume ownership before switching runtime users")
-    os.fchown(fd, int(uid), int(gid))
-    os.fchmod(fd, 0o700)
-' "$volume" "$runtime_uid" "$runtime_gid"
+    initialize_runtime_volume "$volume"
   done <<< "$volumes"
 }
 

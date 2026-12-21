@@ -149,11 +149,21 @@ elif name == "docker":
         print(os.environ.get("TEST_DOCKER_ENDPOINT", "unix:///var/run/docker.sock"))
     elif args[:2] == ["volume", "inspect"]:
         name = args[2]
-        path = Path(os.environ["TEST_ASSETS"]).parent / "volumes" / name / "_data"
-        path.mkdir(parents=True, exist_ok=True)
+        # Docker Desktop paths exist only inside its VM.
+        path = Path("/unavailable/volumes") / name / "_data"
         project, key = name.split("_", 1)
         print(json.dumps([{"Name": name, "Mountpoint": str(path), "Driver": "local",
                            "Labels": {"com.docker.compose.project": project, "com.docker.compose.volume": key}}]))
+    elif args[0] == "run":
+        assert args[args.index("--network") + 1] == "none"
+        assert "--rm" in args and "--read-only" in args
+        assert args[args.index("--user") + 1] == "0:0"
+        assert args[args.index("--cap-drop") + 1] == "ALL"
+        assert args[args.index("--cap-add") + 1] == "CHOWN"
+        assert args[args.index("--security-opt") + 1] == "no-new-privileges:true"
+        assert args.count("--mount") == 1 and "-v" not in args and "--volume" not in args
+        assert args[args.index("--mount") + 1].endswith(",target=/volume,volume-nocopy")
+        assert "--privileged" not in args and not any("docker.sock" in a for a in args)
     elif args[:2] == ["compose", "run"] and "--entrypoint" in args:
         sys.exit(0)
     elif args[:4] == ["compose", "run", "--rm", "--no-deps"] and args[4:] in (["control-init"], ["garage-init"]):
@@ -507,10 +517,16 @@ def test_fresh_install_fills_only_the_empty_budgets(installation):
 
 
 def test_fresh_install_skips_preparation_on_docker_desktop(installation):
-    _, destination, run = installation
+    assets, destination, run = installation
     result = run("full", {"TEST_DOCKER_OS": "Docker Desktop"})
     assert result.returncode == 0, result.stdout + result.stderr
     assert "not Docker Desktop" in result.stderr
+    events = [json.loads(line) for line in (assets.parent / "docker.jsonl").read_text().splitlines()]
+    inspected = {args[2] for args in events if args[:2] == ["volume", "inspect"]}
+    initialized = {args[args.index("--mount") + 1].split(",")[1] for args in events if args[0] == "run"}
+    assert inspected and initialized == {"source=" + name for name in inspected}
+    for service in json.loads((destination / "started.json").read_text())["services"].values():
+        assert service["user"] == f"{os.getuid()}:{os.getgid()}"
     assert "cgroup" not in started_node(destination)
 
 
