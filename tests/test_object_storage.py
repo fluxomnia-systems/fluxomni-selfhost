@@ -363,6 +363,8 @@ def test_live_garage_provision_round_trip(tmp_path):
     object_storage.init(tmp_path, "fluxomni-artifacts", 4096, 50)
     (tmp_path / "scripts").mkdir()
     shutil.copy(ROOT / "scripts/object-storage.py", tmp_path / "scripts/object-storage.py")
+    # Match the installer instead of letting Docker create a root-owned bind.
+    (tmp_path / "garage-data").mkdir(mode=0o700)
     # The overlay merges into the base stack; the test only starts garage.
     (tmp_path / "docker-compose.yml").write_text("services:\n  control-plane:\n    image: alpine:3.22\n")
     creds = dict(line.split("=", 1) for line in (tmp_path / "object-storage/credentials.env").read_text().splitlines() if "=" in line)
@@ -372,6 +374,8 @@ def test_live_garage_provision_round_trip(tmp_path):
             "FLUXOMNI_OBJECT_STORAGE_BUCKET": "fluxomni-artifacts",
             "FLUXOMNI_OBJECT_STORAGE_ACCESS_KEY": creds["FLUXOMNI_OBJECT_STORAGE_ACCESS_KEY"],
             "FLUXOMNI_OBJECT_STORAGE_SECRET_KEY": creds["FLUXOMNI_OBJECT_STORAGE_SECRET_KEY"],
+            "FLUXOMNI_RUNTIME_UID": str(os.getuid()),
+            "FLUXOMNI_RUNTIME_GID": str(os.getgid()),
             "FLUXOMNI_OBJECT_STORAGE_DATA_DIR": str(tmp_path / "garage-data"),
             "FLUXOMNI_OBJECT_STORAGE_API_PORT": str(free_port()),
             "FLUXOMNI_GARAGE_ADMIN_PORT": str(free_port()),

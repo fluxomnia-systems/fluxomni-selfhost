@@ -284,6 +284,12 @@ compose_override() {
 # frontend; remove this file and unset WITH_AUTO_HTTPS to roll back.
 services:
   caddy:
+    user: "${FLUXOMNI_RUNTIME_UID:-1000}:${FLUXOMNI_RUNTIME_GID:-1000}"
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - "/config:uid=${FLUXOMNI_RUNTIME_UID:-1000},gid=${FLUXOMNI_RUNTIME_GID:-1000},mode=0700"
     image: caddy:2
     restart: unless-stopped
     ports:
@@ -291,7 +297,11 @@ services:
       - "443:443"
     volumes:
       - ./Caddyfile.auto-https:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
+      - type: volume
+        source: caddy_data
+        target: /data
+        volume:
+          nocopy: true
     depends_on:
       - frontend
 volumes:

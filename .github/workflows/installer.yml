@@ -8,6 +8,7 @@ on:
       - doctor.sh
       - workers/install/**
       - scripts/install-runtime.sh
+      - scripts/migrate-installation.py
       - scripts/node-enrollment.sh
       - scripts/node-credentials.py
       - scripts/generated-version-map.sh
@@ -30,6 +31,7 @@ on:
       - doctor.sh
       - workers/install/**
       - scripts/install-runtime.sh
+      - scripts/migrate-installation.py
       - scripts/node-enrollment.sh
       - scripts/node-credentials.py
       - scripts/generated-version-map.sh

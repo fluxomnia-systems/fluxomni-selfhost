@@ -21,6 +21,8 @@ Usage:
 
 Defaults:
   - No argument installs the full single-host stack.
+  - The launcher accepts FLUXOMNI_INSTALL_MODE=server or personal.
+  - Unattended setup uses server for root and personal for a regular user.
   - media-node installs a standalone remote media node.
 
 Existing installs:
@@ -932,9 +934,9 @@ preflight_preparation_host() {
     endpoint="$("${DOCKER_CMD[@]}" context inspect "$context" --format '{{.Endpoints.docker.Host}}')"
   fi
   [[ "$endpoint" == unix://* ]] || preparation_refuse "$strict" 'preparation provisioning requires a local Unix Docker socket.' || return 1
-  info="$("${DOCKER_CMD[@]}" info --format '{{.CgroupVersion}} {{json .SecurityOptions}}')"
-  if [[ "$info" != 2\ * || "$info" == *rootless* || "$info" == *userns* ]]; then
-    preparation_refuse "$strict" 'preparation isolation requires rootful cgroup-v2 Docker without user namespace remapping.' || return 1
+  info="$("${DOCKER_CMD[@]}" info --format '{{.CgroupVersion}} {{.CgroupDriver}} {{json .SecurityOptions}}')"
+  if [[ "$info" != 2\ systemd\ * || "$info" == *rootless* || "$info" == *userns* ]]; then
+    preparation_refuse "$strict" 'preparation isolation requires rootful cgroup-v2 Docker with the systemd driver and without user namespace remapping.' || return 1
   fi
   [ "$(stat -fc %T /sys/fs/cgroup)" = cgroup2fs ] || preparation_refuse "$strict" 'host cgroup v2 is required.' || return 1
   docker_os="$("${DOCKER_CMD[@]}" info --format '{{.OperatingSystem}}')"
@@ -1006,6 +1008,160 @@ finish_config_transaction() {
   return "$status"
 }
 
+runtime_identity() {
+  local account
+  account=$(id -un)
+  if [ "$(id -u)" = 0 ]; then account=fluxomni; fi
+  runtime_uid=$(id -u "$account")
+  runtime_gid=$(id -g "$account")
+  [ "$runtime_uid" -gt 0 ] && [ "$runtime_gid" -gt 0 ] || { echo "Error: a non-root runtime account is required." >&2; exit 1; }
+  runtime_user="$runtime_uid:$runtime_gid"
+}
+
+runtime_config() {
+  local file
+  if [ "$(id -u)" = 0 ]; then
+    [ ! -L node-secrets ] || exit 1
+    for file in gateway.json Caddyfile.auto-https object-storage/config.toml scripts/object-storage.py node-secrets/{credential,ca.crt}; do
+      if [ -f "$file" ]; then
+        [ ! -L "$file" ] || exit 1
+        chgrp "$runtime_gid" "$file"
+        chmod 0640 "$file"
+      fi
+    done
+    if [ -d node-secrets ]; then
+      chgrp "$runtime_gid" node-secrets
+      chmod 0710 node-secrets
+    fi
+  fi
+  "${DOCKER_CMD[@]}" compose config --format json | python3 -c '
+import json, os, sys
+from pathlib import Path
+
+services = json.load(sys.stdin)["services"]
+for name, service in services.items():
+    allowed = {"NET_BIND_SERVICE", "CAP_NET_BIND_SERVICE"} if name in ("frontend", "caddy") else set()
+    if (service.get("user") != sys.argv[1] or service.get("privileged")
+            or set(service.get("cap_add", [])) - allowed
+            or "ALL" not in service.get("cap_drop", [])
+            or "no-new-privileges:true" not in service.get("security_opt", [])):
+        sys.exit("Error: unsafe runtime identity for " + name)
+
+# Compose resolves relative paths, saved settings and overrides.
+uid, gid = map(int, sys.argv[1].split(":"))
+roots = {}
+for name in ("control-plane", "media-node", "garage"):
+    if name not in services:
+        continue
+    target = "/var/lib/garage" if name == "garage" else "/app/fluxomni-data"
+    mounts = [v for v in services[name]["volumes"] if v["target"] == target]
+    if len(mounts) != 1 or mounts[0]["type"] != "bind" or mounts[0].get("read_only"):
+        sys.exit("Error: expected a writable data bind for " + name)
+    path = Path(mounts[0]["source"])
+    if not path.is_absolute() or path == Path("/") or ".." in path.parts:
+        sys.exit("Error: unsafe data directory " + str(path))
+    roots[name] = path
+
+# Only assign newly created directories. Never follow links while privileged.
+handles = {}
+if os.geteuid() == 0:
+    flags = os.O_DIRECTORY | os.O_NOFOLLOW
+    for path in sorted(set(roots.values())):
+        fd = os.open("/", flags)
+        for index, part in enumerate(path.parts[1:], 1):
+            try:
+                child = os.open(part, flags, dir_fd=fd)
+            except FileNotFoundError:
+                os.mkdir(part, 0o700, dir_fd=fd)
+                child = os.open(part, flags, dir_fd=fd)
+                if index == len(path.parts) - 1:
+                    os.fchown(child, uid, gid)
+                else:
+                    os.fchown(child, 0, gid)
+                    os.fchmod(child, 0o710)
+            os.close(fd)
+            fd = child
+        handles[path] = fd
+    os.setgroups([])
+    os.setgid(gid)
+    os.setuid(uid)
+
+for name, path in roots.items():
+    # A legacy install can be under /root. Never relax its parent permissions.
+    if path in handles:
+        os.fchdir(handles[path])
+        path = Path(".")
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if not os.access(path, os.W_OK | os.X_OK):
+        sys.exit("Error: runtime user cannot write " + str(path))
+    if name != "garage":
+        for folder in ("videos", "dvr", "srs-http"):
+            (path / folder).mkdir(mode=0o700, exist_ok=True)
+        database = path / "state.db"
+        if not database.exists():
+            database.touch(mode=0o600, exist_ok=False)
+' "$runtime_user"
+}
+
+initialize_runtime_volume() {
+  local volume=$1
+  # The daemon may live inside Docker Desktop. Never open its paths on the host.
+  "${DOCKER_CMD[@]}" volume inspect "$volume" | python3 -c '
+import json, sys
+volume, = json.load(sys.stdin)
+name = sys.argv[1]
+labels = volume.get("Labels") or {}
+if (volume["Driver"] != "local" or volume.get("Options") or volume["Name"] != name
+        or labels.get("com.docker.compose.project", "") + "_" + labels.get("com.docker.compose.volume", "") != name):
+    sys.exit("Error: expected a local Compose volume")
+' "$volume" || return 1
+
+  # Use the same pinned Python image as Garage. Give it only this volume.
+  "${DOCKER_CMD[@]}" run --rm --network none --read-only --user 0:0 \
+    --cap-drop ALL --cap-add CHOWN --security-opt no-new-privileges:true \
+    --mount "type=volume,source=$volume,target=/volume,volume-nocopy" \
+    --entrypoint python3 \
+    python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df \
+    -I -B -c '
+import os, sys
+uid, gid = map(int, sys.argv[1:])
+owner = os.stat("/volume").st_uid
+if owner == uid:
+    sys.exit(0)
+if owner != 0 or os.listdir("/volume"):
+    sys.exit("Error: migrate existing volume ownership before switching runtime users")
+os.chmod("/volume", 0o700)
+os.chown("/volume", uid, gid)
+' "$runtime_uid" "$runtime_gid"
+}
+
+prepare_runtime_volumes() {
+  [ "$FLUXOMNI_INSTALL_TARGET" = full ] || return 0
+  local volumes volume
+  volumes=$("${DOCKER_CMD[@]}" compose config --format json | python3 -c '
+import json, re, sys
+config = json.load(sys.stdin)
+for key in ("control-secrets", "local-node-secrets", "media-node-cache", "caddy_data"):
+    if key in config.get("volumes", {}):
+        spec = config["volumes"][key]
+        name = spec["name"]
+        if (name != config["name"] + "_" + key or not re.fullmatch(r"[a-z0-9][a-z0-9_-]+", name)
+                or spec.get("external") or spec.get("driver_opts") or spec.get("driver", "local") != "local"):
+            sys.exit("Error: expected a local Compose volume")
+        print(name)
+')
+  # Let Compose create the project volumes with its own names and labels.
+  "${DOCKER_CMD[@]}" compose run --rm --no-deps --entrypoint /bin/true control-init
+  "${DOCKER_CMD[@]}" compose run --rm --no-deps --entrypoint /bin/true media-node
+  if [ -f docker-compose.https.yml ]; then
+    "${DOCKER_CMD[@]}" compose run --rm --no-deps --entrypoint /bin/true caddy
+  fi
+  while read -r volume; do
+    [ -n "$volume" ] || continue
+    initialize_runtime_volume "$volume"
+  done <<< "$volumes"
+}
+
 write_preparation_config() {
   upsert_env_value "$ENV_FILE" FLUXOMNI_PREPARATION_CGROUP_ENABLED "$PREPARATION_ENABLED"
   local tmp
@@ -1016,7 +1172,9 @@ write_preparation_config() {
     download_asset scripts/verify-preparation-compose.py "${FLUXOMNI_DIR}/verify-preparation-compose.py"
     # Downloaded code is syntax checked before any privileged invocation.
     python3 -c 'import ast,sys; [ast.parse(open(p).read()) for p in sys.argv[1:]]' "${FLUXOMNI_DIR}/preparation-cgroup.py" "${FLUXOMNI_DIR}/verify-preparation-compose.py"
-    PREPARATION_HOST_ROOT="$(run_privileged python3 "${FLUXOMNI_DIR}/preparation-cgroup.py" install "$FLUXOMNI_DIR")"
+    PREPARATION_HOST_ROOT="$(run_privileged python3 "${FLUXOMNI_DIR}/preparation-cgroup.py" install "$FLUXOMNI_DIR" "$runtime_uid" "$PREPARATION_CPU" "$PREPARATION_MEMORY" "$PREPARATION_TASKS")"
+    local slice_dir="${PREPARATION_HOST_ROOT%/budget/workers}"
+    upsert_env_value "$ENV_FILE" FLUXOMNI_PREPARATION_SLICE "${slice_dir##*/}"
     export FLUXOMNI_PREPARATION_HOST_ROOT="$PREPARATION_HOST_ROOT"
     export FLUXOMNI_PREPARATION_CPU_MILLICORES="$PREPARATION_CPU"
     export FLUXOMNI_PREPARATION_MEMORY_MIB="$PREPARATION_MEMORY"
@@ -1164,7 +1322,7 @@ YAML
 
 verify_preparation_compose() {
   if [ "$PREPARATION_ENABLED" = 1 ]; then
-    "${DOCKER_CMD[@]}" compose config --format json | python3 "${FLUXOMNI_DIR}/verify-preparation-compose.py" "$PREPARATION_HOST_ROOT" "$PREPARATION_CPU" "$PREPARATION_MEMORY" "$PREPARATION_TASKS"
+    "${DOCKER_CMD[@]}" compose config --format json | python3 "${FLUXOMNI_DIR}/verify-preparation-compose.py" "$PREPARATION_HOST_ROOT" "$PREPARATION_CPU" "$PREPARATION_MEMORY" "$PREPARATION_TASKS" "$runtime_user"
   elif "${DOCKER_CMD[@]}" compose config | grep -Eq '^ +FLUXOMNI_PREPARATION_(CGROUP_ROOT|CPU_MILLICORES|MEMORY_MIB|TASKS):'; then
     echo 'Error: preparation is disabled but Compose overrides inject runtime preparation settings.' >&2
     return 1
@@ -1582,11 +1740,35 @@ if ! "${DOCKER_CMD[@]}" compose version --short 2>/dev/null |
   exit 1
 fi
 
-mkdir -p "${FLUXOMNI_DIR}" "${FLUXOMNI_DIR}/data/videos" "${FLUXOMNI_DIR}/data/dvr" "${FLUXOMNI_DIR}/data/srs-http"
+runtime_identity
+MIGRATING_SERVER=0
+mkdir -p "$FLUXOMNI_DIR"
 
+if [ -e "$FLUXOMNI_DIR/.migration-pending" ]; then
+  echo "Error: recover the interrupted migration before retrying. See .migration-pending." >&2
+  exit 1
+fi
 stop_capacity_updater
 verify_fresh_retry
 prepare_capacity_maintenance
+if [ "$(id -u)" = 0 ] && [ -f "$CANDIDATE_ENV_FILE" ] && ! grep -q ^FLUXOMNI_RUNTIME_UID= "$CANDIDATE_ENV_FILE"; then
+  case "$FLUXOMNI_INSTALL_TARGET:$CAPACITY_UPGRADE_MODE" in
+    full:drained|media-node:node) ;;
+    *) echo "Error: existing root installations need drained or node maintenance." >&2; exit 1 ;;
+  esac
+  for setting in $(compgen -e); do
+    [[ "$setting" == FLUXOMNI_* ]] || continue
+    case "$setting" in
+      FLUXOMNI_DIR|FLUXOMNI_VERSION|FLUXOMNI_REPO_RAW|FLUXOMNI_SELFHOST_REF|FLUXOMNI_SELFHOST_REPO|FLUXOMNI_INSTALL_TARGET|FLUXOMNI_INSTALL_MODE) ;;
+      *) echo "Error: migrate with saved settings first. Unset $setting." >&2; exit 1 ;;
+    esac
+  done
+  migration=$(mktemp)
+  download_asset scripts/migrate-installation.py "$migration"
+  (cd "$FLUXOMNI_DIR" && python3 "$migration" "$FLUXOMNI_INSTALL_TARGET" "${CAPACITY_HELPER:-}" "$runtime_uid" "$runtime_gid")
+  if [ "$FLUXOMNI_INSTALL_TARGET" = media-node ]; then rm -f "$migration"; fi
+  MIGRATING_SERVER=1
+fi
 begin_config_transaction
 if [ -z "$CAPACITY_UPGRADE_MODE" ] && [ ! -f "$CANDIDATE_ENV_FILE" ]; then
   pending_marker=$(mktemp "${FLUXOMNI_DIR}/.install-pending.XXXXXX")
@@ -1854,6 +2036,10 @@ ENVVARS
     exit 1
   fi
   if [ "$https_action" = keep ] && [ -f "${FLUXOMNI_DIR}/docker-compose.https.yml" ] && [ -f "${FLUXOMNI_DIR}/Caddyfile.auto-https" ]; then
+    if [ "${MIGRATING_SERVER:-0}" = 1 ]; then
+      download_asset scripts/auto-https.sh "${FLUXOMNI_DIR}/auto-https.sh"
+      sh "${FLUXOMNI_DIR}/auto-https.sh" compose-override "$FLUXOMNI_DIR"
+    fi
     if [ -f "${FLUXOMNI_DIR}/docker-compose.yml" ] && ! grep -q 'docker-compose.https.yml' "${FLUXOMNI_DIR}/docker-compose.yml"; then
       printf '      - docker-compose.https.yml\n' >> "${FLUXOMNI_DIR}/docker-compose.yml"
     fi
@@ -1938,6 +2124,8 @@ ENVVARS
   fi
 fi
 
+upsert_env_value "$ENV_FILE" FLUXOMNI_RUNTIME_UID "$runtime_uid"
+upsert_env_value "$ENV_FILE" FLUXOMNI_RUNTIME_GID "$runtime_gid"
 write_preparation_config
 configure_object_storage || exit 1
 if [ "$FLUXOMNI_INSTALL_TARGET" = media-node ]; then
@@ -1964,8 +2152,6 @@ if [ "$WITH_FIREWALLD" = "1" ] || [ "$WITH_UFW" = "1" ]; then
   echo "Configuring firewall..."
   configure_firewall
 fi
-
-touch "${FLUXOMNI_DIR}/data/state.db"
 
 cd "${FLUXOMNI_DIR}"
 
@@ -2190,6 +2376,7 @@ fi
 
 assert_compose_services_match_target
 verify_preparation_compose
+runtime_config
 if [ "$(read_env_file_value FLUXOMNI_OBJECT_STORAGE_ENABLED "$ENV_FILE")" = 1 ]; then
   "${DOCKER_CMD[@]}" compose config --format json | python3 "${FLUXOMNI_DIR}/scripts/object-storage.py" verify-compose \
     || { echo 'Error: rendered Compose weakens the object-storage security contract.' >&2; exit 1; }
@@ -2211,6 +2398,7 @@ INSTALL_CONFIG_COMMITTED=1
 
 echo "Pulling images and starting containers..."
 "${DOCKER_CMD[@]}" compose pull
+prepare_runtime_volumes
 # Maintenance starts the control plane without dependencies. Prepare only its
 # credential files first; this helper never starts media execution.
 if [ "$FLUXOMNI_INSTALL_TARGET" = full ] && [ -n "$CAPACITY_UPGRADE_MODE" ]; then
@@ -2249,6 +2437,7 @@ if [ "$FLUXOMNI_INSTALL_TARGET" = "media-node" ]; then
   confirm_node_enrollment
   if [ -n "${FLUXOMNI_CREDENTIAL_MODE:-}" ]; then
     python3 "${FLUXOMNI_DIR}/node-credentials.py" --node "$MEDIA_NODE_ID_DEFAULT" --endpoint "$CONTROL_PLANE_RPC_ENDPOINT_DEFAULT" --complete
+    runtime_config
     unset FLUXOMNI_CREDENTIAL_MODE
   fi
   verify_preparation_runtime
@@ -2258,7 +2447,7 @@ if [ "$FLUXOMNI_INSTALL_TARGET" = "media-node" ]; then
   MEDIA_NODE_ID="$(read_env_file_value "FLUXOMNI_MEDIA_NODE_ID" .env)"
 
   echo
-  rm -f "${FLUXOMNI_DIR}/.install-pending"
+  rm -f "${FLUXOMNI_DIR}/.install-pending" "${FLUXOMNI_DIR}/.migration-pending"
   echo "Media node is connected"
   echo "Node ID : ${MEDIA_NODE_ID}"
   if [ -n "$MEDIA_HOST" ]; then
@@ -2293,6 +2482,13 @@ fi
 
 wait_for_media_node_registration "$MEDIA_NODE_CONTAINER_NAME" || exit 1
 verify_preparation_runtime
+if [ "${MIGRATING_SERVER:-0}" = 1 ]; then
+  if ! python3 "$migration" verify; then
+    "${DOCKER_CMD[@]}" compose --profile auto-update stop
+    exit 1
+  fi
+  rm -f "$migration"
+fi
 install_fluxomnictl || true
 
 HOST="$(read_env_file_value "FLUXOMNI_PUBLIC_HOST" .env)"
@@ -2303,7 +2499,7 @@ MEDIA_HOST="${MEDIA_HOST:-$HOST}"
 HTTP_PORT="${HTTP_PORT:-80}"
 
 echo
-rm -f "${FLUXOMNI_DIR}/.install-pending"
+rm -f "${FLUXOMNI_DIR}/.install-pending" "${FLUXOMNI_DIR}/.migration-pending"
 echo "Fluxomni is ready"
 echo "Web UI: $(derive_browser_http_url "$HOST" "$HTTP_PORT")"
 echo "RTMP : rtmp://${MEDIA_HOST}:$(published_port "$MEDIA_NODE_RTMP_PORT_DEFAULT")/app"

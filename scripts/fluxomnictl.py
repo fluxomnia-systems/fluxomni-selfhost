@@ -80,7 +80,7 @@ def home_directory(environ):
 
 def candidate_folders(home, target):
     names = [target] if target else list(TARGETS)
-    return [(home / DEFAULT_FOLDERS[name]) for name in names]
+    return [root / DEFAULT_FOLDERS[name] for root in (home, Path("/opt")) for name in names]
 
 
 def describe(installs):
@@ -250,10 +250,10 @@ def preparation_checks(host, environ=None):
             endpoint = "docker context failed"
         results.append(Check("Local Docker socket", status == 0 and endpoint.startswith("unix://"), endpoint,
                              "Use the local Docker daemon (docker context use default) and unset DOCKER_HOST."))
-        status, info = host.run(["docker", "info", "--format", "{{.CgroupVersion}} {{json .SecurityOptions}}"])
-        rootful = status == 0 and info.startswith("2 ") and "rootless" not in info and "userns" not in info
+        status, info = host.run(["docker", "info", "--format", "{{.CgroupVersion}} {{.CgroupDriver}} {{json .SecurityOptions}}"])
+        rootful = status == 0 and info.startswith("2 systemd ") and "rootless" not in info and "userns" not in info
         results.append(Check("Docker uses cgroup v2, rootful, no userns remap", rootful, info if status == 0 else "docker info failed",
-                             "Docker must be rootful on cgroup v2 without user namespace remapping. See the Fluxomni preparation guide."))
+                             "Docker must be rootful on cgroup v2 with the systemd driver and without user namespace remapping. See the Fluxomni preparation guide."))
     cgroup2 = False
     if linux:
         status, kind = host.run(["stat", "-fc", "%T", str(CGROUP_ROOT)])

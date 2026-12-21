@@ -108,7 +108,7 @@ Diagnostics page shows the configured budget, current usage, throttling and
 active/waiting preparation jobs.
 
 This option requires a media-node build that supports preparation cgroups,
-Linux with cgroup v2, a local rootful Docker daemon without user namespace
+Linux with cgroup v2, a local rootful Docker daemon with the systemd cgroup driver and no user namespace
 remapping, systemd, Python 3 at `/usr/bin/python3`, and root or sudo. Docker Desktop, WSL, remote Docker
 contexts and rootless Docker are not supported. A new install leaves limits off there and continues.
 
@@ -166,6 +166,11 @@ recreates the group before Docker starts after reboot, including socket
 activation. No privileged media-node container or full writable cgroup mount
 is added.
 
+The host creates a systemd slice for each installation. The live node and a
+separate preparation budget sit below that slice. The host owns the outer CPU,
+memory, swap and task limits. The node can move its workers into the bounded
+subtree. Only the inner worker group is mounted writable in the container.
+
 Installer reruns preserve budgets; an explicit environment value overrides its
 saved value. To change just CPU, rerun with
 `FLUXOMNI_PREPARATION_CPU_MILLICORES=750`. Changing an existing node requires the
@@ -184,7 +189,11 @@ include: use the installer for enable/disable. Disabling never kills or deletes
 the old cgroup. After a killed node, re-enabling lets the runtime recover its
 owned attempts; live/runtime Docker limits cover a separate budget.
 
-For manual deployments, provision a dedicated subtree, set
+For manual deployments, use a dedicated systemd slice as
+`FLUXOMNI_PREPARATION_SLICE`. Set `FLUXOMNI_RUNTIME_UID` and
+`FLUXOMNI_RUNTIME_GID` to a non-root account with access to the data and
+credential volumes. Give the user write access to the slice’s `cgroup.procs`
+and the inner worker controls. Keep the parent budget root-owned. Set
 `FLUXOMNI_PREPARATION_HOST_ROOT` and all three budgets, then combine either base
 Compose template with `docker-compose.preparation-cgroup.yml`. Do not share a
 preparation root between nodes. Provide boot-time provisioning before Docker

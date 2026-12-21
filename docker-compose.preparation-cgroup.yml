@@ -2,7 +2,7 @@
 # Use a Linux rootful local Docker daemon and provision HOST_ROOT before Compose.
 services:
   media-node:
-    user: "0:0"
+    cgroup_parent: ${FLUXOMNI_PREPARATION_SLICE:?set the owned systemd slice}
     cgroup: host
     environment:
       FLUXOMNI_PREPARATION_CGROUP_ROOT: /preparation-cgroup

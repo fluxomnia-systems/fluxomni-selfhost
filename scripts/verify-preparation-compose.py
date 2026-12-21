@@ -4,12 +4,17 @@
 # @lat: [[installation#Preparation Compose enforcement]]
 import json
 import sys
+from pathlib import Path
 
 
-def verify(config, root, cpu, memory, tasks):
+def verify(config, root, cpu, memory, tasks, user):
     node = config["services"]["media-node"]
-    if node.get("user") not in ("0", "0:0") or node.get("cgroup") != "host":
-        raise ValueError("media-node must use UID 0 and the host cgroup namespace")
+    if (int(user.split(":")[0]) <= 0 or node.get("user") != user
+            or node.get("cgroup") != "host"
+            or node.get("cgroup_parent") != Path(root).parent.parent.name):
+        raise ValueError("media-node must use the non-root runtime user, owned slice and host cgroup namespace")
+    if node.get("init") is not True:
+        raise ValueError("media-node needs init to reap cancelled workers")
     expected = {
         "FLUXOMNI_PREPARATION_CGROUP_ROOT": "/preparation-cgroup",
         "FLUXOMNI_PREPARATION_CPU_MILLICORES": cpu,

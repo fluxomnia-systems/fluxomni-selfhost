@@ -240,3 +240,97 @@ def test_tools_downloads_nothing_changed_when_the_tool_is_not_published(launch, 
     result = run(["tools"], {"FLUXOMNI_CTL_BIN_DIR": str(tmp_path / "bin")})
     assert result.returncode == 1 and "cannot download fluxomnictl" in result.stderr
     assert not (tmp_path / "bin").exists()
+
+
+def mode_child():
+    return """#!/bin/bash
+set -eu
+mkdir -p "$FLUXOMNI_DIR"
+echo FLUXOMNI_VERSION=edge > "$FLUXOMNI_DIR/.env"
+echo "$FLUXOMNI_DIR"
+"""
+
+
+# @lat: [[installation#Installation mode coverage]]
+@pytest.mark.parametrize("target,folder", [("full", "fluxomni"), ("media-node", "fluxomni-media-node")])
+def test_unattended_personal_install_and_rerun(launch, tmp_path, target, folder):
+    routes, _, _, run = launch
+    routes[f"{RAW}/main/scripts/install-runtime.sh"] = mode_child()
+    values = {"FLUXOMNI_DIR": "", "FLUXOMNI_VERSION": "edge"}
+    result = run([target], values)
+    assert result.returncode == 0, result.stderr
+    path = tmp_path / folder
+    assert (path / ".install-mode").read_text().strip() == "personal"
+    assert (path / ".env").stat().st_mode & 0o077 == 0
+    assert run([target], {"FLUXOMNI_DIR": ""}).returncode == 0
+    assert run([target], {**values, "FLUXOMNI_INSTALL_MODE": "server"}).returncode != 0
+
+
+def test_reject_invalid_mode_before_download(launch):
+    _, destination, requests, run = launch
+    result = run(values={"FLUXOMNI_INSTALL_MODE": "unknown"})
+    assert result.returncode != 0
+    assert not destination.exists()
+    assert not requests.exists()
+
+
+def test_existing_install_without_mode_keeps_its_directory(launch, tmp_path):
+    routes, _, _, run = launch
+    routes[f"{RAW}/main/scripts/install-runtime.sh"] = mode_child()
+    old = tmp_path / "fluxomni"
+    old.mkdir()
+    (old / ".env").write_text("FLUXOMNI_VERSION=edge\n")
+    result = run(values={"FLUXOMNI_DIR": ""})
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == str(old)
+    assert not (old / ".install-mode").exists()
+
+
+def test_personal_install_uses_custom_directory(launch):
+    routes, destination, _, run = launch
+    routes[f"{RAW}/main/scripts/install-runtime.sh"] = mode_child()
+    result = run(values={"FLUXOMNI_INSTALL_MODE": "personal", "FLUXOMNI_VERSION": "edge"})
+    assert result.returncode == 0, result.stderr
+    assert (destination / ".install-mode").read_text().strip() == "personal"
+
+
+@pytest.mark.parametrize("target,folder", [("full", "fluxomni"), ("media-node", "fluxomni-media-node")])
+def test_root_provisions_server_once_and_checks_account(launch, tmp_path, target, folder):
+    routes, _, _, run = launch
+    routes[f"{RAW}/main/scripts/install-runtime.sh"] = mode_child()
+    # Simulate host administration. All files stay in the fixture directory.
+    account = tmp_path / "account"
+    script = tmp_path / "host"
+    script.write_text("""#!/bin/bash
+set -eu
+case "${0##*/}" in
+  id) if [ "$1" = -u ]; then echo 0; else echo "${TEST_GROUPS:-fluxomni}"; fi ;;
+  stat) if [ "$2" = %u ]; then echo 0; else echo 755; fi ;;
+  getent) cat "$HOME/account" ;;
+  useradd)
+    test ! -f "$HOME/account"
+    echo "fluxomni:x:981:981:Fluxomni service:/nonexistent:$(command -v nologin)" > "$HOME/account"
+    ;;
+  install)
+    echo "$*" >> "$HOME/created"
+    shift 7
+    mkdir -p "$@"
+    ;;
+esac
+""")
+    script.chmod(0o755)
+    for name in ("id", "stat", "getent", "useradd", "install"):
+        (tmp_path / name).symlink_to(script)
+    directory = tmp_path / "opt" / folder
+    values = {"FLUXOMNI_DIR": str(directory), "FLUXOMNI_VERSION": "edge"}
+    result = run([target], values)
+    assert result.returncode == 0, result.stderr
+    assert account.exists()
+    assert (directory / ".install-mode").read_text().strip() == "server"
+    assert (directory / ".env").stat().st_mode & 0o077 == 0
+    created = (tmp_path / "created").read_text()
+    assert "-o root -g fluxomni" in created
+    assert "-o fluxomni -g fluxomni" in created
+    assert run([target], values).returncode == 0
+    assert (tmp_path / "created").read_text() == created
+    assert run([target], {**values, "TEST_GROUPS": "fluxomni docker"}).returncode != 0

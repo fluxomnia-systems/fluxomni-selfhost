@@ -23,6 +23,8 @@ Usage:
 
 Defaults:
   - No argument installs the full single-host stack.
+  - The launcher accepts FLUXOMNI_INSTALL_MODE=server or personal.
+  - Unattended setup uses server for root and personal for a regular user.
   - media-node installs a standalone remote media node.
 
 Existing installs:
@@ -45,13 +47,6 @@ if [ -z "$home_dir" ]; then
   if [ -z "$home_dir" ] && [ "$(id -u)" -eq 0 ]; then home_dir=/root; fi
   home_dir="${home_dir:-/tmp}"
 fi
-if [ "$target" = media-node ]; then default_dir="$home_dir/fluxomni-media-node"; else default_dir="$home_dir/fluxomni"; fi
-install_dir="${FLUXOMNI_DIR:-$default_dir}"
-saved_version=""
-if [ -f "$install_dir/.env" ]; then
-  saved_version=$(grep '^FLUXOMNI_VERSION=' "$install_dir/.env" | tail -n1 | cut -d= -f2- || true)
-fi
-version="${FLUXOMNI_VERSION:-${saved_version:-latest}}"
 repo="${FLUXOMNI_SELFHOST_REPO:-fluxomnia-systems/fluxomni-selfhost}"
 raw_root="https://raw.githubusercontent.com/$repo"
 temporary=$(mktemp -d)
@@ -65,7 +60,7 @@ install_tools() {
   if [ -n "${FLUXOMNI_DIR:-}" ]; then
     checked=("$FLUXOMNI_DIR")
   else
-    checked=("$home_dir/fluxomni" "$home_dir/fluxomni-media-node")
+    checked=("$home_dir/fluxomni" "$home_dir/fluxomni-media-node" /opt/fluxomni /opt/fluxomni-media-node)
   fi
   for dir in "${checked[@]}"; do
     if [ -f "$dir/.env" ] && [ -f "$dir/docker-compose.yml" ]; then found+=("$dir"); fi
@@ -113,6 +108,107 @@ if [ "${arguments[0]:-}" = tools ]; then
   install_tools || exit 1
   exit 0
 fi
+
+fail() { echo "Error: $*" >&2; exit 1; }
+
+# A piped installer reads its program from stdin. Ask on the terminal only.
+choose_mode() {
+  if [ -t 2 ] && { exec 3<>/dev/tty; } 2>/dev/null; then
+    printf 'Install mode (server or personal): ' >&3
+    IFS= read -r mode <&3 || fail 'No install mode selected.'
+    exec 3>&-
+  elif [ "$(id -u)" -eq 0 ]; then
+    mode=server
+  else
+    mode=personal
+  fi
+}
+
+mode=${FLUXOMNI_INSTALL_MODE:-}
+case "$mode" in ''|server|personal) ;; *) fail 'FLUXOMNI_INSTALL_MODE must be server or personal.' ;; esac
+folder=fluxomni
+if [ "$target" = media-node ]; then folder=fluxomni-media-node; fi
+personal_dir="$home_dir/$folder"
+server_dir="/opt/$folder"
+install_dir=${FLUXOMNI_DIR:-}
+if [ -z "$install_dir" ]; then
+  for candidate in "$personal_dir" "$server_dir"; do
+    if [ -f "$candidate/.env" ] || [ -f "$candidate/.install-mode" ]; then
+      if [ -n "$install_dir" ] && [ "$install_dir" != "$candidate" ]; then
+        fail 'Multiple installations found. Set FLUXOMNI_DIR.'
+      fi
+      install_dir=$candidate
+    fi
+  done
+fi
+
+if [ -n "$install_dir" ] && [ -f "$install_dir/.install-mode" ]; then
+  saved=$(cat "$install_dir/.install-mode")
+  case "$saved" in server|personal) ;; *) fail 'Invalid saved installation mode.' ;; esac
+  [ -z "$mode" ] || [ "$mode" = "$saved" ] || fail 'Changing installation mode requires migration.'
+  mode=$saved
+elif [ -n "$install_dir" ] && [ -f "$install_dir/.env" ]; then
+  # Older installs retain their original location and ownership.
+  [ -z "$mode" ] || fail 'Existing installation has no saved mode. Migrate before setting one.'
+else
+  if [ -z "$mode" ]; then choose_mode; fi
+fi
+case "$mode" in
+  server)
+    [ "$(id -u)" -eq 0 ] || fail 'Run server provisioning as root.'
+    install_dir=${install_dir:-$server_dir}
+    ;;
+  personal)
+    [ "$(id -u)" -ne 0 ] || fail 'Run personal setup as your regular user.'
+    install_dir=${install_dir:-$personal_dir}
+    ;;
+  '') [ -n "$install_dir" ] && [ -f "$install_dir/.env" ] || fail 'No install mode selected.' ;;
+  *) fail 'Choose server or personal.' ;;
+esac
+
+prepare_server() {
+  local path entry uid gid shell comment home login
+  # Never let the service account edit the files used by root to run Compose.
+  [[ "$install_dir" = /* && "$install_dir" != / ]] || fail 'Use an absolute server directory.'
+  [[ "/$install_dir/" != */../* && "/$install_dir/" != */./* ]] || fail 'Use a canonical server path.'
+  path=$install_dir
+  while [ "$path" != / ]; do
+    [ ! -L "$path" ] || fail "Server path contains a symlink: $path"
+    if [ -e "$path" ]; then
+      [ -d "$path" ] && [ "$(stat -c %u "$path")" = 0 ] &&
+        (( (8#$(stat -c %a "$path") & 0022) == 0 )) || fail "Use a root-owned server path without group or public write access: $path"
+    fi
+    path=$(dirname "$path")
+  done
+  [ ! -L "$install_dir/.install-mode" ] && [ ! -L "$install_dir/.env" ] || fail 'Server configuration cannot be a symlink.'
+  if [ "${1:-}" != migrate ] && [ ! -f "$install_dir/.install-mode" ] && [ -d "$install_dir" ]; then
+    [ -z "$(ls -A "$install_dir")" ] || fail 'Use an empty directory for a fresh server.'
+  fi
+  command -v getent >/dev/null || fail 'Server mode needs getent.'
+  shell=$(command -v nologin) || fail 'Server mode needs nologin.'
+  if ! entry=$(getent passwd fluxomni); then
+    [ ! -f "$install_dir/.install-mode" ] || fail 'Restore the missing fluxomni account before upgrading.'
+    useradd --system --user-group --no-create-home --home-dir /nonexistent \
+      --shell "$shell" --comment 'Fluxomni service' fluxomni
+    entry=$(getent passwd fluxomni)
+  fi
+  IFS=: read -r _ _ uid gid comment home login <<< "$entry"
+  [[ "$uid" =~ ^[1-9][0-9]*$ && "$gid" =~ ^[1-9][0-9]*$ &&
+     "$comment" = 'Fluxomni service' && "$home" = /nonexistent &&
+     "$login" = "$shell" && "$(id -Gn fluxomni)" = fluxomni ]] ||
+    fail 'The existing fluxomni account does not match the dedicated service account.'
+  if [ "${1:-}" != migrate ] && [ ! -f "$install_dir/.install-mode" ]; then
+    install -d -m 0710 -o root -g fluxomni "$install_dir"
+    install -d -m 0700 -o fluxomni -g fluxomni "$install_dir/data" "$install_dir/data/"{videos,dvr,srs-http}
+    printf '%s\n' server > "$install_dir/.install-mode"
+  fi
+}
+
+saved_version=""
+if [ -f "$install_dir/.env" ]; then
+  saved_version=$(grep '^FLUXOMNI_VERSION=' "$install_dir/.env" | tail -n1 | cut -d= -f2- || true)
+fi
+version="${FLUXOMNI_VERSION:-${saved_version:-latest}}"
 
 load_version_map() {
   curl -fsSL "$raw_root/main/scripts/generated-version-map.sh" -o "$temporary/version-map.sh" || {
@@ -166,7 +262,23 @@ if [ "$installer_path" = install.sh ] && { [ -n "${FLUXOMNI_ENROLLMENT_CODE:-}${
   exit 1
 fi
 bash -n "$temporary/install.sh"
+if [ -z "$mode" ] && [ "$(id -u)" = 0 ] && grep -q scripts/migrate-installation.py "$temporary/install.sh"; then
+  case " ${arguments[*]} " in
+    *" --capacity-upgrade drained "*|*" --capacity-upgrade node "*) ;;
+    *) fail 'Use drained maintenance or the standalone node upgrade for server migration.' ;;
+  esac
+  umask 077
+  prepare_server migrate
+fi
+if [ -n "$mode" ]; then
+  umask 077
+  export FLUXOMNI_INSTALL_MODE="$mode"
+  if [ "$mode" = server ]; then prepare_server; fi
+fi
 export FLUXOMNI_VERSION="$version"
 export FLUXOMNI_DIR="$install_dir"
 if [ -n "$ref" ]; then export FLUXOMNI_SELFHOST_REF="$ref"; fi
 bash "$temporary/install.sh" "${arguments[@]}"
+if [ "$mode" = personal ] && [ -f "$install_dir/.env" ] && [ ! -e "$install_dir/.install-mode" ]; then
+  printf '%s\n' personal > "$install_dir/.install-mode"
+fi

@@ -29,9 +29,9 @@ def identity(installation):
     installation = str(Path(installation).resolve(strict=True))
     key = hashlib.sha256(installation.encode()).hexdigest()[:24]
     return key, {
-        "schema": 1,
+        "schema": 2,
         "installation": installation,
-        "root": str(CGROUPS / ("fluxomni-preparation-" + key)),
+        "root": str(CGROUPS / f"fluxomni{key}.slice" / "budget" / "workers"),
     }
 
 
@@ -72,9 +72,9 @@ def read_owner(key):
         raise RuntimeError("invalid preparation installation identity")
     expected_key = hashlib.sha256(installation.encode()).hexdigest()[:24]
     expected = {
-        "schema": 1,
+        "schema": 2,
         "installation": installation,
-        "root": str(CGROUPS / ("fluxomni-preparation-" + expected_key)),
+        "root": str(CGROUPS / f"fluxomni{expected_key}.slice" / "budget" / "workers"),
     }
     if key != expected_key or owner != expected:
         raise RuntimeError("preparation ownership marker does not match installation")
@@ -154,7 +154,8 @@ def unit_text(key):
 Description=Fluxomni preparation cgroup {key}
 DefaultDependencies=no
 RequiresMountsFor={HELPERS / key} {OWNERS / key}
-After=local-fs.target
+After=local-fs.target fluxomni{key}.slice
+Requires=fluxomni{key}.slice
 Before=docker.service docker.socket
 
 [Service]
@@ -171,7 +172,38 @@ def systemctl(*args):
     subprocess.run(["systemctl", *args], check=True, stdout=subprocess.DEVNULL)
 
 
-def perform(action, argument):
+def provision_slice(root, cpu, memory, tasks, new):
+    # The kernel checks migration rights at the nearest common ancestor.
+    # Only this node and its bounded worker subtree share the slice.
+    budget = root.parent
+    parent = budget.parent
+    if new and parent.exists():
+        raise RuntimeError("refusing existing unowned slice")
+    systemctl("start", parent.name)
+    (parent / "cgroup.subtree_control").write_text("+cpu +memory +pids")
+    budget.mkdir(mode=0o700, exist_ok=True)
+    (budget / "cgroup.subtree_control").write_text("+cpu +memory +pids")
+    for name, value in {
+        "cpu.max": f"{cpu * 100} 100000",
+        "memory.max": str(memory * 1048576),
+        "memory.swap.max": "0",
+        "pids.max": str(tasks),
+    }.items():
+        path = budget / name
+        if path.read_text().strip() != value:
+            path.write_text(value)
+
+
+def delegate(root, uid):
+    # Keep the outer limits and the live Docker scope under host control.
+    for name in ("cpu.max", "memory.max", "memory.swap.max", "memory.oom.group",
+                 "pids.max", "cgroup.subtree_control", "cgroup.procs"):
+        os.chown(root / name, uid, -1)
+    os.chown(root, uid, -1)
+    os.chown(root.parent.parent / "cgroup.procs", uid, -1)
+
+
+def perform(action, argument, *settings):
     check_host()
     if action in ("install", "disable"):
         key, expected = identity(argument)
@@ -202,8 +234,22 @@ def perform(action, argument):
             or helper_dir.is_symlink()
         ):
             raise RuntimeError("refusing existing unowned preparation unit/helper")
-        if action == "install":
+        root = Path(owner["root"])
+        settings_path = OWNERS / key / "limits.json"
+        if action in ("install", "ensure"):
+            values = list(map(int, settings)) if action == "install" else json.loads(settings_path.read_text())
+            uid, cpu, memory, tasks = values
+            if min(values) <= 0 or uid >= 4294967295:
+                raise RuntimeError("expected non-root UID and positive preparation limits")
+            if not new and json.loads(settings_path.read_text())[0] != uid:
+                raise RuntimeError("preparation user changed")
+            if not new and root.exists():
+                validate_root(root)
+            provision_slice(root, cpu, memory, tasks, new)
             root = ensure_root(key, owner, new=new)
+            delegate(root, uid)
+        if action == "install":
+            atomic_write(settings_path, json.dumps(values).encode(), 0o600)
             if new:
                 try:
                     atomic_write(marker, (json.dumps(owner) + "\n").encode(), 0o600)
@@ -219,7 +265,7 @@ def perform(action, argument):
             # ensure was already run under this operation lock; starting a unit
             # while holding it would deadlock its second ensure invocation.
         elif action == "ensure":
-            root = ensure_root(key, owner)
+            return root
         elif action == "disable":
             systemctl("disable", unit.name)
             root = Path(owner["root"])
@@ -242,6 +288,8 @@ def perform(action, argument):
                         time.sleep(0.02)
                     leaf.rmdir()
                 root.rmdir()
+                root.parent.rmdir()
+                os.chown(root.parent.parent / "cgroup.procs", 0, -1)
         else:
             raise RuntimeError("expected install, ensure, disable or cleanup")
     if action == "install":
@@ -251,9 +299,9 @@ def perform(action, argument):
 
 def main():
     try:
-        if len(sys.argv) != 3:
+        if len(sys.argv) != (7 if sys.argv[1:2] == ["install"] else 3):
             raise RuntimeError(
-                "usage: preparation-cgroup.py install|disable INSTALL_DIR; ensure|cleanup INSTALL_HASH"
+                "usage: preparation-cgroup.py install INSTALL_DIR UID CPU MEMORY TASKS; disable INSTALL_DIR; ensure|cleanup INSTALL_HASH"
             )
         print(perform(*sys.argv[1:]))
     except (

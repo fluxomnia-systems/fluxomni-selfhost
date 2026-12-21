@@ -3,6 +3,8 @@
 import subprocess
 from pathlib import Path
 
+import yaml
+
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "auto-https.sh"
 RUNTIME = Path(__file__).resolve().parent.parent / "scripts" / "install-runtime.sh"
 
@@ -128,4 +130,7 @@ def test_compose_override_adds_caddy_service(tmp_path: Path) -> None:
     assert "caddy:" in text
     assert '"80:80"' in text and '"443:443"' in text
     assert "./Caddyfile.auto-https:/etc/caddy/Caddyfile:ro" in text
-    assert "caddy_data" in text
+    volumes = yaml.safe_load(text)["services"]["caddy"]["volumes"]
+    data, = [v for v in volumes if isinstance(v, dict) and v["target"] == "/data"]
+    assert data["source"] == "caddy_data"
+    assert data["volume"]["nocopy"] is True

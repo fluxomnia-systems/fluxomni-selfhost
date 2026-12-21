@@ -2,6 +2,12 @@
 # The installer provisions the owned Linux subtree and persists this include.
 services:
   media-node:
+    init: true
+    user: "${FLUXOMNI_RUNTIME_UID:-1000}:${FLUXOMNI_RUNTIME_GID:-1000}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - "/usr/local/srs/conf:uid=${FLUXOMNI_RUNTIME_UID:-1000},gid=${FLUXOMNI_RUNTIME_GID:-1000},mode=0700"
     ulimits:
       nofile:
         soft: 65536
@@ -11,6 +17,7 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
+      SRS_PID: /tmp/srs.pid
       FLUXOMNI_APP_ROOT: /app/fluxomni-data
       FLUXOMNI_NODE_CREDENTIAL_FILE: /run/fluxomni-node/credential
       FLUXOMNI_MEDIA_NODE_HTTP_HOST: ${FLUXOMNI_MEDIA_NODE_HTTP_HOST:-}

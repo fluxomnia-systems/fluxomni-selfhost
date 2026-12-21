@@ -102,11 +102,11 @@ Each canonical install directory has a hash-named group, root-owned ownership ma
 
 Preflight requires executable `/usr/bin/python3`, matching the installed boot helper interpreter.
 
-The marker binds schema, canonical directory and exact group path. A host lock serializes operations. Unmarked roots are refused. Busy runtime directory locks permit immutable read-only checks without enumerating changing attempts. Idle roots accept only UUID attempt leaves. Provisioning preserves all limits and descendants. The boot unit orders before Docker service/socket; disabling retains the group and saved budgets. Cleanup requires the runtime lock and validates every child before killing any.
+The marker binds schema, canonical directory and exact group path. A host lock serializes operations. Unmarked roots are refused. Busy runtime directory locks permit checking the worker group without enumerating changing attempts. Idle roots accept only UUID attempt leaves. The host applies an outer budget. The node manages the inner limits and attempt groups. The boot unit orders before Docker service/socket; disabling retains the group and saved budgets. Cleanup requires the runtime lock and validates every child before killing any.
 
 ## Preparation Compose enforcement
 
-The effective rendered Compose must retain host UID 0, host cgroup namespace, complete budgets and one exact writable preparation bind without path creation.
+The effective rendered Compose must retain the selected non-root UID and GID, installation slice, host cgroup namespace, complete budgets and one exact writable preparation bind without path creation.
 
 Compose v2 omits false booleans from rendered JSON; an existing bind-options object with an omitted `create_host_path` means false. An absent bind-options object or explicit true is rejected.
 
@@ -378,3 +378,61 @@ The Garage overlay passes its bucket byte quota as the S3 headroom value. Artifa
 The drained installer checks the SQLite file catalog before dropping a configured Garage overlay and again after stopping the control plane. It rejects a missing database or an object reference.
 
 Back up object-storage/ with data/ and .env. Save external buckets separately.
+
+## Installation mode selection
+
+The public launcher asks on a terminal. Without a terminal, root selects server and a regular user selects personal. Set FLUXOMNI_INSTALL_MODE to server or personal to skip the prompt.
+
+The launcher resolves the target directory before reading the release version. A saved .install-mode fixes the mode for reruns. Existing installs keep their path. Drained root upgrades migrate ownership in place. Switching requires a separate migration. Tools and help never provision accounts.
+
+Server setup creates a system account named fluxomni with a private group, no home and a disabled login shell. Root controls Compose and the private configuration. The service account owns only the new data directories. Personal setup uses the current account.
+
+## Installation mode coverage
+
+Launcher tests cover both targets, private environment files, custom directories, existing installations, mode conflicts and refusal to reuse a service account with extra groups.
+
+Installer tests put the CLI in a temporary directory. The preparation fixture creates private host directories even when the runner allows group writes.
+
+## Non-root container setup
+
+The installer uses the numeric UID and GID of the service account on servers or the current user on personal hosts. Host setup and the local Docker daemon still need elevated access.
+
+Compose drops all capabilities and prevents privilege gains. Only Caddy processes get the port binding capability. The optional Watchtower profile stays disabled. The installer checks the rendered services, prepares empty local volumes and refuses to take ownership of populated foreign volumes. Data and control credentials stay persistent. The deployment socket, frontend cache and SRS configuration use private temporary filesystems. The frontend health check requests its HTTP page.
+
+## Preparation delegation
+
+Each install uses its own systemd slice. The live Docker scope and a root-owned preparation budget are siblings. The node has migration rights at their common ancestor and write access to the inner workers group.
+
+Docker init reaps orphaned media-node children after cancellation. Without it, exited tasks can continue to consume the shared task budget. The installer refuses a disabled init process when preparation limits are on.
+
+The host stores the UID and limits in a private file for boot. It sets CPU, memory, zero swap and task caps outside the writable bind. The volume and preparation owner checks require a separate migration for installations that ran as root.
+
+## Preparation delegation tests
+
+The host fixture checks the outer limits, the scope of delegated writes and refusal to switch the saved UID. Installer tests reject a root user or foreign parent slice and check the rendered service identities.
+
+## Runtime bind preparation
+
+The installer reads the rendered control plane, media node and Garage bind sources before Docker creates containers. Tests cover separate absolute and relative paths on full and standalone installs.
+
+Server setup creates missing data directories for the runtime UID without changing existing owners. It drops privileges before creating application files. Caddy uses a named volume with copying disabled so image files cannot seed a new certificate volume with root-owned data. The live Garage test prepares a writable bind and selects the test user's UID and GID.
+
+## Named volume initialization
+
+The full installer validates Compose volume names, labels and the local driver. A temporary helper checks each volume inside Docker so the installer never needs the daemon’s host paths.
+
+The helper uses a pinned Python image, a read-only root filesystem, no network, no Docker socket and only CHOWN. It mounts one volume with copying disabled. It leaves the runtime owner alone, assigns empty root-owned volumes and refuses other ownership changes. Docker removes the container after each run.
+
+The Desktop simulation provides inaccessible daemon paths. The live Docker test checks private permissions, non-root writes, retries, and refusal to change owners on populated data.
+
+## Cold server migration
+
+A root upgrade without a saved runtime UID uses drained full or standalone node maintenance. It keeps the original path and checks the live Compose project, bind paths, volume owners and preparation marker.
+
+After stop, the installer checks reservations again and saves the install tree, credential volumes and boot files in a private sibling directory. It assigns data to the service account and replaces the old preparation unit. A pending marker blocks retry after a partial change.
+
+## SQLite migration checks
+
+The control plane migrates SQLite. Before ownership changes and after startup, compare the live database with its cold copy. Check integrity, foreign keys, migration checksums, accounts, node credentials and durable IDs.
+
+The WAL test advances schema 37 to 38. It rejects missing rows, changed passwords, invalid foreign keys and broken migration history.
