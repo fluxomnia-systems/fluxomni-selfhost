@@ -379,7 +379,7 @@ Keep the Installation ID, gateway trust, database and generated private RPC volu
 
 A full installation can use an existing private S3 bucket instead of provisioning Garage. The installer regression checks fresh setup, upgrade, control-plane-only credentials and refusal to continue after credentials disappear.
 
-Run fluxomnictl with an explicit directory and configure-s3 before the full installer. The tool writes object-storage/external.env with mode 0600. It accepts a region, HTTPS endpoint and bucket. It reads access keys from AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY or hidden input. It does not create remote resources or migrate data.
+Use --dir to prepare a new installation with configure-s3. Existing full installations can use the current directory. The tool writes object-storage/external.env with mode 0600. It accepts a region, HTTPS endpoint and bucket. It reads access keys from AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY or hidden input. It does not create remote resources or migrate data.
 
 The Garage overlay passes its bucket byte quota as the S3 headroom value. Artifacts uses this for an estimate and keeps staging space in Technical details.
 
@@ -446,3 +446,33 @@ After stop, the installer checks reservations again and saves the install tree, 
 The control plane migrates SQLite. Before ownership changes and after startup, compare the live database with its cold copy. Check integrity, foreign keys, migration checksums, accounts, node credentials and durable IDs.
 
 The WAL test advances schema 37 to 38. It rejects missing rows, changed passwords, invalid foreign keys and broken migration history.
+
+## S3 directory selection
+
+The configure-s3 tests check --dir before FLUXOMNI_DIR and then the current folder. Only --dir can prepare a new directory. No default folder search can redirect a credential write. Refuse media nodes and Garage configurations.
+
+## Shell completion
+
+The completion command emits Bash or Zsh functions for commands, options, paths, choices and Hetzner S3 examples. The generated shell functions use local command metadata and never load credentials.
+
+## Shell completion tests
+
+Run the generated functions with shell arguments to check nested commands, flags, targets, region and endpoint choices, including paths with spaces.
+
+## Service health checks
+
+Status and doctor check expected Compose services and health. A daemon error or a stopped required service fails the check. Completed initialization jobs are separate from long-running services.
+
+## Verified Garage migration
+
+Garage keeps a separate staged destination. Migration needs a drained full install, exclusive access to both buckets and an empty destination. It keeps the original Garage files and a private SQLite and configuration backup.
+
+The Hetzner preset builds the regional HTTPS endpoint. The generic provider accepts a private HTTPS endpoint. Storage tests use boto3 and a random disposable object. Stop external writers and automatic updates before migration. Migration rejects COMPOSE_PROFILES in the shell or .env to keep Watchtower stopped.
+
+The CLI stops application services, checks library references and copies all current objects. It compares both inventories before replacing the Compose include. A pending marker blocks upgrades after an interrupted switch. Verify application reads before allowing traffic.
+
+A fresh server accepts only a private preconfigured external.env in an otherwise empty storage directory. Explicit preparation on a fresh install uses detected limits when no budgets are supplied.
+
+## S3 copy verification
+
+Read back each destination object and compare its SHA-256 and supported metadata. Metadata header names ignore case. Larger objects use multipart transfer. A corrupt destination must fail even when the object size matches.

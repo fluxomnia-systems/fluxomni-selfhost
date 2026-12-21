@@ -483,11 +483,13 @@ def started_node(destination):
     return json.loads((destination / 'started.json').read_text())['services']['media-node']
 
 
-def test_fresh_install_enables_preparation_with_detected_budgets(installation):
+@pytest.mark.parametrize("enabled", ["", "1"])
+def test_fresh_install_enables_preparation_with_detected_budgets(installation, enabled):
     _, destination, run = installation
-    result = run("full", {"FLUXOMNI_PREPARATION_DETECT_CPUS": "4", "FLUXOMNI_PREPARATION_DETECT_MEMORY_KIB": str(8 * 1024 * 1024)})
+    result = run("full", {"FLUXOMNI_PREPARATION_CGROUP_ENABLED": enabled, "FLUXOMNI_PREPARATION_DETECT_CPUS": "4", "FLUXOMNI_PREPARATION_DETECT_MEMORY_KIB": str(8 * 1024 * 1024)})
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "Preparation limits are on by default: 1000 millicores, 2048 MiB, 256 threads." in result.stdout
+    if not enabled:
+        assert "Preparation limits are on by default: 1000 millicores, 2048 MiB, 256 threads." in result.stdout
     node = started_node(destination)
     assert node["cgroup"] == "host"
     assert node["environment"]["FLUXOMNI_PREPARATION_CPU_MILLICORES"] == "1000"

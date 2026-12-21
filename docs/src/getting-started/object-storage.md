@@ -47,4 +47,41 @@ fluxomnictl --dir "$HOME/fluxomni" configure-s3 \
 
 Enter the access key and secret at the hidden prompts, then run the full installer. For automation supply AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY to the configuration command only. The command writes a private object-storage/external.env file. Back it up. The installer loads it only into the control plane and skips Garage. It checks the file and does not test remote permissions. Verify upload, preview, seeking and deletion with a disposable clip.
 
-Repeat the command for key rotation on the same bucket and rerun the installer. Existing Garage installations need a separate data migration first. Keep the original data until recovery has been tested. For local Garage, the default 10 GiB quota is too small for 40 GB of videos. Set FLUXOMNI_OBJECT_STORAGE_QUOTA_SIZE to a suitable byte limit and leave disk space for staging and cache.
+Inside an existing full install such as `/opt/fluxomni`, you can omit `--dir`. An explicit `--dir` takes priority over `FLUXOMNI_DIR`, then the current folder. For a new folder always pass `--dir`.
+
+```bash
+cd /opt/fluxomni
+fluxomnictl configure-s3 --endpoint https://hel1.your-objectstorage.com --region hel1 --bucket flx
+```
+
+For key rotation, configure the same bucket and rerun the installer. With Garage active, use the migration commands below. The older configure-s3 command refuses to switch an active Garage install.
+
+## Move Garage to external S3
+
+Plan downtime for the full copy and readback. Back up the installation and Garage data first. Use an empty, private bucket with list, multipart, read, write and delete permissions. The command copies current objects, including files outside the library. It does not transfer bucket policies, tags or version history.
+
+On Ubuntu, run as the installation owner. Install the Python dependency with sudo if needed.
+
+```bash
+sudo apt install python3-boto3
+cd /opt/fluxomni
+fluxomnictl storage status
+fluxomnictl storage configure hetzner --region hel1 --bucket flx
+fluxomnictl storage test
+```
+
+The Hetzner command builds `https://hel1.your-objectstorage.com` and prompts privately for both keys. For another provider, use `storage configure s3 --endpoint https://s3.example.org --region region1 --bucket flx`. Configuration stages object-storage/destination.env. Garage stays active. The test writes, reads and deletes a random probe.
+
+Unset `COMPOSE_PROFILES` in the shell and .env. Disconnect clients, stop automatic updates and external writers, disable routes and drain reservations and uploads. Keep both buckets exclusive throughout migration. Avoid other installer commands.
+
+```bash
+fluxomnictl storage migrate
+fluxomnictl storage status
+fluxomnictl doctor
+```
+
+Migration stops the applications, saves SQLite and configuration files in a private .storage-backup-* directory and copies objects without deleting the source. It reads back each object, checks SHA-256 and records the result in sha256.jsonl. After verification it switches the control plane and starts services. Keep the backup private because it contains keys. Check existing clips, a new upload and preparation limits before reopening access.
+
+If copying fails before the switch, confirm Garage is still selected and there is no .storage-migration-pending file. Run `docker compose up -d --wait` to restart. Keep the partial destination for inspection and retry with an empty bucket.
+
+If the marker exists, keep traffic off. It names the backup. Check the active Compose configuration and both buckets. If external S3 is selected, repair startup and verify reads before removing the marker. For recovery before any new writes, stop services, set aside the external overlay and external.env, restore the original .env, docker-compose.yml and object-storage files from the backup, then start and verify Garage. If any writes reached S3, reconcile them and SQLite before rollback. Never overwrite live SQLite with an older snapshot without checking for new data.

@@ -182,7 +182,25 @@ prepare_server() {
   done
   [ ! -L "$install_dir/.install-mode" ] && [ ! -L "$install_dir/.env" ] || fail 'Server configuration cannot be a symlink.'
   if [ "${1:-}" != migrate ] && [ ! -f "$install_dir/.install-mode" ] && [ -d "$install_dir" ]; then
-    [ -z "$(ls -A "$install_dir")" ] || fail 'Use an empty directory for a fresh server.'
+    if [ -n "$(ls -A "$install_dir")" ]; then
+      [ "$target" = full ] || fail "Use an empty directory for a fresh server."
+      # configure-s3 may stage exactly one private file before provisioning.
+      python3 - "$install_dir" <<'PYTHON' || fail 'Use an empty directory or a private configure-s3 setup for a fresh server.'
+import os, stat, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+storage = root / "object-storage"
+config = storage / "external.env"
+if list(root.iterdir()) != [storage]:
+    sys.exit(1)
+info = storage.lstat()
+if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077 or list(storage.iterdir()) != [config]:
+    sys.exit(1)
+info = config.lstat()
+if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077 or info.st_nlink != 1:
+    sys.exit(1)
+PYTHON
+    fi
   fi
   command -v getent >/dev/null || fail 'Server mode needs getent.'
   shell=$(command -v nologin) || fail 'Server mode needs nologin.'
