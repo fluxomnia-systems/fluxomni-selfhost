@@ -22,7 +22,11 @@ Standards-compatible AI agents use their own remote MCP and OAuth settings. Reco
 
 ## Standard installer
 
-To enable Connect during a fresh standard install, set `FLUXOMNI_PUBLIC_URL`, `FLUXOMNI_CONNECT_GATEWAY_KEY_ID` and `FLUXOMNI_CONNECT_GATEWAY_PUBLIC_KEY` in the installer environment. The portal defaults to `https://connect.fluxomni.io`. The installer creates the gateway configuration and checks the combined Compose files before starting services. Existing installations must use drained maintenance when enabling Connect.
+A fresh full installation with a canonical public HTTPS URL automatically requests the gateway key ID and public verification key from `https://connect.fluxomni.io/.well-known/fluxomni-gateway.json`. Set `WITH_AUTO_HTTPS=1` for managed HTTPS or supply `FLUXOMNI_PUBLIC_URL` for an existing HTTPS proxy.
+
+The first request trusts the HTTPS certificate of the public Connect service. The installer saves the key and Installation ID. It never refreshes that pin during upgrades. Set `FLUXOMNI_CONNECT_ENABLED=0` to skip automatic discovery. Explicit settings still apply.
+
+If the request fails or the response is invalid, setup warns and continues without Connect. To enable it later, follow [drained maintenance](capacity-upgrades.md) with `FLUXOMNI_PUBLIC_URL`, `FLUXOMNI_CONNECT_GATEWAY_KEY_ID` and `FLUXOMNI_CONNECT_GATEWAY_PUBLIC_KEY` set. These options also let you supply a trusted key on the first install. The portal defaults to `https://connect.fluxomni.io`.
 
 Connect origin validation requires Python 3 on the host. Run the normal Bash/Docker installer; no separate Python installer command is needed.
 

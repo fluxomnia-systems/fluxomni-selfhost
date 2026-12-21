@@ -37,6 +37,15 @@ import sys
 name, args = Path(sys.argv[0]).name, sys.argv[1:]
 if name == "curl":
     url = next(arg for arg in args if arg.startswith("https://"))
+    if url == "https://connect.fluxomni.io/.well-known/fluxomni-gateway.json":
+        with (Path(os.environ["TEST_ASSETS"]).parent / "discoveries").open("a") as log:
+            print("GET", file=log)
+        assert args[0] == "-q" and not {"-L", "--location", "-k"} & set(args)
+        response = os.environ.get("TEST_DISCOVERY")
+        if not response:
+            sys.exit(22)
+        print(response + "\n200", end="")
+        sys.exit(0)
     if "--request" in args and args[args.index("--request") + 1] == "POST":
         payload = json.load(sys.stdin)
         ledger = Path(os.environ["TEST_ASSETS"]).parent / "enrollment.jsonl"
@@ -842,6 +851,58 @@ def test_pending_marker_cannot_bypass_an_established_deployment(installation, ma
     assert not pending.exists()
 
 
+# @lat: [[installation#Connect discovery tests]]
+@pytest.mark.parametrize("auto", [True, False])
+def test_connect_discovers_only_on_fresh_https(installation, auto):
+    assets, destination, run = installation
+    key = {"keyId": "gateway-1", "publicKey": "B" * 42 + "A"}
+    settings = {"TEST_DISCOVERY": json.dumps(key)}
+    origin = "https://studio.example.org"
+    if auto:
+        settings.update(WITH_AUTO_HTTPS="1", FLUXOMNI_PUBLIC_HOST="studio.example.org")
+    else:
+        settings.update(FLUXOMNI_PUBLIC_URL=origin)
+    result = run("full", settings)
+    assert result.returncode == 0, result.stdout + result.stderr
+    config = destination / "gateway.json"
+    saved = json.loads(config.read_text())
+    assert saved["origin"] == origin
+    assert saved["portalOrigin"] == "https://connect.fluxomni.io"
+    assert saved["initialGatewayKey"] == key
+    result = run("full", {"TEST_DISCOVERY": json.dumps(dict(key, keyId="replacement"))})
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert json.loads(config.read_text()) == saved
+    assert (assets.parent / "discoveries").read_text().splitlines() == ["GET"]
+
+
+@pytest.mark.parametrize("response", [
+    "", "invalid", "{}", '{"keyId":"first","keyId":"next","publicKey":"' + "A"*43 + '"}',
+    json.dumps({"keyId": "invalid id", "publicKey": "A"*43}),
+    json.dumps({"keyId": "gateway", "publicKey": "B"*43}),
+    json.dumps({"keyId": "gateway", "publicKey": "A"*43, "other": 1}),
+    " "*1025 + json.dumps({"keyId": "gateway", "publicKey": "A"*43}),
+])
+def test_invalid_discovery_continues_without_connect(installation, response):
+    _, destination, run = installation
+    result = run("full", {"FLUXOMNI_PUBLIC_URL": "https://studio.example.org", "TEST_DISCOVERY": response})
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "discovery failed" in result.stderr
+    assert not (destination / "gateway.json").exists()
+    assert not (destination / "compose.installer-connect.yml").exists()
+
+
+@pytest.mark.parametrize("settings", [
+    {"FLUXOMNI_CONNECT_ENABLED": "0"},
+    {"FLUXOMNI_PUBLIC_URL": "http://studio.example.org"},
+    {"FLUXOMNI_CONNECT_GATEWAY_KEY_ID": "manual", "FLUXOMNI_CONNECT_GATEWAY_PUBLIC_KEY": "A"*43},
+])
+def test_no_automatic_request(installation, settings):
+    assets, _, run = installation
+    result = run("full", {"FLUXOMNI_PUBLIC_URL": "https://studio.example.org", **settings})
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert not (assets.parent / "discoveries").exists()
+
+
 @pytest.mark.parametrize("origin", ["https://installation.example", "https://installation.example:8443", "https://[2001:db8::1]:8443", "https://xn--bcher-kva.example"])
 def test_connect_install_preserves_identity_and_rejects_missing_config(installation, origin):
     _, destination, run = installation
@@ -1259,3 +1320,19 @@ def test_custom_data_binds_ready_before_pull(installation, target):
     assert (control / "state.db").exists() == (target == "full")
     assert (destination / "storage/garage").is_dir() == (target == "full")
     assert not (destination / "data/state.db").exists()
+
+
+def test_discovery_rolls_back_if_compose_rejects_gateway(installation):
+    _, destination, run = installation
+    destination.mkdir(exist_ok=True)
+    override = destination / "docker-compose.override.yml"
+    override.write_text("services:\n  control-plane:\n    environment:\n      FLUXOMNI_MCP_GATEWAY_CONFIG: /other.json\n")
+    result = run("full", {
+        "FLUXOMNI_PUBLIC_URL": "https://studio.example.org",
+        "TEST_DISCOVERY": json.dumps({"keyId": "pin", "publicKey": "A" * 43}),
+    })
+    assert result.returncode != 0
+    assert "must point to the installer gateway.json" in result.stderr
+    assert override.exists()
+    assert not (destination / "gateway.json").exists()
+    assert not (destination / "compose.installer-connect.yml").exists()

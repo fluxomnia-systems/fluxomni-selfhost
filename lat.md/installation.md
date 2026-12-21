@@ -321,13 +321,23 @@ No old account-link callback or fields remain. Public instructions require brows
 
 ## Connect configuration
 
-The full installer can enable Connect when the operator supplies the canonical HTTPS origin and the gateway verification key. It keeps the Installation ID across reruns.
+Fresh full HTTPS installations discover the public gateway key by default. Manual keys take priority. It keeps the Installation ID across reruns.
 
 The installer prepares the gateway configuration and validates the Compose model before services start. The control-init service supplies private RPC credentials independently. Existing installations need drained maintenance when first enabling Connect. A missing gateway configuration on an enabled installation requires restoration before restart.
 
 Upgrades leave custom Compose overrides and gateway configuration under operator ownership. Connect stays opt-in for installations that lack an installer-managed override.
 
 Before starting, the installer checks that the rendered frontend environment includes the gateway route and the control plane retains the read-only gateway configuration mount after operator overrides are applied.
+
+## Connect discovery
+
+On a fresh full install, use the HTTPS origin saved by automatic HTTPS or the operator. Fetch the first pin only from the public Connect origin over verified HTTPS. Disable discovery with FLUXOMNI_CONNECT_ENABLED=0.
+
+Reject redirects, duplicate or unknown fields and malformed keys. Continue without Connect on failure. Existing installs and manual configurations skip discovery. Roll back new configuration on validation failure.
+
+## Connect discovery tests
+
+Installer tests cover automatic and explicit HTTPS, pin retention, invalid discovery data, opt-out and manual configuration.
 
 ## Credential volumes and database identity
 
