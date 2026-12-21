@@ -18,13 +18,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture
-def installation(tmp_path, bootstrap_cli):
+def installation(tmp_path, cli_assets):
     assets = tmp_path / "assets"
     shutil.copytree(ROOT, assets, ignore=shutil.ignore_patterns(".git", "book", "docs", "screenshots", "tests", ".venv", "__pycache__", ".pytest_cache"))
-    helper, script = bootstrap_cli
+    version, helper, artifacts = cli_assets
     (assets / "scripts/cli_release.py").write_text(helper)
-    (assets / "scripts/fluxomnictl.py").write_text(script)
-    (assets / "stable").write_text("bootstrap")
+    for name, body in artifacts.items():
+        (assets / name).write_bytes(body)
+    (assets / "stable").write_text(version)
     commands = tmp_path / "bin"
     commands.mkdir()
     stub = commands / "stub"
@@ -1269,7 +1270,7 @@ def test_install_places_fluxomnictl_on_the_bin_path_and_warns_when_not_on_path(i
 
 def test_old_release_without_the_tool_still_installs(installation, tmp_path):
     assets, _, run = installation
-    (assets / "scripts" / "fluxomnictl.py").unlink()
+    (assets / "scripts" / "cli_release.py").unlink()
     result = run("full", {"FLUXOMNI_CTL_BIN_DIR": str(tmp_path / "ctl-bin")})
     assert result.returncode == 0, result.stderr
     assert "fluxomnictl is not published for this release" in result.stderr

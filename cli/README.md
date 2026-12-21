@@ -15,10 +15,10 @@ python3 cli/smoke.py dist/fluxomnictl-v0.1.0-linux-amd64
 
 The CLI workflow builds and runs each architecture on a native runner. PR artifacts have no production signing authority. Keep build outputs outside the repository when running the full installer fixtures.
 
-## First release
+## Publish and promote
 
-1. Configure a protected GitHub environment named `cli-release` for main with required approval. Store the Ed25519 private PEM as environment secret `CLI_SIGNING_KEY`. Verify that the private key matches the public key committed in scripts/cli_release.py. Leave cli/stable set to bootstrap. Keep the private key out of the source tree and build jobs.
-2. Run the CLI workflow manually from main with `v0.1.0`. It builds both binaries with the committed public key, signs SHA256SUMS and publishes `cli-v0.1.0` without changing the latest application release.
+1. Configure a protected GitHub environment named `cli-release` for main with required approval. Store the Ed25519 private PEM as environment secret `CLI_SIGNING_KEY`. Verify that the private key matches the public key committed in scripts/cli_release.py. Keep the private key out of the source tree and build jobs.
+2. Run the CLI workflow manually from main with the CLI version, for example `v0.1.0`. It builds both binaries with the committed public key, signs SHA256SUMS and publishes `cli-v0.1.0` without changing the latest application release.
 3. Download both binaries, SHA256SUMS and SHA256SUMS.sig. Use a trusted copy of the public key. Verify the release before promotion.
 
 ```bash
@@ -26,7 +26,7 @@ openssl pkeyutl -verify -pubin -inkey trusted.pem -rawin -in SHA256SUMS -sigfile
 sha256sum -c SHA256SUMS
 ```
 
-4. In a separate promotion PR set `cli/stable` to the verified version. Test the launcher on a disposable host before merging. Before promotion the launcher downloads the original #64 script by commit and checks its SHA-256. Remove that temporary branch at first promotion. Signed releases never fall back to the script on validation failure.
+4. In a separate promotion PR set `cli/stable` to the verified version. Test the launcher on a disposable host before merging. Signed releases never fall back to the script on validation failure.
 
 ## Later releases
 
