@@ -481,7 +481,7 @@ Read back each destination object and compare its SHA-256 and supported metadata
 
 The CLI package has its own version and dependency lock. The launcher installs the tool on a fresh host and keeps it during application upgrades. The tools command updates the CLI and doctor wrapper separately from application maintenance.
 
-The command in [[scripts/fluxomnictl.py#main]] uses [[scripts/cli_install.py#install_target]] for discovery and [[scripts/cli_storage.py#storage_command]] for storage. [[scripts/fluxomnictl.py#build_parser]] registers all commands. Before the first promotion the installer verifies the SHA-256 of the Python script pinned to the #64 commit.
+The command in [[scripts/fluxomnictl.py#main]] uses [[scripts/cli_install.py#install_target]] for discovery and [[scripts/cli_storage.py#storage_command]] for storage. [[scripts/fluxomnictl.py#build_parser]] registers all commands. The tools command reads cli/stable and installs only a verified standalone release. Existing Python installations can roll back to the saved script.
 
 Common tests run once. Native builds and smoke tests run on Linux amd64 and arm64. Manual publication from main uses a protected signing secret and the public key committed in cli_release.py. Promotion selects the default version in cli/stable. Application tags and the application version map do not select a CLI version.
 

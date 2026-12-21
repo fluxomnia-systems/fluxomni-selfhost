@@ -1,5 +1,6 @@
 """Verify public commands select one release before installation starts."""
 
+import base64
 import importlib.util
 import json
 import os
@@ -20,7 +21,7 @@ def launch(tmp_path):
     routes = {f"{RAW}/main/scripts/generated-version-map.sh": (ROOT / "scripts/generated-version-map.sh").read_text()}
     stub = tmp_path / "curl"
     stub.write_text(f"#!{sys.executable}\n" + '''
-import json, os, pathlib, sys
+import base64, json, os, pathlib, sys
 args = sys.argv[1:]
 url = next(arg for arg in args if arg.startswith("https://"))
 with open(os.environ["TEST_REQUESTS"], "a") as f:
@@ -31,7 +32,11 @@ if body is None:
         sys.exit(22)
     print("404", end="")
 else:
-    pathlib.Path(args[args.index("-o") + 1]).write_text(body)
+    path = pathlib.Path(args[args.index("-o") + 1])
+    if isinstance(body, dict):
+        path.write_bytes(base64.b64decode(body["data"]))
+    else:
+        path.write_text(body)
     if "--write-out" in args:
         print("200", end="")
 ''')
@@ -183,12 +188,15 @@ def test_launcher_help_matches_the_runtime_usage(launch):
     assert "fluxomnictl preparation" in result.stdout
     assert "--capacity-upgrade drained" in result.stdout
     assert not requests.exists()
-PINNED = f"{RAW}/c38ac9386e00f3eeefc02c01f1dbcd74bda5ae50/scripts/fluxomnictl.py"
 
 
-def tools_routes(routes, bootstrap_cli):
-    routes[f"{RAW}/main/scripts/cli_release.py"], routes[PINNED] = bootstrap_cli
-    routes[f"{RAW}/main/cli/stable"] = "bootstrap"
+def tools_routes(routes, cli_assets):
+    version, helper, artifacts = cli_assets
+    routes[f"{RAW}/main/scripts/cli_release.py"] = helper
+    routes[f"{RAW}/main/cli/stable"] = version
+    base = f"https://github.com/fluxomnia-systems/fluxomni-selfhost/releases/download/cli-{version}"
+    for name, body in artifacts.items():
+        routes[f"{base}/{name}"] = {"data": base64.b64encode(body).decode()}
     routes[f"{RAW}/main/doctor.sh"] = (ROOT / "doctor.sh").read_text()
 
 
@@ -199,9 +207,9 @@ def make_install(destination, version):
     (destination / "doctor.sh").write_text("old\n")
 
 
-def test_tools_installs_the_tool_and_doctor_wrapper_without_touching_anything_else(launch, tmp_path, bootstrap_cli):
+def test_tools_installs_the_tool_and_doctor_wrapper_without_touching_anything_else(launch, tmp_path, cli_assets):
     routes, destination, requests, run = launch
-    tools_routes(routes, bootstrap_cli)
+    tools_routes(routes, cli_assets)
     make_install(destination, "26.4.0")
     before = (destination / ".env").read_text()
     bin_dir = tmp_path / "bin"
@@ -212,15 +220,13 @@ def test_tools_installs_the_tool_and_doctor_wrapper_without_touching_anything_el
     assert (destination / "doctor.sh").read_text() == (ROOT / "doctor.sh").read_text()
     assert (destination / ".env").read_text() == before
     assert sorted(path.name for path in destination.iterdir()) == [".env", "docker-compose.yml", "doctor.sh"]
-    assert requests.read_text().splitlines() == [
-        f"{RAW}/main/scripts/cli_release.py", f"{RAW}/main/cli/stable", f"{RAW}/main/doctor.sh", PINNED
-    ]
+    assert any(url.endswith("/SHA256SUMS.sig") for url in requests.read_text().splitlines())
     assert "is not on PATH" in result.stderr
 
 
-def test_tools_refuses_unsupported_versions_before_writing(launch, tmp_path, bootstrap_cli):
+def test_tools_refuses_unsupported_versions_before_writing(launch, tmp_path, cli_assets):
     routes, destination, _, run = launch
-    tools_routes(routes, bootstrap_cli)
+    tools_routes(routes, cli_assets)
     make_install(destination, "v26.3.2")
     bin_dir = tmp_path / "bin"
     result = run(["tools"], {"FLUXOMNI_CTL_BIN_DIR": str(bin_dir)})
@@ -230,9 +236,9 @@ def test_tools_refuses_unsupported_versions_before_writing(launch, tmp_path, boo
     assert (destination / "doctor.sh").read_text() == "old\n"
 
 
-def test_tools_needs_an_install_and_no_extra_arguments(launch, tmp_path, bootstrap_cli):
+def test_tools_needs_an_install_and_no_extra_arguments(launch, tmp_path, cli_assets):
     routes, _, requests, run = launch
-    tools_routes(routes, bootstrap_cli)
+    tools_routes(routes, cli_assets)
     missing = run(["tools"], {"FLUXOMNI_CTL_BIN_DIR": str(tmp_path / "bin")})
     assert missing.returncode == 1 and "no existing install found" in missing.stderr
     extra = run(["tools", "full"])
@@ -351,11 +357,12 @@ esac
     assert run([target], {**values, "TEST_GROUPS": "fluxomni docker"}).returncode != 0
 
 
-def test_bootstrap_refuses_modified_script(launch, tmp_path, bootstrap_cli):
+def test_tools_refuses_modified_binary(launch, tmp_path, cli_assets):
     routes, destination, _, run = launch
-    tools_routes(routes, bootstrap_cli)
+    tools_routes(routes, cli_assets)
     make_install(destination, "edge")
-    routes[PINNED] += "# changed"
+    url = next(url for url in routes if "/fluxomnictl-v" in url)
+    routes[url] = "changed"
     target = tmp_path / "bin"
     result = run(["tools"], {"FLUXOMNI_CTL_BIN_DIR": str(target)})
     assert result.returncode != 0

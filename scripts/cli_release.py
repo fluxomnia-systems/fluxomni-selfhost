@@ -17,8 +17,6 @@ PUBLIC_KEY: str = """-----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEA+7BNChcqlTos1cJmCLAxJTPm0i969O8r6CytZUUpSt8=
 -----END PUBLIC KEY-----"""
 REPO = "fluxomnia-systems/fluxomni-selfhost"
-BOOTSTRAP = f"https://raw.githubusercontent.com/{REPO}/c38ac9386e00f3eeefc02c01f1dbcd74bda5ae50/scripts/fluxomnictl.py"
-BOOTSTRAP_SHA256 = "0295ec4cc51fba05b41fdc4a555fdc95e5bcfb1ce8f290f434c4516ec2c9c054"
 CHANNEL = f"https://raw.githubusercontent.com/{REPO}/main/cli/stable"
 DOWNLOAD = f"https://github.com/{REPO}/releases/download"
 ERRORS = (OSError, ValueError, subprocess.SubprocessError)
@@ -136,16 +134,6 @@ def replace(binary, installs, version=None, rollback=False, current=None):
                     raise ValueError("no previous CLI saved")
                 candidate = stage / "restore"
                 shutil.copyfile(previous, candidate)
-                candidate.chmod(0o755)
-            elif version == "bootstrap" and current is None:
-                if binary.exists():
-                    with binary.open("rb") as installed:
-                        if installed.read(4) == b"\x7fELF":
-                            raise ValueError("keep the installed binary until the first release")
-                candidate = stage / "source"
-                download(BOOTSTRAP, candidate)
-                if hashlib.sha256(candidate.read_bytes()).hexdigest() != BOOTSTRAP_SHA256:
-                    raise ValueError("bootstrap CLI checksum mismatch")
                 candidate.chmod(0o755)
             else:
                 candidate = fetch(stage, version, current)

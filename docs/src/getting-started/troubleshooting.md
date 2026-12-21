@@ -12,7 +12,7 @@ fluxomnictl doctor
 
 The installer puts completions under the installation prefix in `share/bash-completion/completions` and `share/zsh/site-functions`. For personal Zsh installs add `fpath=("$HOME/.local/share/zsh/site-functions" $fpath)` before `compinit` if needed.
 
-Until the first signed binary is promoted, the tools command installs the previous Python CLI with its original dependencies. After promotion rerun the tools command to enable `--version` and `self-update`. The standalone release bundles Python and boto3 for Linux amd64 and arm64. It needs curl, OpenSSL 3 and a temporary directory that allows execution. A regular application upgrade keeps the installed CLI.
+Run the tools command once to replace the earlier Python CLI and enable `--version` and `self-update`. The standalone release bundles Python and boto3 for Linux amd64 and arm64. It needs curl, OpenSSL 3 and a temporary directory that allows execution. A regular application upgrade keeps the installed CLI.
 
 With a standalone release installed, choose one of the following commands. Run it from the install folder or pass `--dir` before the command for a custom location.
 
