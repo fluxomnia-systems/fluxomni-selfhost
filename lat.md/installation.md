@@ -410,3 +410,9 @@ The host stores the UID and limits in a private file for boot. It sets CPU, memo
 ## Preparation delegation tests
 
 The host fixture checks the outer limits, the scope of delegated writes and refusal to switch the saved UID. Installer tests reject a root user or foreign parent slice and check the rendered service identities.
+
+## Runtime bind preparation
+
+The installer reads the rendered control plane, media node and Garage bind sources before Docker creates containers. Tests cover separate absolute and relative paths on full and standalone installs.
+
+Server setup creates missing data directories for the runtime UID without changing existing owners. It drops privileges before creating application files. Caddy uses a named volume with copying disabled so image files cannot seed a new certificate volume with root-owned data. The live Garage test prepares a writable bind and selects the test user's UID and GID.

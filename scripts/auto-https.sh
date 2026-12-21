@@ -297,7 +297,11 @@ services:
       - "443:443"
     volumes:
       - ./Caddyfile.auto-https:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
+      - type: volume
+        source: caddy_data
+        target: /data
+        volume:
+          nocopy: true
     depends_on:
       - frontend
 volumes:

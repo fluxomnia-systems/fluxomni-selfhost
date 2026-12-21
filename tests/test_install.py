@@ -1224,3 +1224,22 @@ def test_full_install_rejects_stale_hls_before_reporting_success(installation):
     assert result.returncode != 0
     assert "HLS cache" in result.stderr
     assert "Fluxomni is ready" not in result.stdout
+
+
+# @lat: [[installation#Runtime bind preparation]]
+@pytest.mark.parametrize("target", ["full", "media-node"])
+def test_custom_data_binds_ready_before_pull(installation, target):
+    _, destination, run = installation
+    control = destination.parent / "custom control"
+    settings = {
+        "FLUXOMNI_CONTROL_PLANE_DATA_DIR": str(control),
+        "FLUXOMNI_MEDIA_NODE_DATA_DIR": "./storage/node",
+        "FLUXOMNI_OBJECT_STORAGE_DATA_DIR": "./storage/garage",
+        "TEST_PULL_FAIL": "1",
+    }
+    assert run(target, settings).returncode != 0
+    assert (destination / "storage/node/dvr").is_dir()
+    assert (destination / "storage/node/srs-http").is_dir()
+    assert (control / "state.db").exists() == (target == "full")
+    assert (destination / "storage/garage").is_dir() == (target == "full")
+    assert not (destination / "data/state.db").exists()

@@ -1018,14 +1018,6 @@ runtime_identity() {
   runtime_user="$runtime_uid:$runtime_gid"
 }
 
-runtime_data() {
-  if [ "$(id -u)" = 0 ]; then
-    runuser -u fluxomni -- "$@"
-  else
-    "$@"
-  fi
-}
-
 runtime_config() {
   local file
   if [ "$(id -u)" = 0 ]; then
@@ -1042,18 +1034,67 @@ runtime_config() {
       chmod 0710 node-secrets
     fi
   fi
-  if [ "$(read_env_file_value FLUXOMNI_OBJECT_STORAGE_ENABLED "$ENV_FILE")" = 1 ]; then
-    runtime_data mkdir -p data/garage
-  fi
   "${DOCKER_CMD[@]}" compose config --format json | python3 -c '
-import json, sys
-for name, service in json.load(sys.stdin)["services"].items():
+import json, os, sys
+from pathlib import Path
+
+services = json.load(sys.stdin)["services"]
+for name, service in services.items():
     allowed = {"NET_BIND_SERVICE", "CAP_NET_BIND_SERVICE"} if name in ("frontend", "caddy") else set()
     if (service.get("user") != sys.argv[1] or service.get("privileged")
             or set(service.get("cap_add", [])) - allowed
             or "ALL" not in service.get("cap_drop", [])
             or "no-new-privileges:true" not in service.get("security_opt", [])):
         sys.exit("Error: unsafe runtime identity for " + name)
+
+# Compose resolves relative paths, saved settings and overrides.
+uid, gid = map(int, sys.argv[1].split(":"))
+roots = {}
+for name in ("control-plane", "media-node", "garage"):
+    if name not in services:
+        continue
+    target = "/var/lib/garage" if name == "garage" else "/app/fluxomni-data"
+    mounts = [v for v in services[name]["volumes"] if v["target"] == target]
+    if len(mounts) != 1 or mounts[0]["type"] != "bind" or mounts[0].get("read_only"):
+        sys.exit("Error: expected a writable data bind for " + name)
+    path = Path(mounts[0]["source"])
+    if not path.is_absolute() or path == Path("/") or ".." in path.parts:
+        sys.exit("Error: unsafe data directory " + str(path))
+    roots[name] = path
+
+# Only assign newly created directories. Never follow links while privileged.
+if os.geteuid() == 0:
+    flags = os.O_DIRECTORY | os.O_NOFOLLOW
+    for path in sorted(set(roots.values())):
+        fd = os.open("/", flags)
+        for index, part in enumerate(path.parts[1:], 1):
+            try:
+                child = os.open(part, flags, dir_fd=fd)
+            except FileNotFoundError:
+                os.mkdir(part, 0o700, dir_fd=fd)
+                child = os.open(part, flags, dir_fd=fd)
+                if index == len(path.parts) - 1:
+                    os.fchown(child, uid, gid)
+                else:
+                    os.fchown(child, 0, gid)
+                    os.fchmod(child, 0o710)
+            os.close(fd)
+            fd = child
+        os.close(fd)
+    os.setgroups([])
+    os.setgid(gid)
+    os.setuid(uid)
+
+for name, path in roots.items():
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if not os.access(path, os.W_OK | os.X_OK):
+        sys.exit("Error: runtime user cannot write " + str(path))
+    if name != "garage":
+        for folder in ("videos", "dvr", "srs-http"):
+            (path / folder).mkdir(mode=0o700, exist_ok=True)
+        database = path / "state.db"
+        if not database.exists():
+            database.touch(mode=0o600, exist_ok=False)
 ' "$runtime_user"
 }
 
@@ -1678,7 +1719,6 @@ fi
 
 runtime_identity
 mkdir -p "$FLUXOMNI_DIR"
-runtime_data mkdir -p "${FLUXOMNI_DIR}/data/videos" "${FLUXOMNI_DIR}/data/dvr" "${FLUXOMNI_DIR}/data/srs-http"
 
 stop_capacity_updater
 verify_fresh_retry
@@ -2062,8 +2102,6 @@ if [ "$WITH_FIREWALLD" = "1" ] || [ "$WITH_UFW" = "1" ]; then
   echo "Configuring firewall..."
   configure_firewall
 fi
-
-runtime_data touch "${FLUXOMNI_DIR}/data/state.db"
 
 cd "${FLUXOMNI_DIR}"
 
