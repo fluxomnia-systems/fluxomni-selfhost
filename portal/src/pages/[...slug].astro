@@ -2,31 +2,25 @@
 import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
 import { readFileSync } from "node:fs";
 
-export function getStaticPaths() {
-  return [
-    undefined,
-    "getting-started/quick-start",
-    "user-guide/routes",
-    "user-guide/rundowns",
-    "user-guide/artifacts",
-    "getting-started/troubleshooting",
-  ].map((slug) => ({ params: { slug } }));
-}
-
-const { slug } = Astro.params;
-const source = readFileSync("book/" + (slug || "index") + ".html", "utf8");
+import { chapters } from "../books.mjs";
+export const getStaticPaths = chapters;
+const { file, prefix, path, sidebar } = Astro.props;
+const source = readFileSync("book/" + file, "utf8");
 const article = source.split("<main>")[1].split("</main>")[0];
 const [nav, body] = article.split("</nav>");
 const [, heading, id, label] = body.match(
   /(<h1 id="([^"]+)"><a[^>]*>(.*?)<\/a><\/h1>)/,
 );
-const title = slug ? label : "Fluxomni documentation";
+const title =
+  path === "index.html"
+    ? "Fluxomni documentation"
+    : label.replace(/<[^>]+>/g, "");
 const headings = Array.from(
   body.matchAll(/<h2 id="([^"]+)"><a[^>]*>(.*?)<\/a>/g),
   ([, slug, text]) => ({ depth: 2, slug, text: text.replace(/<[^>]*>/g, "") }),
 );
 const versions = Array.from(nav.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g));
-const stable = nav.match(/Latest stable \((.*?)\)/)[1];
+const current = nav.match(/<strong aria-current="true">([^<]+)<\/strong>/)[1];
 const tasks = [
   ["Install", "Set up Fluxomni", "/getting-started/quick-start"],
   ["Operate", "Create a route", "/user-guide/routes"],
@@ -34,28 +28,44 @@ const tasks = [
 ];
 ---
 
-<StarlightPage frontmatter={{ title }} headings={headings}>
-  <div id={id} class="version">
+<StarlightPage
+  frontmatter={{
+    title,
+    head:
+      prefix === "edge/"
+        ? [{ tag: "meta", attrs: { name: "robots", content: "noindex" } }]
+        : [],
+  }}
+  headings={headings}
+  sidebar={sidebar}
+>
+  <span hidden data-pagefind-filter="Version">
+    {current}
+  </span>
+  <span hidden data-pagefind-meta="title">
+    {title} · {current}
+  </span>
+  <div data-pagefind-ignore id={id} class="version">
     <label>
       Version{" "}
       <select onchange="if(this.value) location.assign(this.value)">
-        <option value="">{stable} · Stable</option>
+        <option value="">{current}</option>
         {versions.map(([, href, name]) => (
           <option value={href}>{name}</option>
         ))}
       </select>
     </label>
     <a href={source.match(/href="([^"]+)" title="Suggest an edit"/)[1]}>
-      View source →
+      {prefix === "edge/" ? "Edit on GitHub" : "View source"} →
     </a>
   </div>
-  {nav.includes("FLUXOMNI_VERSION") && (
+  {(prefix === "edge/" || nav.includes("FLUXOMNI_VERSION")) && (
     <p set:html={nav.split("<p>")[1].split("</p>")[0]} />
   )}
-  {!slug && (
+  {path === "index.html" && (
     <div class="tasks">
       {tasks.map(([name, action, href]) => (
-        <a href={href}>
+        <a href={"/" + prefix + href.slice(1)}>
           <strong>{name} →</strong>
           <span>{action}</span>
         </a>
@@ -67,6 +77,14 @@ const tasks = [
       .replace(heading, "")
       .replace('href="scenarios/README.html"', 'href="scenarios/"')
       .replace('href="../deployment/"', 'href="../deployment/overview.html"')
+      .replace(
+        /href="(?:\.\.\/)?(?:getting-started\/)?upgrade-26\.3\.2\.html/g,
+        'href="/v26.3.2/getting-started/upgrade-26.3.2.html',
+      )
+      .replace(
+        '<h3 id="3-advanced-routing">',
+        '<span id="advanced-routing"></span><h3 id="3-advanced-routing">',
+      )
       .replaceAll("<video ", '<video preload="metadata" ')}
   />
 </StarlightPage>

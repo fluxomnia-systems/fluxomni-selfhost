@@ -1,8 +1,14 @@
 # Starlight preview results
 
-[Open the preview](https://fluxomni-starlight.pages.dev/). Keep production on mdBook while we compare a custom mdBook theme. Starlight gives us a useful navigation design, but this prototype depends on two generators.
+[Open the preview](https://fluxomni-starlight.pages.dev/). The full portal supersedes the six-page experiment below. Production cutover remains a separate release step.
 
-## Scope and build
+## Full portal
+
+Starlight now renders all 227 chapters from the current books. Pagefind covers 45 stable, 127 tagged and 55 edge chapters. Search results show the book version. Use the Version filter to narrow results. The browser check compared every indexed URL with the generated chapters and opened a filtered GraphQL result for v26.3.2.
+
+The build checks 880 original paths. It preserves print views, download files, media and redirect rules. See `.github/workflows/README.md` for publishing and rollback. The following measurements describe the earlier prototype only.
+
+## Initial sample
 
 The Git-backed Pages project `fluxomni-starlight` builds `ai/docs-starlight` without a custom domain. The production project and DNS are unchanged. The preview uses the same mdBook 0.5.2 setup and tags as production. Set Node to the version in `portal/.node-version`, run `cd portal && bash build.sh` from a clean checkout and publish `portal/dist`.
 
@@ -23,7 +29,7 @@ The strongest improvements are the task links on the homepage, the article outli
 
 Two production links returned 404 during the comparison. The preview sends the homepage Scenarios link to `/scenarios/` and the Quick Start deployment link to `/deployment/overview.html`. Fix these in the shared build separately so existing releases benefit.
 
-## Decision still open
+## Initial recommendation
 
 Authors keep one Markdown source. The preview reads generated HTML and relies on mdBook markup for headings, version links and source links. A template change can break that extraction. Search scope, code copy controls, navigation outside the sample and full keyboard and screen reader checks need work before migration.
 

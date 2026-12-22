@@ -111,3 +111,13 @@
     --sl-text-h1: 1.8rem;
   }
 }
+.sl-markdown-content {
+  overflow-wrap: anywhere;
+}
+.sl-markdown-content table {
+  display: block;
+  overflow-x: auto;
+}
+.version select {
+  max-width: 70vw;
+}
