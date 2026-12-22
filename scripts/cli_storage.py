@@ -236,6 +236,12 @@ def library_keys(root, drained=False):
                     raise CtlError("disable routes before migrating")
             if db.execute("PRAGMA integrity_check").fetchone() != ("ok",):
                 raise CtlError("SQLite integrity check failed")
+            for table in ("recording_preservations", "slideshow_revisions"):
+                exists = db.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)
+                ).fetchone()
+                if exists and db.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone():
+                    raise CtlError("recording preservation or slideshow history requires a separate storage migration")
         rows = db.execute("""SELECT json_extract(payload,'$.artifact.lookup.object_key') FROM files
                              WHERE json_extract(payload,'$.artifact.location.location_type')='ObjectStorage'
                              OR json_extract(payload,'$.artifact.lookup.object_key') GLOB 'sources/*'""")

@@ -2539,7 +2539,11 @@ HTTP_PORT="${HTTP_PORT:-80}"
 echo
 rm -f "${FLUXOMNI_DIR}/.install-pending" "${FLUXOMNI_DIR}/.migration-pending"
 echo "Fluxomni is ready"
-echo "Web UI: $(derive_browser_http_url "$HOST" "$HTTP_PORT")"
+BROWSER_URL="$(read_env_file_value "FLUXOMNI_PUBLIC_URL" .env)"
+if [ -z "$BROWSER_URL" ]; then
+  BROWSER_URL="$(derive_browser_http_url "$HOST" "$HTTP_PORT")"
+fi
+echo "Web UI: $BROWSER_URL"
 echo "RTMP : rtmp://${MEDIA_HOST}:$(published_port "$MEDIA_NODE_RTMP_PORT_DEFAULT")/app"
 echo "Data : ${FLUXOMNI_DIR}/data"
 echo
