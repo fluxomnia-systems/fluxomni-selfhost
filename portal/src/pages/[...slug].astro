@@ -65,6 +65,8 @@ const tasks = [
   <Fragment
     set:html={body
       .replace(heading, "")
+      .replace('href="scenarios/README.html"', 'href="scenarios/"')
+      .replace('href="../deployment/"', 'href="../deployment/overview.html"')
       .replaceAll("<video ", '<video preload="metadata" ')}
   />
 </StarlightPage>
