@@ -10,6 +10,7 @@ on:
       - "Makefile"
       - "scripts/**"
       - "docs/**"
+      - "portal/**"
       - ".markdownlint-cli2.yaml"
       - ".github/workflows/docs.yml"
   push:
@@ -20,6 +21,7 @@ on:
       - "Makefile"
       - "scripts/**"
       - "docs/**"
+      - "portal/**"
       - ".markdownlint-cli2.yaml"
       - ".github/workflows/docs.yml"
 
@@ -58,7 +60,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version-file: portal/.node-version
 
       - name: Install markdownlint
         run: npm install -g markdownlint-cli2
@@ -69,5 +71,6 @@ jobs:
       - name: Run docs lint
         run: make docs.lint.ci
 
-      - name: Verify versioned build
-        run: python3 scripts/build-versioned-docs.py --output "$RUNNER_TEMP/docs-check"
+      - name: Verify all books, links and search coverage
+        working-directory: portal
+        run: bash build.sh

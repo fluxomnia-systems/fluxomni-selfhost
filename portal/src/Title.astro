@@ -1,0 +1,15 @@
+---
+const stable = !/^\/(edge|v\d+\.\d+\.\d+)\//.test(Astro.url.pathname);
+---
+
+<h1 id="_top" data-pagefind-weight={stable ? "10" : "5"}>
+  {Astro.locals.starlightRoute.entry.data.title}
+</h1>
+<style>
+  h1 {
+    font-size: var(--sl-text-h1);
+    line-height: var(--sl-line-height-headings);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+</style>

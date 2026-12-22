@@ -27,3 +27,11 @@ The public sizing guide presents a measured relay workload and explicit planning
 The app depends on permanent guide URLs. Keep the published paths and version suffixes in `PUBLISHED_GUIDES` when a chapter moves. Update its destination in `GUIDES` and preserve existing bookmarks.
 
 The versioned build checks each chapter and anchor before it writes Cloudflare Pages redirects. The sitemap lists stable chapters only. Source links open the tagged Markdown for releases and the main branch editor for edge.
+
+## Starlight documentation
+
+Starlight renders every chapter in the stable, tagged and edge books. mdBook supplies Markdown rendering, original paths, anchors, assets, print pages and version links.
+
+Run `bash build.sh` from `portal/` in a clean checkout with release tags, mdBook 0.5.2 and Node from `portal/.node-version`. The build reads each book's own table of contents and restores directory indexes before Pagefind runs. Search covers all books. Results include the release, support a Version filter and give more weight to stable chapter titles.
+
+The check compares each chapter with the mdBook input, verifies local destinations, checks original files and redirect rules and requires the search index count to match the chapter count. Keep the public sitemap limited to stable chapters. See `.github/workflows/README.md` for preview and deployment settings.
