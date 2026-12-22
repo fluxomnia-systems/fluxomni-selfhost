@@ -1,0 +1,113 @@
+:root {
+  --sl-color-accent-high: #83daff;
+  --sl-color-accent: #0084bf;
+  --sl-color-accent-low: #072e49;
+  --sl-content-width: 52rem;
+  --sl-text-h1: clamp(1.75rem, 4vw, 2.25rem);
+}
+:root[data-theme="light"] {
+  --sl-color-accent-high: #006791;
+  --sl-color-accent: #0079af;
+  --sl-color-accent-low: #e1f4ff;
+  --sl-color-bg-nav: white;
+  --sl-color-bg-sidebar: #f8fafc;
+}
+.sl-markdown-content .header {
+  color: inherit;
+  text-decoration: none;
+}
+.sl-markdown-content :is(video, img) {
+  border-radius: 0.65rem;
+  max-width: 100%;
+  height: auto;
+}
+.version {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+}
+.version select {
+  margin-left: 0.35rem;
+  background: var(--sl-color-bg);
+  color: inherit;
+  padding: 0.35rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.4rem;
+}
+.version a {
+  margin: 0;
+  text-decoration: none;
+}
+.tasks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+}
+.tasks a {
+  display: grid;
+  gap: 0.3rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.7rem;
+  padding: 1rem;
+  text-decoration: none;
+  background: var(--sl-color-bg-sidebar);
+}
+.tasks a:hover {
+  border-color: currentColor;
+}
+.tasks a span {
+  color: var(--sl-color-gray-2);
+  font-size: 0.875rem;
+}
+.sl-markdown-content .tasks a,
+.sl-markdown-content .tasks span {
+  margin: 0;
+}
+.sl-markdown-content pre {
+  overflow: auto;
+  max-width: 100%;
+  padding: 1rem;
+  background: var(--sl-color-bg-sidebar);
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.5rem;
+}
+.sl-markdown-content pre code {
+  background: none;
+  padding: 0;
+}
+.sl-markdown-content p:has(> img[alt="Fluxomni Logo"]) {
+  display: none;
+}
+.sl-markdown-content h2 {
+  font-size: 1.55rem;
+}
+.sl-markdown-content h3 {
+  font-size: 1.25rem;
+}
+.sl-markdown-content .header:hover {
+  text-decoration: underline;
+}
+.sl-markdown-content .tasks a {
+  border-top: 3px solid var(--sl-color-accent);
+}
+@media (max-width: 40rem) {
+  .tasks {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+  .tasks a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.7rem;
+  }
+  .sl-markdown-content .tasks a {
+    border-top-width: 1px;
+  }
+  :root {
+    --sl-text-h1: 1.8rem;
+  }
+}

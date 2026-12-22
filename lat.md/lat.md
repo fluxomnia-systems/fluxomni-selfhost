@@ -27,3 +27,9 @@ The public sizing guide presents a measured relay workload and explicit planning
 The app depends on permanent guide URLs. Keep the published paths and version suffixes in `PUBLISHED_GUIDES` when a chapter moves. Update its destination in `GUIDES` and preserve existing bookmarks.
 
 The versioned build checks each chapter and anchor before it writes Cloudflare Pages redirects. The sitemap lists stable chapters only. Source links open the tagged Markdown for releases and the main branch editor for edge.
+
+## Documentation preview
+
+The isolated Starlight preview builds six pages from the stable mdBook output. Run `bash build.sh` from `portal/` in a clean checkout with release tags, mdBook 0.5.2 and Node from `.node-version`. Production still publishes mdBook.
+
+The preview check compares paths, article anchors and media with the original build. It also checks that existing assets and redirects are unchanged. Keep the Cloudflare project separate from production and serve noindex headers.

@@ -1,0 +1,70 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { readFileSync } from "node:fs";
+
+export function getStaticPaths() {
+  return [
+    undefined,
+    "getting-started/quick-start",
+    "user-guide/routes",
+    "user-guide/rundowns",
+    "user-guide/artifacts",
+    "getting-started/troubleshooting",
+  ].map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const source = readFileSync("book/" + (slug || "index") + ".html", "utf8");
+const article = source.split("<main>")[1].split("</main>")[0];
+const [nav, body] = article.split("</nav>");
+const [, heading, id, label] = body.match(
+  /(<h1 id="([^"]+)"><a[^>]*>(.*?)<\/a><\/h1>)/,
+);
+const title = slug ? label : "Fluxomni documentation";
+const headings = Array.from(
+  body.matchAll(/<h2 id="([^"]+)"><a[^>]*>(.*?)<\/a>/g),
+  ([, slug, text]) => ({ depth: 2, slug, text: text.replace(/<[^>]*>/g, "") }),
+);
+const versions = Array.from(nav.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g));
+const stable = nav.match(/Latest stable \((.*?)\)/)[1];
+const tasks = [
+  ["Install", "Set up Fluxomni", "/getting-started/quick-start"],
+  ["Operate", "Create a route", "/user-guide/routes"],
+  ["Maintain", "Troubleshoot a stream", "/getting-started/troubleshooting"],
+];
+---
+
+<StarlightPage frontmatter={{ title }} headings={headings}>
+  <div id={id} class="version">
+    <label>
+      Version{" "}
+      <select onchange="if(this.value) location.assign(this.value)">
+        <option value="">{stable} · Stable</option>
+        {versions.map(([, href, name]) => (
+          <option value={href}>{name}</option>
+        ))}
+      </select>
+    </label>
+    <a href={source.match(/href="([^"]+)" title="Suggest an edit"/)[1]}>
+      View source →
+    </a>
+  </div>
+  {nav.includes("FLUXOMNI_VERSION") && (
+    <p set:html={nav.split("<p>")[1].split("</p>")[0]} />
+  )}
+  {!slug && (
+    <div class="tasks">
+      {tasks.map(([name, action, href]) => (
+        <a href={href}>
+          <strong>{name} →</strong>
+          <span>{action}</span>
+        </a>
+      ))}
+    </div>
+  )}
+  <Fragment
+    set:html={body
+      .replace(heading, "")
+      .replaceAll("<video ", '<video preload="metadata" ')}
+  />
+</StarlightPage>
