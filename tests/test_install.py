@@ -871,6 +871,7 @@ def test_connect_discovers_only_on_fresh_https(installation, auto):
         settings.update(FLUXOMNI_PUBLIC_URL=origin)
     result = run("full", settings)
     assert result.returncode == 0, result.stdout + result.stderr
+    assert f"Web UI: {origin}" in result.stdout.splitlines()
     config = destination / "gateway.json"
     saved = json.loads(config.read_text())
     assert saved["origin"] == origin
@@ -878,6 +879,7 @@ def test_connect_discovers_only_on_fresh_https(installation, auto):
     assert saved["initialGatewayKey"] == key
     result = run("full", {"TEST_DISCOVERY": json.dumps(dict(key, keyId="replacement"))})
     assert result.returncode == 0, result.stdout + result.stderr
+    assert f"Web UI: {origin}" in result.stdout.splitlines()
     assert json.loads(config.read_text()) == saved
     assert (assets.parent / "discoveries").read_text().splitlines() == ["GET"]
 

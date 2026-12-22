@@ -1001,6 +1001,16 @@ def test_storage_preflight_refuses_claims_and_enabled_routes(tmp_path):
             storage_cli.library_keys(tmp_path, drained=True)
         db.executescript("DELETE FROM restreams;")
         assert storage_cli.library_keys(tmp_path, drained=True) == {"sources/abc"}
+        for table in ("recording_preservations", "slideshow_revisions"):
+            db.execute(f"CREATE TABLE {table}(id INTEGER)")
+            db.commit()
+            assert storage_cli.library_keys(tmp_path, drained=True) == {"sources/abc"}
+            db.execute(f"INSERT INTO {table} VALUES (1)")
+            db.commit()
+            with pytest.raises(ctl.CtlError, match="history requires a separate storage migration"):
+                storage_cli.library_keys(tmp_path, drained=True)
+            db.execute(f"DELETE FROM {table}")
+            db.commit()
 
 
 def test_failed_switch_restores_garage_configuration(tmp_path, monkeypatch):

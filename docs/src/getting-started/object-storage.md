@@ -58,7 +58,7 @@ For key rotation, configure the same bucket and rerun the installer. With Garage
 
 ## Move Garage to external S3
 
-Plan downtime for the full copy and readback. Back up the installation and Garage data first. Use an empty, private bucket with list, multipart, read, write and delete permissions. The command copies current objects, including files outside the library. It does not transfer bucket policies, tags or version history.
+Plan downtime for the full copy and readback. Back up the installation and Garage data first. Use an empty, private bucket with list, multipart, read, write and delete permissions. The command copies current objects, including files outside the library. It does not transfer bucket policies, tags or version history. An installation with recording preservation or slideshow publication history requires a separate migration because those records can refer to the original storage destination.
 
 On Ubuntu, run as the installation owner. Only the Python source version needs the separate boto3 package. Skip the apt command for standalone binaries.
 

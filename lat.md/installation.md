@@ -469,7 +469,7 @@ Garage keeps a separate staged destination. Migration needs a drained full insta
 
 The Hetzner preset builds the regional HTTPS endpoint. The generic provider accepts a private HTTPS endpoint. Storage tests use boto3 and a random disposable object. Stop external writers and automatic updates before migration. Migration rejects COMPOSE_PROFILES in the shell or .env to keep Watchtower stopped.
 
-The CLI stops application services, checks library references and copies all current objects. It compares both inventories before replacing the Compose include. A pending marker blocks upgrades after an interrupted switch. Verify application reads before allowing traffic.
+Before and after stopping services, the CLI refuses recording preservation or slideshow publication history because it can refer to the original storage destination. The CLI checks library references and copies all current objects. It compares both inventories before replacing the Compose include. A pending marker blocks upgrades after an interrupted switch. Verify application reads before allowing traffic.
 
 A fresh server accepts only a private preconfigured external.env in an otherwise empty storage directory. Explicit preparation on a fresh install uses detected limits when no budgets are supplied.
 
@@ -490,3 +490,7 @@ Common tests run once. Native builds and smoke tests run on Linux amd64 and arm6
 Test replacement with a disposable signing key. Invalid signatures, hashes, versions, linked executables and incompatible installations must leave both executables unchanged. Reinstalling the same binary must preserve the rollback copy.
 
 [[scripts/cli_release.py#fetch]] checks the signature and the checksum for the exact version and architecture. [[scripts/cli_release.py#replace]] stages the executable in the destination directory, tests support and replaces it atomically. The previous executable stays beside it. Both completion writes use the same lock as replacement. The CLI generates Zsh autoload code directly. New bin and completion directories use mode 0755 even on servers with a private umask. Existing directory modes and the umask for secrets stay unchanged.
+
+## Installer readiness URL
+
+The full installer reports the saved public Web UI URL at completion. Installs without a public URL use the browser HTTP address derived from the configured host and frontend port.
