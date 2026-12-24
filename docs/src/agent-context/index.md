@@ -12,5 +12,6 @@ Consumers read these published files directly.
 - [diagnostics](diagnostics.md) · [plain text](diagnostics.txt)
 - [playlist-management](playlist-management.md) · [plain text](playlist-management.txt)
 - [route-setup](route-setup.md) · [plain text](route-setup.txt)
+- [add-media-node](add-media-node.md) · [plain text](add-media-node.txt)
 - [fleet-recovery](fleet-recovery.md) · [plain text](fleet-recovery.txt)
 - [agent-access](agent-access.md) · [plain text](agent-access.txt)

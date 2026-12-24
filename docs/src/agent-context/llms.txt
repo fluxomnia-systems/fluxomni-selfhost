@@ -8,5 +8,6 @@ Paths are relative to this file.
 - [diagnostics](diagnostics.txt): checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
 - [playlist-management](playlist-management.txt): checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
 - [route-setup](route-setup.txt): checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
+- [add-media-node](add-media-node.txt): checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
 - [fleet-recovery](fleet-recovery.txt): checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
 - [agent-access](agent-access.txt): checkout docs; verify running installation version before applying changes; public schema pinned to release where listed

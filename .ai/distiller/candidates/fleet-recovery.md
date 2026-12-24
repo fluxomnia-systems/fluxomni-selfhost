@@ -1,13 +1,13 @@
 {
-  "generator": "0a6d42e8bb1ecf30191f11aa954e2035a8d8093ca3344ae21182e349ef897b51",
+  "generator": "eb38c4ada17e7b001315a6a1e9ee5909fc3d38df19f22dcce5a093ac26232b87",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
     "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
     "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
-    "docs/src/getting-started/backup.md": "298b8ea9778deb5cc9dd3d3420792b401fddd36cae827ce28e0bd19112cf398b",
-    "docs/src/getting-started/capacity-upgrades.md": "66524d10a30e539659fe7f218204336e9f2c1e3c00382f596adfb27371a0c347",
+    "docs/src/getting-started/backup.md": "f3aff07529c0bb16a05d6296ab0ccf012346a760f85ab2ba2c57178ead61c028",
+    "docs/src/getting-started/capacity-upgrades.md": "362016e9f0db755a577439c4f68022be040cced071a6367357d3f166c65bc9cf",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-    "docs/src/user-guide/fleet.md": "986950def614f7f1cbe36d51b8813bf2e7bb1f291e792019a2663f5a77d04f2b",
+    "docs/src/user-guide/fleet.md": "3c7c3afd58a17276f79d97edadf5509753dfcc61bfe5c9a239aee00466310c54",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {
@@ -88,11 +88,11 @@ Source: docs/src/getting-started/backup.md
 
 ## What to back up
 
-Keep `data/state.db`, `.env` and cached playlist files in `data/videos/`. Include configured external data binds. SQLite may also create `state.db-wal` and `state.db-shm`; retain them beside the database for live filesystem snapshots.
+Keep `data/state.db`, `.env`, the full `object-storage/` directory and any local originals in `data/videos/`. Garage uses `data/garage/` by default. Include both Garage data and configuration. The node playback cache can be rebuilt. Include configured external data binds. SQLite may also create `state.db-wal` and `state.db-shm`; retain them beside the database for live filesystem snapshots.
 
 Also save standalone `node-secrets/` and the full installation's `control-secrets` and `local-node-secrets` Docker volumes. The data archive below does not include Docker volumes; back them up separately before restart.
 
-DVR recordings in `data/dvr/` are optional backup data. Generated `data/srs-http/` media can be recreated.
+DVR recordings in `data/dvr/` are optional backup data. The node regenerates `data/srs-http/` and `data/hls-ownership.json` together. The ownership record identifies the original directory by device and inode. Exclude both from archive backups.
 
 Source: docs/src/getting-started/backup.md
 

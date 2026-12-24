@@ -48,6 +48,8 @@ access to an installation.
 - playlist-management covers queue readiness, preparation, schedules, stingers,
   saved rundowns and public playlist operations.
 - route-setup covers route creation, outputs and the desired-state API loop.
+- add-media-node covers the control port, enrollment, private node limits and
+  recovery of a node that does not connect.
 - fleet-recovery covers node command preconditions, observation after commands,
   backup ownership and restore.
 - agent-access covers native MCP preparation and the automation observation loop.

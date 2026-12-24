@@ -1,6 +1,6 @@
 # Agent context distiller
 
-The offline distiller creates candidate context for installation, OBS Desk, diagnostics, playlists, route setup, Fleet recovery and agent access. Public sources and release contracts bind each topic.
+The offline distiller creates candidate context for installation, OBS Desk, diagnostics, playlists, route setup, adding a media node, Fleet recovery and agent access. Public sources and release contracts bind each topic.
 
 ## Source and contract checks
 

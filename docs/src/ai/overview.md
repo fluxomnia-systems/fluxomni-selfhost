@@ -50,6 +50,7 @@ Choose the flow that matches your task:
 
 - [First launch](../agent-context/first-run.md) for installing Fluxomni.
 - [Route setup](../agent-context/route-setup.md) for routes and outputs.
+- [Add a media node](../agent-context/add-media-node.md) for nodes on other machines and private networks.
 - [Playlist management](../agent-context/playlist-management.md) for queues,
   preparation, schedules, stingers and saved rundowns.
 - [OBS Desk](../agent-context/obs-desk.md) for local OBS integration.

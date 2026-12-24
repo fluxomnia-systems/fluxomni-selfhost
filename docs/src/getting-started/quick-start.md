@@ -70,7 +70,7 @@ curl -fsSL https://install.fluxomni.io | bash -s -- full --external-nodes on
 
 - For a new install, the same option opens the port from the start. Set `FLUXOMNI_PUBLIC_HOST` to the address the nodes will use, because the installer creates the control certificate for that address.
 - An existing install keeps its version and data. The command restarts only the control plane. It refuses to continue while routes are active.
-- The command also stops when the control certificate does not cover `FLUXOMNI_PUBLIC_HOST`. See [Changing the control certificate host](#changing-the-control-certificate-host).
+- The command also stops when the control certificate does not cover `FLUXOMNI_PUBLIC_HOST`. See [Changing the control certificate host](quick-start.md#changing-the-control-certificate-host).
 - `--external-nodes off` closes the port again. Remote nodes then lose their connection.
 
 Allow TCP port 50052 in the host firewall and in the cloud firewall. Allow only the addresses of your nodes when you know them. Docker can bypass `ufw` rules for published ports, so prefer the cloud firewall.

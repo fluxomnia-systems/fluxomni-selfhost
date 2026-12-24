@@ -39,9 +39,27 @@ You can process a playlist on a private node and distribute the result from a pu
 2. Create the processing route and pin it to the private node.
 3. In the processing route, add a **Custom** output with the RTMP publish address of the receiving route.
 4. Add your platform outputs to the receiving route.
-5. Add a file fallback to the receiving route. It plays when the private node or its network stops.
+5. Add a file fallback to the receiving route. It plays when the private node or its network stops. Use a clip with movement, because a still picture can fail to play.
 
-Each Custom output uploads one full copy of the stream from the private network. For example, two receiving routes at 6 Mbit/s need about 12 Mbit/s of upload.
+One processing route can feed several receiving routes, for example a horizontal and a vertical one. Set the vertical framing on the Custom output to encode on the private node, or on the platform output to encode on the public node.
+
+### Measured limits
+
+These numbers come from one test with the `edge` build on an AMD Ryzen 7 3700X. The source was 1920x1080 at 30 frames per second and 6 Mbit/s. Both nodes ran on the same machine, so internet delay is not included.
+
+| Measurement | Result |
+| ----------- | ------ |
+| One vertical 720x1280 output | 0.6 to 0.75 of a CPU core on the node that encodes it |
+| Upload for two horizontal copies | 12.3 Mbit/s |
+| Upload for one horizontal and one vertical copy | 9.5 Mbit/s |
+| Added delay of the horizontal copy | under 1 second |
+| Switch to the file fallback after the private node stopped | under 4 seconds |
+
+Each Custom output uploads its own copy of the stream. Test your own media and network before a live event.
+
+### After a crash of the private node
+
+A file or playlist route can stay **Pending** when its node restarts after a crash or a power loss. The control plane still waits for proof that the old playback stopped. Starting the playlist again did not help in our test. The receiving routes stay on their file fallback. Watch the processing route after such a restart, and do not rely on automatic recovery for an unattended channel.
 
 The publish address contains the publish key of the receiving route. Treat it as a password.
 

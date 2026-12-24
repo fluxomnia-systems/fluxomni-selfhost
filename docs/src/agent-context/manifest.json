@@ -1,4 +1,17 @@
 {
+  "add-media-node": {
+    "path": "add-media-node.txt",
+    "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
+    "sha256": "8e10424360c66dfff76d18ce2bad0df602d38efaa1377f7a75aa842839faf24b",
+    "sources": {
+      "docs/src/getting-started/private-nodes.md": "5971bea976590415c1cd357afaeece919cd90173987d34f6d17933a2ee676938",
+      "docs/src/getting-started/quick-start.md": "e800e32d34b82154ea1acd2a90c6a8fff1c7150dee05fbc20bdbe25ab6b7c9cf",
+      "docs/src/getting-started/troubleshooting.md": "9f9463f0bc1467464fbc86d5baadd7a3e805f676f76cae44dc1511bd0773677e",
+      "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
+      "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
+    },
+    "version": "v26.4.1"
+  },
   "agent-access": {
     "path": "agent-access.txt",
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
@@ -8,7 +21,7 @@
       "docs/src/api/errors.md": "58d5b9806244fe693637bfff1cd35f3edfb6147d191ddd4bea4f66f33479daa0",
       "docs/src/api/mcp.md": "dd2be8d60281e5fd3a2c96a9d55e760d8c25d86fa03201594205fd10aa3d6e21",
       "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
-      "docs/src/getting-started/connect.md": "fdbc6622342b16b71fa949f9c7caa856f8e4a007404c43084ba1e7e65b62e651",
+      "docs/src/getting-started/connect.md": "df4bc12ca9c2ed81cc398428e2c8d7d0e063305dc261d48733f9d9fa706bc599",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
     },
@@ -17,10 +30,10 @@
   "diagnostics": {
     "path": "diagnostics.txt",
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
-    "sha256": "ccad3778f40ccedb9724d2e7687e23c0e9505473418adf593c1e7be4ecc001fa",
+    "sha256": "56e5cc28f428d26fafb9112ee7562d12a6a594cf3c361504e7fc6872fedd630f",
     "sources": {
       "docs/src/getting-started/monitoring.md": "06b1be2a1d8213436ab9bc8f65e3f19088858ad1459d21aa93856ddb6226e80e",
-      "docs/src/getting-started/troubleshooting.md": "72214ac3943b6f254dd2d205f2212042b29af55cb6b55bda9564b3ffe5092243",
+      "docs/src/getting-started/troubleshooting.md": "9f9463f0bc1467464fbc86d5baadd7a3e805f676f76cae44dc1511bd0773677e",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
       "docs/src/user-guide/attention.md": "c7953c3be100e6f68e4f32dabd69a53945d65f932a5fd5e358b0bef6024a35b4",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
@@ -30,12 +43,12 @@
   "first-run": {
     "path": "first-run.txt",
     "scope": "latest stable launcher; installer default verified locally",
-    "sha256": "8dbd89b9679512d6ad87e886dde3c7a93c771a716637bc341bde014f84a51155",
+    "sha256": "47889f070a9fe527ff8d541c2686ecb979612edf46a312dae4fb15b445c4268f",
     "sources": {
       "docs/src/getting-started/first-stream.md": "0e59d3b7e850f3d60ce4a26fd0fd1a6c3a8336c089a2b7135ddc2c88cccbefa6",
-      "docs/src/getting-started/quick-start.md": "ce510d66e450b5255aa109bf7df1fb29e5767b269c7ba132e66e2ef71c254d8e",
+      "docs/src/getting-started/quick-start.md": "e800e32d34b82154ea1acd2a90c6a8fff1c7150dee05fbc20bdbe25ab6b7c9cf",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-      "install.sh": "edebafac5462de0f0809b8012c1a9c58048ca353352986bd72e7ec5f38092ce7",
+      "install.sh": "5792e82c1758b00f09905522a56d6dbd95f086ea04b7c86582fd812f4fde893c",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
     },
     "version": "v26.4.1"
@@ -43,14 +56,14 @@
   "fleet-recovery": {
     "path": "fleet-recovery.txt",
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
-    "sha256": "666592dae9704802645697166bc23d35835850ab24de75b7e4233503a59677dc",
+    "sha256": "c592ced9ddada78869f2b68bd7568c361bbcdcb836debfbc06f420c93d824f87",
     "sources": {
       "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
       "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
-      "docs/src/getting-started/backup.md": "298b8ea9778deb5cc9dd3d3420792b401fddd36cae827ce28e0bd19112cf398b",
-      "docs/src/getting-started/capacity-upgrades.md": "66524d10a30e539659fe7f218204336e9f2c1e3c00382f596adfb27371a0c347",
+      "docs/src/getting-started/backup.md": "f3aff07529c0bb16a05d6296ab0ccf012346a760f85ab2ba2c57178ead61c028",
+      "docs/src/getting-started/capacity-upgrades.md": "362016e9f0db755a577439c4f68022be040cced071a6367357d3f166c65bc9cf",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-      "docs/src/user-guide/fleet.md": "986950def614f7f1cbe36d51b8813bf2e7bb1f291e792019a2663f5a77d04f2b",
+      "docs/src/user-guide/fleet.md": "3c7c3afd58a17276f79d97edadf5509753dfcc61bfe5c9a239aee00466310c54",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
     },
     "version": "v26.4.1"
