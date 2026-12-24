@@ -13,5 +13,6 @@ Connect and native MCP provide read access. Verify changes through an authorized
 - [Find the cause of an alert](agent-context/diagnostics.txt)
 - [Prepare a playlist for playout](agent-context/playlist-management.txt)
 - [Send a live source to an output](agent-context/route-setup.txt)
+- [Add a media node on another machine](agent-context/add-media-node.txt)
 - [Review node maintenance and recovery](agent-context/fleet-recovery.txt)
 - [Connect an agent for read access](agent-context/agent-access.txt)

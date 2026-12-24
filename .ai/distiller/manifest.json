@@ -213,6 +213,59 @@
         "Recovery": "Check Attention and the assigned node if the stream fails."
       }
     },
+    "add-media-node": {
+      "version": "v26.4.1",
+      "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
+      "sources": [
+        "docs/src/getting-started/quick-start.md",
+        "docs/src/getting-started/private-nodes.md",
+        "docs/src/getting-started/troubleshooting.md",
+        "docs/src/release-manifest.json",
+        "scripts/generated-version-map.sh"
+      ],
+      "sections": [
+        {
+          "source": "docs/src/getting-started/quick-start.md",
+          "heading": "### Open the control port"
+        },
+        {
+          "source": "docs/src/getting-started/quick-start.md",
+          "heading": "### Fleet enrollment"
+        },
+        {
+          "source": "docs/src/getting-started/private-nodes.md",
+          "heading": "## Add the node"
+        },
+        {
+          "source": "docs/src/getting-started/private-nodes.md",
+          "heading": "## What works"
+        },
+        {
+          "source": "docs/src/getting-started/private-nodes.md",
+          "heading": "## Send processed media to other routes"
+        },
+        {
+          "source": "docs/src/getting-started/private-nodes.md",
+          "heading": "## Graphics cards"
+        },
+        {
+          "source": "docs/src/getting-started/troubleshooting.md",
+          "heading": "## Media Node Does Not Appear in Fleet"
+        },
+        {
+          "source": "docs/src/getting-started/troubleshooting.md",
+          "heading": "## An Output to Another Route Does Not Start"
+        }
+      ],
+      "guide": {
+        "Purpose": "Add a media node on another machine",
+        "Prerequisites": "Admin access to Fleet, a trusted HTTPS address of the control plane and shell access to both hosts.",
+        "Inspect": "Check the release of the control plane, active routes and whether the control port is open.",
+        "Actions": "Stop all routes, open the control port, then run the join command from Fleet on the node host.",
+        "Verify": "Confirm that the node is connected and healthy in Fleet before you place routes on it.",
+        "Recovery": "If the control port is blocked, open it and run the same join command again. Keep the saved node credential."
+      }
+    },
     "fleet-recovery": {
       "version": "v26.4.1",
       "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
