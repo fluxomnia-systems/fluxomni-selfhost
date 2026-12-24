@@ -391,15 +391,24 @@ def test_fresh_install_opens_the_control_port_only_with_the_option(launch, args,
     assert result.stdout.splitlines()[-1] == expected
 
 
-def test_existing_install_changes_the_port_without_running_an_installer(launch):
+@pytest.mark.parametrize("docker_access,expected", [("direct", "docker"), ("sudo", "sudo docker"), ("none", None)])
+def test_existing_install_changes_the_port_without_running_an_installer(launch, tmp_path, docker_access, expected):
     routes, destination, requests, run = launch
+    for name, allowed in (("docker", docker_access == "direct"), ("sudo", docker_access == "sudo")):
+        stub = tmp_path / name
+        stub.write_text(f"#!/bin/sh\nexit {0 if allowed else 1}\n")
+        stub.chmod(0o755)
     destination.mkdir()
     (destination / ".env").write_text("FLUXOMNI_VERSION=edge\n")
-    routes[f"{RAW}/main/scripts/external-nodes.py"] = "import os, sys; print(os.getcwd(), sys.argv[1])"
+    routes[f"{RAW}/main/scripts/external-nodes.py"] = "import os, sys; print(os.getcwd(), sys.argv[1], *sys.argv[sys.argv.index('--docker') + 1:])"
     routes[f"{RAW}/main/scripts/capacity-upgrade.py"] = ""
     result = run(["full", "--external-nodes", "on"])
+    if expected is None:
+        assert result.returncode != 0
+        assert not requests.exists()
+        return
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == f"{destination.resolve()} on"
+    assert result.stdout.strip() == f"{destination.resolve()} on {expected}"
     assert "install-runtime.sh" not in requests.read_text()
 
 

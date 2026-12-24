@@ -181,12 +181,18 @@ esac
 # @lat: [[installation#External media nodes]]
 change_external_nodes() {
   local source="${FLUXOMNI_REPO_RAW:-$raw_root/${FLUXOMNI_SELFHOST_REF:-main}}" file
+  local -a docker_command=(docker)
   command -v python3 >/dev/null 2>&1 || fail 'python3 is required.'
   command -v openssl >/dev/null 2>&1 || fail 'openssl is required.'
+  if ! docker info >/dev/null 2>&1; then
+    # A personal install can need sudo for Docker, same as in the runtime installer.
+    command -v sudo >/dev/null 2>&1 && sudo docker info >/dev/null 2>&1 || fail 'Docker is not running or this user cannot use it.'
+    docker_command=(sudo docker)
+  fi
   for file in external-nodes.py capacity-upgrade.py; do
     curl -fsSL "$source/scripts/$file" -o "$temporary/$file" || fail "cannot download $file. No files were changed."
   done
-  (cd "$install_dir" && python3 -I "$temporary/external-nodes.py" "$external_nodes" --capacity-helper "$temporary/capacity-upgrade.py")
+  (cd "$install_dir" && python3 -I "$temporary/external-nodes.py" "$external_nodes" --capacity-helper "$temporary/capacity-upgrade.py" --docker "${docker_command[@]}")
 }
 
 if [ -n "$external_nodes" ]; then
