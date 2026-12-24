@@ -7,7 +7,7 @@
     "docs/src/getting-started/backup.md": "f3aff07529c0bb16a05d6296ab0ccf012346a760f85ab2ba2c57178ead61c028",
     "docs/src/getting-started/capacity-upgrades.md": "362016e9f0db755a577439c4f68022be040cced071a6367357d3f166c65bc9cf",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-    "docs/src/user-guide/fleet.md": "3c7c3afd58a17276f79d97edadf5509753dfcc61bfe5c9a239aee00466310c54",
+    "docs/src/user-guide/fleet.md": "0f4ff51d6638a3ae0b0d5c54bfc2cb7994483409366aeb2e280e98d1e2014df0",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {

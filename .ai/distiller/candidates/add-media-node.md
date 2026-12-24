@@ -2,7 +2,7 @@
   "generator": "eb38c4ada17e7b001315a6a1e9ee5909fc3d38df19f22dcce5a093ac26232b87",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
-    "docs/src/getting-started/private-nodes.md": "5971bea976590415c1cd357afaeece919cd90173987d34f6d17933a2ee676938",
+    "docs/src/getting-started/private-nodes.md": "e4620b8c3346dfa158d9f8da1776cf35cf2c2ffe21a448213d40b9721502f6b4",
     "docs/src/getting-started/quick-start.md": "e800e32d34b82154ea1acd2a90c6a8fff1c7150dee05fbc20bdbe25ab6b7c9cf",
     "docs/src/getting-started/troubleshooting.md": "9f9463f0bc1467464fbc86d5baadd7a3e805f676f76cae44dc1511bd0773677e",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
@@ -40,7 +40,7 @@
         "source": "docs/src/getting-started/private-nodes.md"
       },
       {
-        "heading": "## Graphics cards",
+        "heading": "## GPU encoding",
         "source": "docs/src/getting-started/private-nodes.md"
       },
       {
@@ -193,9 +193,23 @@ The publish address contains the publish key of the receiving route. Treat it as
 
 Source: docs/src/getting-started/private-nodes.md
 
-## Graphics cards
+## GPU encoding
 
-Fluxomni encodes video on the CPU. The `gpu_transcode` capability is only a label that helps you find a node. It does not turn on GPU encoding.
+A media node can encode vertical outputs on an NVIDIA GPU. Everything else, such as playlist preparation, stays on the CPU. Original outputs copy the video, so a GPU does not change them.
+
+> This feature is in the `edge` build. Stable releases up to 26.4.1 encode on the CPU, and the installer refuses `--gpu on` for them.
+
+1. Install the NVIDIA driver on the host. It must include the encoder library, for example `libnvidia-encode` on Ubuntu.
+2. Install the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) and configure Docker with it.
+3. Add `--gpu on` after `media-node` in the join command from Fleet. For an existing node, add it to the upgrade command:
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/fluxomnia-systems/fluxomni-selfhost/main/install.sh | bash -s -- media-node --capacity-upgrade node --confirm-control-plane-ready --gpu on
+   ```
+
+The node encodes a short test video when it starts. If the test passes, Fleet shows **GPU transcode** for the node. If it fails, the node log shows the reason and the node uses the CPU. Fix the cause and restart the node to test again.
+
+If the GPU encoder fails later, the CPU encodes the video and the output status shows it. `--gpu off` in the same command turns GPU encoding off.
 
 Source: docs/src/getting-started/troubleshooting.md
 
