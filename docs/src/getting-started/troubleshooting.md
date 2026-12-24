@@ -109,11 +109,30 @@ If it never appears, verify:
 - Fleet shows the expected node ID and a consumed enrollment code.
 - No inbound node control port is required. Public media settings do not affect admission.
 
+### The join code is used, but no node is connected
+
+The node reached the HTTPS address and used its code, but it cannot open the control connection. The usual cause is the control port, which listens on localhost by default.
+
+1. On the control-plane host, [open the control port](quick-start.md#open-the-control-port) and allow it in the firewall.
+2. On the node, run the reachability check from the same section.
+3. Run the same join command again on the node. You do not need a new code, because the installer saved the credential of the node.
+
+### Other enrollment problems
+
 If an enrollment response was lost, rerun the original command. If its first redemption expired or was cancelled, generate a new code for the same node and retain the saved credential. An already committed code can only confirm that same hash.
 
 For a running installation, use the [standalone maintenance mode](capacity-upgrades.md) before recreating containers. A changed node ID or control endpoint cannot reuse another saved identity directory.
 
 If the machine credential is permanently lost or damaged, stop the node and follow [Rotate or recover a node credential](quick-start.md#rotate-or-recover-a-node-credential). Revocation and recovery do not release reserved capacity or clear uncertain execution ownership.
+
+## An Output to Another Route Does Not Start
+
+An output of the type **Another route** starts only when the sending node can reach the receiving node on a private address. Two routes on the same node always work.
+
+- Pin both routes to the same node, or
+- replace the output with a **Custom** output that uses the RTMP publish address of the receiving route. The receiving route must be on a node with public ingest.
+
+In v26.4.1 the output only shows **Idle**. Later releases show the reason. See [Private Media Nodes](private-nodes.md#send-processed-media-to-other-routes).
 
 ## SRS Reports Too Few Open Files
 
@@ -262,7 +281,7 @@ Fluxomni uses both TCP and UDP ports. A common mistake is only opening TCP:
 | 8000 | UDP | WebRTC media |
 | 8081 | TCP (localhost) | SRS callback (internal) |
 | 10080 | UDP | SRT ingest |
-| 50052 | TCP | Control-plane gRPC (localhost by default) |
+| 50052 | TCP | Control-plane gRPC (localhost by default, see [Open the control port](quick-start.md#open-the-control-port)) |
 
 SRT (port 10080) is **UDP only**. If SRT publishers cannot connect, verify that UDP traffic is allowed through your firewall or cloud security group.
 

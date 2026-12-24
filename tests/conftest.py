@@ -12,7 +12,7 @@ import pytest
 def cli_assets(tmp_path_factory):
     scripts = Path(__file__).resolve().parents[1] / "scripts"
     version = (scripts.parent / "cli/stable").read_text().strip()
-    arch = {"x86_64": "amd64", "aarch64": "arm64"}[platform.machine()]
+    arch = {"x86_64": "amd64", "aarch64": "arm64", "arm64": "arm64"}[platform.machine()]
     name = f"fluxomnictl-{version}-linux-{arch}"
     script = f"""#!/usr/bin/env python3
 import sys

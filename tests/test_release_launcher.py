@@ -368,3 +368,50 @@ def test_tools_refuses_modified_binary(launch, tmp_path, cli_assets):
     assert result.returncode != 0
     assert not (target / "fluxomnictl").exists()
     assert (destination / "doctor.sh").read_text() == "old\n"
+
+
+def port_script():
+    return """#!/bin/bash
+printf '%s|%s' "${FLUXOMNI_CONTROL_PLANE_RPC_PORT:-unset}" "$*"
+"""
+
+
+# @lat: [[installation#External media nodes]]
+@pytest.mark.parametrize("args,values,expected", [
+    (["full"], {}, "unset|full"),
+    (["full", "--external-nodes", "on"], {}, "0.0.0.0:50052|full"),
+    (["--external-nodes", "on"], {"FLUXOMNI_CONTROL_PLANE_RPC_PORT": "127.0.0.1:50060"}, "0.0.0.0:50060|"),
+    (["full", "--external-nodes", "off"], {}, "127.0.0.1:50052|full"),
+])
+def test_fresh_install_opens_the_control_port_only_with_the_option(launch, args, values, expected):
+    routes, _, _, run = launch
+    routes[f"{RAW}/v26.4.1/scripts/install-runtime.sh"] = port_script()
+    result = run(args, values)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines()[-1] == expected
+
+
+def test_existing_install_changes_the_port_without_running_an_installer(launch):
+    routes, destination, requests, run = launch
+    destination.mkdir()
+    (destination / ".env").write_text("FLUXOMNI_VERSION=edge\n")
+    routes[f"{RAW}/main/scripts/external-nodes.py"] = "import os, sys; print(os.getcwd(), sys.argv[1])"
+    routes[f"{RAW}/main/scripts/capacity-upgrade.py"] = ""
+    result = run(["full", "--external-nodes", "on"])
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == f"{destination.resolve()} on"
+    assert "install-runtime.sh" not in requests.read_text()
+
+
+@pytest.mark.parametrize("args,values", [
+    (["media-node", "--external-nodes", "on"], {}),
+    (["full", "--external-nodes"], {}),
+    (["full", "--external-nodes", "on", "--capacity-upgrade", "drained"], {}),
+    (["full", "--external-nodes", "on"], {"FLUXOMNI_PUBLIC_HOST": "127.0.0.1"}),
+])
+def test_invalid_external_nodes_requests_stop_before_an_installer_starts(launch, args, values):
+    routes, _, _, run = launch
+    routes[f"{RAW}/v26.4.1/scripts/install-runtime.sh"] = port_script()
+    result = run(args, values)
+    assert result.returncode != 0
+    assert "|" not in result.stdout

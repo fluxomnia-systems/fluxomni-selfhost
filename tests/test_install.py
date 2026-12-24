@@ -51,6 +51,10 @@ if name == "curl":
             sys.exit(22)
         print(response + "\n200", end="")
         sys.exit(0)
+    if "--no-alpn" in args:
+        blocked = os.environ.get("TEST_CONTROL_PORT_STATUS")
+        print("0.000000" if blocked else "0.012345", end="")
+        sys.exit(int(blocked or 0))
     if "--request" in args and args[args.index("--request") + 1] == "POST":
         payload = json.load(sys.stdin)
         ledger = Path(os.environ["TEST_ASSETS"]).parent / "enrollment.jsonl"

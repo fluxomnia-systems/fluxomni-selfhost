@@ -90,6 +90,8 @@ The operator UI is served from the frontend host:
 
 ## Attach an External Media Node
 
+First [open the control port](quick-start.md#open-the-control-port) on the control-plane host.
+
 Open Fleet → Add Node as an Admin. If **Enrollment URL** is an HTTP address, **Generate join command** stays disabled. Enter the control plane HTTPS address the new node can reach, including `/api/node-enrollment/redeem`, then copy the command and run it on the remote host.
 
 The command carries a fifteen-minute, single-use code. Certificate pinning, `node-secrets/`, and recovery are in [Attach Another Media Node](quick-start.md#attach-another-media-node).

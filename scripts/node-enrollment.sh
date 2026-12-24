@@ -14,6 +14,30 @@ write_enrollment_ca() {
   mv "$temporary" "$destination"
 }
 
+# A blocked control port must not use up the one-time code.
+# @lat: [[installation#Control port check before enrollment]]
+check_control_port() {
+  local endpoint="$1" ca="$2" result status=0
+  local -a trust=()
+  [ ! -s "$ca" ] || trust=(--cacert "$ca")
+  # The control port speaks gRPC only. A finished TLS handshake is the proof we need.
+  result=$(curl --silent --output /dev/null --proto '=https' --tlsv1.2 --no-alpn --noproxy '*' \
+    --connect-timeout 10 --max-time 15 --write-out '%{time_appconnect}' \
+    ${trust[@]+"${trust[@]}"} "$endpoint") || status=$?
+  case "$status" in
+    51|58|60|77|83)
+      echo "Error: the certificate of $endpoint is not trusted or does not cover this host. The join code was not used." >&2
+      echo 'Generate the join command again in Fleet. Its control-plane host must be a name or address in the control certificate.' >&2
+      return 1
+      ;;
+  esac
+  if [[ "$result" =~ [1-9] ]]; then return 0; fi
+  echo "Error: this machine cannot connect to the control port at $endpoint. The join code was not used." >&2
+  echo 'On the control-plane host run: install.sh full --external-nodes on' >&2
+  echo 'Also allow this TCP port in the firewall of that host. Then run the same join command again.' >&2
+  return 1
+}
+
 # @lat: [[installation#One-time node enrollment]]
 prepare_node_enrollment() {
   set +x
@@ -79,6 +103,7 @@ prepare_node_enrollment() {
       echo 'Error: run a fresh HTTPS join command from Fleet. The saved credential is kept for retry.' >&2
       return 1
     fi
+    check_control_port "$endpoint" "$secrets/ca.crt" || return 1
     [ ! -s "$secrets/enrollment-ca.crt" ] || trust=(--cacert "$secrets/enrollment-ca.crt")
     temporary=$(mktemp "$secrets/.receipt.XXXXXX")
     local status

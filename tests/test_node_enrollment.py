@@ -140,3 +140,16 @@ def test_portless_https_control_preflight_uses_443(installation, endpoint, host)
     assert result.returncode == 0, result.stdout + result.stderr
     probes = [json.loads(line) for line in (assets.parent / "connectivity.jsonl").read_text().splitlines()]
     assert ["-z", "-w", "3", host, "443"] in probes
+
+
+# @lat: [[installation#Control port check before enrollment]]
+@pytest.mark.parametrize("status,reason", [("28", "cannot connect to the control port"), ("60", "is not trusted or does not cover this host")])
+def test_blocked_control_port_does_not_use_the_join_code(installation, status, reason):
+    assets, _, run = installation
+    blocked = run("media-node", {"TEST_CONTROL_PORT_STATUS": status})
+    assert blocked.returncode != 0
+    assert reason in blocked.stderr
+    assert not (assets.parent / "enrollment.jsonl").exists()
+    retried = run("media-node")
+    assert retried.returncode == 0, retried.stdout + retried.stderr
+    assert len((assets.parent / "enrollment.jsonl").read_text().splitlines()) == 1

@@ -24,6 +24,22 @@ Owner-only `node-secrets/` contains the credential, public CA files, bound ident
 
 The node opens its outbound TLS Hello/Welcome connection after redemption. Private nodes publish no ports. Public ingest/playback and HTTP media relay settings each enable only their own media ports. A full installation bootstraps its colocated node through the same credential authority before the control plane starts.
 
+## External media nodes
+
+The launcher option `--external-nodes on|off` opens the control port 50052 for nodes on other machines. Without it the port listens on localhost only.
+
+The launcher owns this option, because installers of older releases do not know it. For a new install it exports the port binding, and the release installer saves it. For an existing install it does not run an installer. `scripts/external-nodes.py` changes only the saved binding and recreates the control plane from the running image. It refuses a moved image tag, a certificate that does not cover the public host, and active routes. It checks the route state again after the control plane stops. A failed start restores the old binding.
+
+## Control port check before enrollment
+
+The node installer makes a verified TLS handshake with the control port before it redeems the one-time code. A blocked port or a wrong certificate leaves the code unused.
+
+The control port speaks only gRPC, so a finished handshake is the success signal. A saved enrollment receipt skips the check.
+
+## Control port report
+
+`fluxomnictl doctor` reports whether the control port is open for nodes on other machines or listens on localhost only. This is information, not a failed check.
+
 ## Enrollment recovery coverage
 
 Installer tests verify owner-only credential storage, exact retries after response loss, reuse without a new code, bound identity, HTTPS trust and optional public media ports.

@@ -34,7 +34,7 @@ serve: docs.serve
 clean: docs.clean
 
 # Python helpers: same tools and files as the installer CI job.
-PY_FILES = scripts/capacity-upgrade.py tests/test_capacity_upgrade.py scripts/node-credentials.py tests/test_node_credentials.py scripts/fluxomnictl.py scripts/cli_release.py scripts/cli_storage.py scripts/cli_install.py tests/test_fluxomnictl.py tests/test_cli_release.py scripts/object-storage.py tests/test_object_storage.py
+PY_FILES = scripts/external-nodes.py tests/test_external_nodes.py scripts/capacity-upgrade.py tests/test_capacity_upgrade.py scripts/node-credentials.py tests/test_node_credentials.py scripts/fluxomnictl.py scripts/cli_release.py scripts/cli_storage.py scripts/cli_install.py tests/test_fluxomnictl.py tests/test_cli_release.py scripts/object-storage.py tests/test_object_storage.py
 
 py.lint:
 	uvx ruff@latest check --no-cache $(PY_FILES)

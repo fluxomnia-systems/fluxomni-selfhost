@@ -58,6 +58,33 @@ Fleet enrollment is the current way to add a media node. Use `v26.4.1` for the c
 
 The launcher selects the stable installer and assets together. For a pin, set `FLUXOMNI_VERSION=v26.4.1` on the `bash` side of the pipe, matching the control plane. Repeating that command uses the saved release and the same release's update behavior. `v26.3.2` remains a historical pin with HTTP control, a shared token, and its corrected installer bundle.
 
+### Open the control port
+
+A new node opens a TLS connection to the control plane on TCP port 50052. By default this port listens on localhost only, so nodes on other machines cannot connect. Open it before you create a join command.
+
+On the control-plane host, stop all routes and run:
+
+```bash
+curl -fsSL https://install.fluxomni.io | bash -s -- full --external-nodes on
+```
+
+- For a new install, the same option opens the port from the start. Set `FLUXOMNI_PUBLIC_HOST` to the address the nodes will use, because the installer creates the control certificate for that address.
+- An existing install keeps its version and data. The command restarts only the control plane. It refuses to continue while routes are active.
+- The command also stops when the control certificate does not cover `FLUXOMNI_PUBLIC_HOST`. See [Changing the control certificate host](#changing-the-control-certificate-host).
+- `--external-nodes off` closes the port again. Remote nodes then lose their connection.
+
+Allow TCP port 50052 in the host firewall and in the cloud firewall. Allow only the addresses of your nodes when you know them. Docker can bypass `ufw` rules for published ports, so prefer the cloud firewall.
+
+Check the port from the machine that will run the node:
+
+```bash
+openssl s_client -connect control.example.com:50052 </dev/null 2>/dev/null | grep -c 'BEGIN CERTIFICATE'
+```
+
+`1` means the port answers with a certificate. `0` means a firewall or the localhost setting blocks it. On the control-plane host, `fluxomnictl doctor` from the CLI release after v0.1.0 also shows whether the port is open for other machines.
+
+To keep the port off the public internet, use [private access](private-access.md) instead of this option.
+
 ### Fleet enrollment
 
 Open Fleet → Add Node as an Admin and choose the node ID and name. You can open
@@ -76,7 +103,9 @@ The command contains a fifteen-minute, single-use enrollment code. The installer
 
 The enrollment HTTPS origin and outbound control endpoint must be reachable from the node. Their certificates must match their hostnames. Fleet includes the control listener certificate as a pin. Advanced settings can use a stable issuing CA instead. Update the saved trust file when a pinned certificate is renewed. Use the separate enrollment HTTPS CA field for a private HTTPS origin.
 
-A VPN, public node address and inbound node control port are optional. Leave the public host and HTTP relay host empty for a private node with no published ports. Configure media hosts only when publishers, viewers or HTTP relays need them.
+From the installer release after v26.4.1, the node installer checks the control port before it uses the code. If the port is blocked, open it and run the same command again within the fifteen minutes.
+
+A VPN, public node address and inbound node control port are optional. Leave the public host and HTTP relay host empty for a private node with no published ports. Configure media hosts only when publishers, viewers or HTTP relays need them. See [Private Media Nodes](private-nodes.md) for what works without them.
 
 Fleet distinguishes a consumed code from a connected node. After redemption, the existing outbound TLS handshake completes registration. Codes can be cancelled in Add Node, and expired codes can be replaced before successful enrollment.
 
