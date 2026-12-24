@@ -23,6 +23,7 @@
   - [Diagnostics](agent-context/diagnostics.md)
   - [Playlist management](agent-context/playlist-management.md)
   - [Route setup](agent-context/route-setup.md)
+  - [Add a media node](agent-context/add-media-node.md)
   - [Fleet recovery](agent-context/fleet-recovery.md)
   - [Agent access](agent-context/agent-access.md)
 - [API Automation](api/overview.md)
