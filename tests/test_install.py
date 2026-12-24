@@ -691,6 +691,11 @@ def test_vpn_address_is_kept_for_the_forwarding_port(installation):
         node = started_node(destination)
         assert node["environment"]["FLUXOMNI_FORWARDING_PRIVATE_IP"] == "100.100.1.2"
         assert [port["target"] for port in node["ports"]] == [18005]
+    # An empty value removes the VPN address. The node then gives its public host.
+    for settings in ({"FLUXOMNI_FORWARDING_PRIVATE_IP": "", "FLUXOMNI_MEDIA_NODE_PUBLIC_HOST": "media.example.com"}, {}):
+        result = run("media-node", settings)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert started_node(destination)["environment"]["FLUXOMNI_FORWARDING_PRIVATE_IP"] == ""
 
 
 def test_missing_gpu_access_keeps_the_existing_install(installation):

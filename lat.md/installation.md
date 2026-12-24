@@ -44,7 +44,7 @@ An existing install adds the option to its normal upgrade command, because the m
 
 The installer saves the port in `.env`, writes `compose.node-forwarding.yml` with the same host and container port, and opens it in the requested firewall. Later runs keep the choice. `off` or an empty value closes the port and removes the file.
 
-The node needs an address for senders: its public host or `FLUXOMNI_FORWARDING_PRIVATE_IP`. The installer refuses a port without an address. It never sets the private address by itself, because `100.64.0.0/10` can belong to a VPN or to an internet provider.
+The node needs an address for senders: its public host or `FLUXOMNI_FORWARDING_PRIVATE_IP`. The installer refuses a port without an address. An empty private address removes the saved one. It never sets the private address by itself, because `100.64.0.0/10` can belong to a VPN or to an internet provider.
 
 ## Control port check before enrollment
 

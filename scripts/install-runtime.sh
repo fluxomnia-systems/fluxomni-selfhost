@@ -191,6 +191,7 @@ REQUESTED_MEDIA_NODE_CAPABILITIES="${FLUXOMNI_MEDIA_NODE_CAPABILITIES:-}"
 REQUESTED_MEDIA_NODE_PRIVATE_NETWORK_ONLY="${FLUXOMNI_MEDIA_NODE_PRIVATE_NETWORK_ONLY:-}"
 # "set" keeps an explicit empty value apart from no request.
 REQUESTED_MEDIA_NODE_FORWARDING="${FLUXOMNI_MEDIA_NODE_FORWARDING_PORT+set}"
+REQUESTED_FORWARDING_PRIVATE_IP="${FLUXOMNI_FORWARDING_PRIVATE_IP+set}"
 REQUESTED_CONTROL_PLANE_DATA_DIR="${FLUXOMNI_CONTROL_PLANE_DATA_DIR:-}"
 REQUESTED_MEDIA_NODE_DATA_DIR="${FLUXOMNI_MEDIA_NODE_DATA_DIR:-}"
 REQUESTED_FRONTEND_CONTAINER_NAME="${FLUXOMNI_FRONTEND_CONTAINER_NAME:-}"
@@ -1265,7 +1266,7 @@ write_forwarding_config() {
   local overlay="${FLUXOMNI_DIR}/compose.node-forwarding.yml"
   # Compose and later steps must read the saved values.
   unset FLUXOMNI_MEDIA_NODE_FORWARDING_PORT FLUXOMNI_FORWARDING_PRIVATE_IP
-  [ -n "$private_ip" ] || private_ip="$(read_env_file_value FLUXOMNI_FORWARDING_PRIVATE_IP "$ENV_FILE")"
+  [ -n "$REQUESTED_FORWARDING_PRIVATE_IP" ] || private_ip="$(read_env_file_value FLUXOMNI_FORWARDING_PRIVATE_IP "$ENV_FILE")"
   [ -n "$REQUESTED_MEDIA_NODE_FORWARDING" ] || port="$(read_env_file_value FLUXOMNI_MEDIA_NODE_FORWARDING_PORT "$ENV_FILE")"
   [ "$port" != off ] || port=""
   MEDIA_NODE_FORWARDING_PORT="$port"
@@ -1285,7 +1286,7 @@ write_forwarding_config() {
     rm -f "$overlay"
   fi
   upsert_env_value "$ENV_FILE" FLUXOMNI_MEDIA_NODE_FORWARDING_PORT "$port"
-  if [ -n "$private_ip" ]; then
+  if [ -n "$private_ip" ] || [ -n "$REQUESTED_FORWARDING_PRIVATE_IP" ]; then
     upsert_env_value "$ENV_FILE" FLUXOMNI_FORWARDING_PRIVATE_IP "$private_ip"
   fi
 }
