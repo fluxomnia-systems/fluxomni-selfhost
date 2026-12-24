@@ -5,6 +5,7 @@ set -euo pipefail
 arguments=()
 target="${FLUXOMNI_INSTALL_TARGET:-full}"
 external_nodes=""
+gpu=""
 capacity_upgrade=0
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -22,6 +23,11 @@ while [ "$#" -gt 0 ]; do
       shift 2
       continue
       ;;
+    --gpu)
+      case "${2:-}" in on|off) gpu="$2" ;; *) echo 'Error: --gpu requires on or off.' >&2; exit 1 ;; esac
+      shift 2
+      continue
+      ;;
     --help|-h)
       cat <<'USAGE'
 Usage:
@@ -31,6 +37,7 @@ Usage:
   install.sh full --capacity-upgrade drained
   install.sh media-node --capacity-upgrade node --confirm-control-plane-ready
   install.sh full --external-nodes <on|off>
+  install.sh <full|media-node> --gpu <on|off>
 
 Defaults:
   - No argument installs the full single-host stack.
@@ -43,6 +50,11 @@ External media nodes:
   - --external-nodes on opens the control port, so nodes on other machines can join.
   - It works for a new install and for an existing one. An existing install
     keeps its version. Stop all routes first: the control plane restarts.
+
+GPU encoding:
+  - --gpu on lets the media node encode vertical outputs on an NVIDIA GPU.
+  - Install the NVIDIA driver and the NVIDIA Container Toolkit first.
+  - For an existing install add it to the upgrade command.
 
 Existing installs:
   - Updating needs one --capacity-upgrade mode (see the capacity upgrade guide).
@@ -61,6 +73,11 @@ case "$target" in full|media-node) ;; *) echo 'Error: unsupported install target
 if [ -n "$external_nodes" ]; then
   [ "$target" = full ] || { echo 'Error: --external-nodes belongs to the full install, not to a media node.' >&2; exit 1; }
   [ "$capacity_upgrade" = 0 ] || { echo 'Error: run --external-nodes and --capacity-upgrade as separate commands.' >&2; exit 1; }
+fi
+
+if [ -n "$gpu" ]; then
+  [ -z "$external_nodes" ] || { echo 'Error: run --gpu and --external-nodes as separate commands.' >&2; exit 1; }
+  export FLUXOMNI_MEDIA_NODE_GPU="$gpu"
 fi
 
 home_dir="${HOME:-}"
@@ -328,6 +345,10 @@ if [ "$installer_path" = install.sh ] && { [ -n "${FLUXOMNI_ENROLLMENT_CODE:-}${
   exit 1
 fi
 bash -n "$temporary/install.sh"
+if [ "$gpu" = on ] && ! grep -q docker-compose.gpu.yml "$temporary/install.sh"; then
+  echo 'Error: this release has no GPU option. No installation files were changed.' >&2
+  exit 1
+fi
 if [ -z "$mode" ] && [ "$(id -u)" = 0 ] && grep -q scripts/migrate-installation.py "$temporary/install.sh"; then
   case " ${arguments[*]} " in
     *" --capacity-upgrade drained "*|*" --capacity-upgrade node "*) ;;

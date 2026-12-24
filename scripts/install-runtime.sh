@@ -19,6 +19,7 @@ Usage:
   install.sh full --capacity-upgrade drained
   install.sh media-node --capacity-upgrade node --confirm-control-plane-ready
   install.sh full --external-nodes <on|off>
+  install.sh <full|media-node> --gpu <on|off>
 
 Defaults:
   - No argument installs the full single-host stack.
@@ -31,6 +32,11 @@ External media nodes:
   - --external-nodes on opens the control port, so nodes on other machines can join.
   - It works for a new install and for an existing one. An existing install
     keeps its version. Stop all routes first: the control plane restarts.
+
+GPU encoding:
+  - --gpu on lets the media node encode vertical outputs on an NVIDIA GPU.
+  - Install the NVIDIA driver and the NVIDIA Container Toolkit first.
+  - For an existing install add it to the upgrade command.
 
 Existing installs:
   - Updating needs one --capacity-upgrade mode (see the capacity upgrade guide).
@@ -985,7 +991,7 @@ preflight_preparation_host() {
 begin_config_transaction() {
   INSTALL_BACKUP="$(mktemp -d)"
   INSTALL_CONFIG_COMMITTED=0
-  INSTALL_MANAGED_FILES=(node-credentials.py node-enrollment.sh auto-https.sh Caddyfile.auto-https docker-compose.https.yml compose.node-media.yml .install-pending docker-compose.yml compose.release.yml compose.defaults.yml .env .env.example doctor.sh docker-compose.preparation-cgroup.yml preparation-cgroup.py verify-preparation-compose.py docker-compose.object-storage.yml compose.external-s3.yml scripts/object-storage.py)
+  INSTALL_MANAGED_FILES=(node-credentials.py node-enrollment.sh auto-https.sh Caddyfile.auto-https docker-compose.https.yml compose.node-media.yml .install-pending docker-compose.yml compose.release.yml compose.defaults.yml .env .env.example doctor.sh docker-compose.preparation-cgroup.yml docker-compose.gpu.yml preparation-cgroup.py verify-preparation-compose.py docker-compose.object-storage.yml compose.external-s3.yml scripts/object-storage.py)
   if [ "$FLUXOMNI_INSTALL_TARGET" = full ] &&
      { [ -f "${FLUXOMNI_DIR}/compose.installer-connect.yml" ] ||
        [ -n "${FLUXOMNI_CONNECT_GATEWAY_KEY_ID:-}${FLUXOMNI_CONNECT_GATEWAY_PUBLIC_KEY:-}" ]; }; then
@@ -1217,6 +1223,41 @@ YAML
     [ -z "$PREPARATION_MEMORY" ] || printf '# SAVED_FLUXOMNI_PREPARATION_MEMORY_MIB=%s\n' "$PREPARATION_MEMORY" >> "$ENV_FILE"
     [ -z "$PREPARATION_TASKS" ] || printf '# SAVED_FLUXOMNI_PREPARATION_TASKS=%s\n' "$PREPARATION_TASKS" >> "$ENV_FILE"
     unset FLUXOMNI_PREPARATION_CPU_MILLICORES FLUXOMNI_PREPARATION_MEMORY_MIB FLUXOMNI_PREPARATION_TASKS FLUXOMNI_PREPARATION_CGROUP_ROOT FLUXOMNI_PREPARATION_HOST_ROOT
+  fi
+}
+
+# Save the GPU choice and give the media node access to the GPU.
+# @lat: [[installation#GPU encoding]]
+write_gpu_config() {
+  local enabled="${FLUXOMNI_MEDIA_NODE_GPU:-}" capabilities
+  # Compose and later steps must read the saved value.
+  unset FLUXOMNI_MEDIA_NODE_GPU FLUXOMNI_MEDIA_NODE_CAPABILITIES
+  [ -n "$enabled" ] || enabled="$(read_env_file_value FLUXOMNI_MEDIA_NODE_GPU "$ENV_FILE")"
+  case "$enabled" in
+    '') return 0 ;;
+    on|off) ;;
+    *) echo 'Error: FLUXOMNI_MEDIA_NODE_GPU must be on or off.' >&2; return 1 ;;
+  esac
+  capabilities="$(read_env_file_value FLUXOMNI_MEDIA_NODE_CAPABILITIES "$ENV_FILE" | tr ',' '\n' | awk 'NF && !/^ *gpu_transcode *$/' | paste -sd, -)"
+  if [ "$enabled" = on ]; then
+    download_asset docker-compose.gpu.yml "${FLUXOMNI_DIR}/docker-compose.gpu.yml"
+    printf '      - docker-compose.gpu.yml\n' >> "${FLUXOMNI_DIR}/docker-compose.yml"
+    capabilities="${capabilities:+$capabilities,}gpu_transcode"
+  else
+    rm -f "${FLUXOMNI_DIR}/docker-compose.gpu.yml"
+  fi
+  upsert_env_value "$ENV_FILE" FLUXOMNI_MEDIA_NODE_GPU "$enabled"
+  upsert_env_value "$ENV_FILE" FLUXOMNI_MEDIA_NODE_CAPABILITIES "$capabilities"
+}
+
+# Ask the driver from a container without data. This runs before the new configuration is final.
+verify_gpu_access() {
+  [ "$(read_env_file_value FLUXOMNI_MEDIA_NODE_GPU "$ENV_FILE")" = on ] || return 0
+  local image
+  image="$("${DOCKER_CMD[@]}" compose config --format json | python3 -c 'import json,sys; print(json.load(sys.stdin)["services"]["media-node"]["image"])')"
+  if ! "${DOCKER_CMD[@]}" run --rm --gpus all --network none -e NVIDIA_DRIVER_CAPABILITIES=utility --entrypoint nvidia-smi "$image" -L; then
+    echo 'Error: Docker cannot use an NVIDIA GPU. Install the NVIDIA driver and the NVIDIA Container Toolkit, then retry, or use --gpu off.' >&2
+    return 1
   fi
 }
 
@@ -2121,6 +2162,7 @@ fi
 upsert_env_value "$ENV_FILE" FLUXOMNI_RUNTIME_UID "$runtime_uid"
 upsert_env_value "$ENV_FILE" FLUXOMNI_RUNTIME_GID "$runtime_gid"
 write_preparation_config
+write_gpu_config || exit 1
 configure_object_storage || exit 1
 if [ "$FLUXOMNI_INSTALL_TARGET" = media-node ]; then
   {
@@ -2440,6 +2482,7 @@ if [ "$CAPACITY_UPGRADE_MODE" = initial ] || [ "$CAPACITY_UPGRADE_MODE" = draine
   candidate_database=$(python3 "$CAPACITY_HELPER" preflight --mode "$CAPACITY_UPGRADE_MODE" --docker "${DOCKER_CMD[@]}")
   [ "$candidate_database" = "$CAPACITY_DATABASE" ] || { echo 'Error: control-plane storage changed; use a manual migration.' >&2; exit 1; }
 fi
+verify_gpu_access || exit 1
 # Once containers may touch SQLite, never restore predecessor assets/data.
 INSTALL_CONFIG_COMMITTED=1
 

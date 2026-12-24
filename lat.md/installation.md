@@ -30,6 +30,14 @@ The launcher option `--external-nodes on|off` opens the control port 50052 for n
 
 The launcher owns this option, because installers of older releases do not know it. For a new install it exports the port binding, and the release installer saves it. For an existing install it does not run an installer. `scripts/external-nodes.py` changes only the saved binding and recreates the control plane from the running image. It refuses a moved image tag, a certificate that does not cover the public host, and active routes. It checks the route state again after the control plane stops. A failed start restores the old binding.
 
+## GPU encoding
+
+The launcher option `--gpu on|off` gives the media node access to NVIDIA GPUs of the host. It works for full and media-node installs and is off by default.
+
+The installer saves the choice in `.env`, adds `docker-compose.gpu.yml` to the Compose includes and adds `gpu_transcode` to the saved capabilities. Later upgrades keep it. Before the new configuration is final, a container without data runs `nvidia-smi`. If this fails, the existing configuration is restored. The launcher refuses the option when the selected release does not support it.
+
+An existing install adds the option to its normal upgrade command, because the media node must be recreated. The node itself decides with a test encode whether it uses the GPU.
+
 ## Control port check before enrollment
 
 The node installer makes a verified TLS handshake with the control port before it redeems the one-time code. A blocked port or a wrong certificate leaves the code unused.

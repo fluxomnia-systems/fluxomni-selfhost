@@ -45,9 +45,23 @@ Each Custom output uploads one full copy of the stream from the private network.
 
 The publish address contains the publish key of the receiving route. Treat it as a password.
 
-## Graphics cards
+## GPU encoding
 
-Fluxomni encodes video on the CPU. The `gpu_transcode` capability is only a label that helps you find a node. It does not turn on GPU encoding.
+A media node can encode vertical outputs on an NVIDIA GPU. Everything else, such as playlist preparation, stays on the CPU. Original outputs copy the video, so a GPU does not change them.
+
+> This feature is in the `edge` build. Stable releases up to 26.4.1 encode on the CPU, and the installer refuses `--gpu on` for them.
+
+1. Install the NVIDIA driver on the host. It must include the encoder library, for example `libnvidia-encode` on Ubuntu.
+2. Install the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) and configure Docker with it.
+3. Add `--gpu on` after `media-node` in the join command from Fleet. For an existing node, add it to the upgrade command:
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/fluxomnia-systems/fluxomni-selfhost/main/install.sh | bash -s -- media-node --capacity-upgrade node --confirm-control-plane-ready --gpu on
+   ```
+
+The node encodes a short test video when it starts. If the test passes, Fleet shows **GPU transcode** for the node. If it fails, the node log shows the reason and the node uses the CPU. Fix the cause and restart the node to test again.
+
+If the GPU encoder fails later, the CPU encodes the video and the output status shows it. `--gpu off` in the same command turns GPU encoding off.
 
 ## Next steps
 

@@ -1,0 +1,14 @@
+# Give the media node access to the NVIDIA GPUs of this host.
+# Needs the NVIDIA driver and the NVIDIA Container Toolkit. The installer adds this file with --gpu on.
+services:
+  media-node:
+    environment:
+      # "video" adds the encoder and decoder libraries of the host driver.
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility,video
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

@@ -412,6 +412,15 @@ def test_existing_install_changes_the_port_without_running_an_installer(launch, 
     assert "install-runtime.sh" not in requests.read_text()
 
 
+@pytest.mark.parametrize("args", [["full", "--gpu"], ["full", "--gpu", "on"], ["full", "--gpu", "on", "--external-nodes", "on"]])
+def test_gpu_option_needs_a_value_and_a_release_that_supports_it(launch, args):
+    routes, _, _, run = launch
+    routes[f"{RAW}/v26.4.1/scripts/install-runtime.sh"] = "echo started\n"
+    result = run(args)
+    assert result.returncode != 0
+    assert "started" not in result.stdout
+
+
 @pytest.mark.parametrize("args,values", [
     (["media-node", "--external-nodes", "on"], {}),
     (["full", "--external-nodes"], {}),
