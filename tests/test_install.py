@@ -645,6 +645,54 @@ def test_gpu_option_is_saved_until_it_is_turned_off(installation, target):
     assert not devices() and capabilities() == "public_egress"
 
 
+# @lat: [[installation#Node forwarding port]]
+@pytest.mark.parametrize("target", ["full", "media-node"])
+def test_forwarding_port_is_published_only_while_it_is_enabled(installation, target):
+    assets, destination, run = installation
+
+    def forwarding(values):
+        result = run(target, values)
+        assert result.returncode == 0, result.stdout + result.stderr
+        node = started_node(destination)
+        mapped = [(p["published"], p["target"], p["protocol"]) for p in node["ports"] if p["target"] == 18005]
+        assert len(node["ports"]) > len(mapped)
+        return mapped, node["environment"].get("FLUXOMNI_MEDIA_NODE_FORWARDING_PORT", "")
+
+    assert forwarding({"WITH_UFW": "1"}) == ([], "")
+    opened = ([("18005", 18005, "tcp")], "18005")
+    assert forwarding({"FLUXOMNI_MEDIA_NODE_FORWARDING_PORT": "18005", "WITH_UFW": "1"}) == opened
+    assert forwarding({}) == opened
+    assert forwarding({"FLUXOMNI_MEDIA_NODE_FORWARDING_PORT": "off"}) == ([], "")
+    assert forwarding({}) == ([], "")
+    commands = [json.loads(line) for line in (assets.parent / "firewall.jsonl").read_text().splitlines()]
+    assert commands.count(["ufw", "allow", "18005/tcp"]) == 1
+
+
+@pytest.mark.parametrize("values", [
+    {"FLUXOMNI_MEDIA_NODE_FORWARDING_PORT": "0"},
+    {"FLUXOMNI_MEDIA_NODE_FORWARDING_PORT": "70000"},
+    {"FLUXOMNI_MEDIA_NODE_FORWARDING_PORT": "127.0.0.1:8005"},
+    {"FLUXOMNI_MEDIA_NODE_FORWARDING_PORT": "8005", "FLUXOMNI_MEDIA_NODE_PUBLIC_HOST": ""},
+])
+def test_unusable_forwarding_port_does_not_start_the_node(installation, values):
+    _, destination, run = installation
+    result = run("media-node", values)
+    assert result.returncode != 0
+    assert "Node forwarding port" in result.stderr
+    assert not (destination / "started.json").exists()
+
+
+def test_vpn_address_is_kept_for_the_forwarding_port(installation):
+    _, destination, run = installation
+    values = {"FLUXOMNI_MEDIA_NODE_FORWARDING_PORT": "18005", "FLUXOMNI_MEDIA_NODE_PUBLIC_HOST": "", "FLUXOMNI_FORWARDING_PRIVATE_IP": "100.100.1.2"}
+    for settings in (values, {"FLUXOMNI_MEDIA_NODE_PUBLIC_HOST": ""}):
+        result = run("media-node", settings)
+        assert result.returncode == 0, result.stdout + result.stderr
+        node = started_node(destination)
+        assert node["environment"]["FLUXOMNI_FORWARDING_PRIVATE_IP"] == "100.100.1.2"
+        assert [port["target"] for port in node["ports"]] == [18005]
+
+
 def test_missing_gpu_access_keeps_the_existing_install(installation):
     _, destination, run = installation
     assert run("media-node").returncode == 0

@@ -56,6 +56,10 @@ GPU encoding:
   - Install the NVIDIA driver and the NVIDIA Container Toolkit first.
   - For an existing install add it to the upgrade command.
 
+Node forwarding port:
+  - FLUXOMNI_MEDIA_NODE_FORWARDING_PORT=<port> opens one TCP port that receives
+    routes from other media nodes. It is closed by default; "off" closes it.
+
 Existing installs:
   - Updating needs one --capacity-upgrade mode (see the capacity upgrade guide).
   - Check preparation host requirements with: fluxomnictl preparation check

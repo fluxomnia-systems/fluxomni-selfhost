@@ -61,6 +61,8 @@ The installer maps canonical public pins to the matching core image tag when nat
 - `FLUXOMNI_SRS_CANDIDATE`: reachable ICE candidate hostname/IP; defaults to the media-node public host when empty.
 - `FLUXOMNI_MEDIA_NODE_SRS_CALLBACK_PORT`: host loopback port for the internal SRS callback listener.
 - `FLUXOMNI_MEDIA_NODE_SRT_PORT`: host SRT UDP port.
+- `FLUXOMNI_MEDIA_NODE_FORWARDING_PORT`: Node forwarding port. One TCP port that receives routes from other media nodes. Closed by default. Set `off` to close it again. See [Node forwarding port](private-nodes.md#node-forwarding-port).
+- `FLUXOMNI_FORWARDING_PRIVATE_IP`: private or VPN address that this node gives to other media nodes for forwarding, instead of its public host.
 - `FLUXOMNI_CONTROL_PLANE_DATA_DIR`: control-plane app data directory on the host.
 - `FLUXOMNI_MEDIA_NODE_DATA_DIR`: media-node app data directory on the host.
 - `FLUXOMNI_OTLP_ENDPOINT`: OpenTelemetry collector endpoint (e.g. `http://collector:4318`).

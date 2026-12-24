@@ -38,6 +38,14 @@ The installer saves the choice in `.env`, adds `docker-compose.gpu.yml` to the C
 
 An existing install adds the option to its normal upgrade command, because the media node must be recreated. The node itself decides with a test encode whether it uses the GPU.
 
+## Node forwarding port
+
+`FLUXOMNI_MEDIA_NODE_FORWARDING_PORT` opens one TCP port that receives Routes from other media nodes. It is closed by default for full and media-node installs.
+
+The installer saves the port in `.env`, writes `compose.node-forwarding.yml` with the same host and container port, and opens it in the requested firewall. Later runs keep the choice. `off` or an empty value closes the port and removes the file.
+
+The node needs an address for senders: its public host or `FLUXOMNI_FORWARDING_PRIVATE_IP`. The installer refuses a port without an address. It never sets the private address by itself, because `100.64.0.0/10` can belong to a VPN or to an internet provider.
+
 ## Control port check before enrollment
 
 The node installer makes a verified TLS handshake with the control port before it redeems the one-time code. A blocked port or a wrong certificate leaves the code unused.
