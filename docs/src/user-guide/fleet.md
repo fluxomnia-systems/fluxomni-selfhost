@@ -107,7 +107,7 @@ The node page includes **Preparation resources** when the node has a preparation
 In the release after v26.4.1, the form has two more choices:
 
 - **Private node** — the node has no public address. Live publishing routes are not placed on it automatically.
-- **Capabilities** — labels that describe the node. **GPU available** is only a label. It does not turn on GPU encoding.
+- **Capabilities** — labels that describe the node. **GPU available** needs GPU access for the container too. See [GPU encoding](../getting-started/private-nodes.md#gpu-encoding).
 
 The node must run the same release as the control plane. In v26.4.1, select that release in the form. Later releases fill it in for you.
 

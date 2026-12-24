@@ -172,6 +172,9 @@ elif name == "docker":
         project, key = name.split("_", 1)
         print(json.dumps([{"Name": name, "Mountpoint": str(path), "Driver": "local",
                            "Labels": {"com.docker.compose.project": project, "com.docker.compose.volume": key}}]))
+    elif args[:4] == ["run", "--rm", "--gpus", "all"]:
+        assert "--mount" not in args and "-v" not in args
+        sys.exit(1 if os.environ.get("TEST_GPU_FAIL") else 0)
     elif args[0] == "run":
         assert args[args.index("--network") + 1] == "none"
         assert "--rm" in args and "--read-only" in args
@@ -617,6 +620,39 @@ def test_preparation_enable_preserve_update_disable_reenable(installation, targe
     assert reenabled.returncode == 0, reenabled.stdout + reenabled.stderr
     assert started_node(destination)['environment']['FLUXOMNI_PREPARATION_CPU_MILLICORES'] == '750'
     assert started_node(destination)['environment']['FLUXOMNI_PREPARATION_MEMORY_MIB'] == '1024'
+
+
+# @lat: [[installation#GPU encoding]]
+@pytest.mark.parametrize("target", ["full", "media-node"])
+def test_gpu_option_is_saved_until_it_is_turned_off(installation, target):
+    _, destination, run = installation
+    devices = lambda: started_node(destination).get("deploy", {}).get("resources", {}).get("reservations", {}).get("devices")
+    capabilities = lambda: started_node(destination)["environment"]["FLUXOMNI_MEDIA_NODE_CAPABILITIES"]
+    assert run(target, {"FLUXOMNI_MEDIA_NODE_CAPABILITIES": "public_egress"}).returncode == 0
+    assert not devices() and capabilities() == "public_egress"
+
+    def change(value=None):
+        upgrade = ["--capacity-upgrade", "drained"] if target == "full" else ["--capacity-upgrade", "node", "--confirm-control-plane-ready"]
+        result = run(target, arguments=upgrade + (["--gpu", value] if value else []))
+        assert result.returncode == 0, result.stdout + result.stderr
+
+    for value in ("on", None):
+        change(value)
+        assert devices()[0]["driver"] == "nvidia" and devices()[0]["capabilities"] == ["gpu"]
+        assert "video" in started_node(destination)["environment"]["NVIDIA_DRIVER_CAPABILITIES"]
+        assert capabilities() == "public_egress,gpu_transcode"
+    change("off")
+    assert not devices() and capabilities() == "public_egress"
+
+
+def test_missing_gpu_access_keeps_the_existing_install(installation):
+    _, destination, run = installation
+    assert run("media-node").returncode == 0
+    saved = {name: (destination / name).read_bytes() for name in (".env", "docker-compose.yml")}
+    upgrade = ["--capacity-upgrade", "node", "--confirm-control-plane-ready", "--gpu", "on"]
+    result = run("media-node", {"TEST_GPU_FAIL": "1"}, upgrade)
+    assert result.returncode != 0 and "NVIDIA Container Toolkit" in result.stderr
+    assert {name: (destination / name).read_bytes() for name in saved} == saved
 
 
 @pytest.mark.parametrize('value', ['0', '-1', '1.5', 'abc', '9999999999999999999999999999', '01', '1\nPRIVILEGED=true'])

@@ -246,7 +246,7 @@
         },
         {
           "source": "docs/src/getting-started/private-nodes.md",
-          "heading": "## Graphics cards"
+          "heading": "## GPU encoding"
         },
         {
           "source": "docs/src/getting-started/troubleshooting.md",

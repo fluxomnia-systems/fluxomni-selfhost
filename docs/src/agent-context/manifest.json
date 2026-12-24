@@ -2,9 +2,9 @@
   "add-media-node": {
     "path": "add-media-node.txt",
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
-    "sha256": "8e10424360c66dfff76d18ce2bad0df602d38efaa1377f7a75aa842839faf24b",
+    "sha256": "9ebfdb6548826a385d636cb80d25449def735533532e50d945ccd8eeded0d285",
     "sources": {
-      "docs/src/getting-started/private-nodes.md": "5971bea976590415c1cd357afaeece919cd90173987d34f6d17933a2ee676938",
+      "docs/src/getting-started/private-nodes.md": "e4620b8c3346dfa158d9f8da1776cf35cf2c2ffe21a448213d40b9721502f6b4",
       "docs/src/getting-started/quick-start.md": "e800e32d34b82154ea1acd2a90c6a8fff1c7150dee05fbc20bdbe25ab6b7c9cf",
       "docs/src/getting-started/troubleshooting.md": "9f9463f0bc1467464fbc86d5baadd7a3e805f676f76cae44dc1511bd0773677e",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
@@ -48,7 +48,7 @@
       "docs/src/getting-started/first-stream.md": "0e59d3b7e850f3d60ce4a26fd0fd1a6c3a8336c089a2b7135ddc2c88cccbefa6",
       "docs/src/getting-started/quick-start.md": "e800e32d34b82154ea1acd2a90c6a8fff1c7150dee05fbc20bdbe25ab6b7c9cf",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-      "install.sh": "5792e82c1758b00f09905522a56d6dbd95f086ea04b7c86582fd812f4fde893c",
+      "install.sh": "4cc43574f013965103224670b8f3b02df1768bd9a07adc1233ea778fdc9ede92",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
     },
     "version": "v26.4.1"
@@ -63,7 +63,7 @@
       "docs/src/getting-started/backup.md": "f3aff07529c0bb16a05d6296ab0ccf012346a760f85ab2ba2c57178ead61c028",
       "docs/src/getting-started/capacity-upgrades.md": "362016e9f0db755a577439c4f68022be040cced071a6367357d3f166c65bc9cf",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-      "docs/src/user-guide/fleet.md": "3c7c3afd58a17276f79d97edadf5509753dfcc61bfe5c9a239aee00466310c54",
+      "docs/src/user-guide/fleet.md": "0f4ff51d6638a3ae0b0d5c54bfc2cb7994483409366aeb2e280e98d1e2014df0",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
     },
     "version": "v26.4.1"
