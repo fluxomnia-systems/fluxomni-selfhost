@@ -18,12 +18,19 @@ Usage:
   install.sh full --capacity-upgrade initial --confirm-execution-stopped
   install.sh full --capacity-upgrade drained
   install.sh media-node --capacity-upgrade node --confirm-control-plane-ready
+  install.sh full --external-nodes <on|off>
 
 Defaults:
   - No argument installs the full single-host stack.
   - The launcher accepts FLUXOMNI_INSTALL_MODE=server or personal.
   - Unattended setup uses server for root and personal for a regular user.
   - media-node installs a standalone remote media node.
+  - The control port 50052 listens on localhost only.
+
+External media nodes:
+  - --external-nodes on opens the control port, so nodes on other machines can join.
+  - It works for a new install and for an existing one. An existing install
+    keeps its version. Stop all routes first: the control plane restarts.
 
 Existing installs:
   - Updating needs one --capacity-upgrade mode (see the capacity upgrade guide).

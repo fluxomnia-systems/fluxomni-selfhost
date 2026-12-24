@@ -21,6 +21,7 @@ on:
       - "!tests/test_cli_release.py"
       - scripts/requirements-test.txt
       - scripts/capacity-upgrade.py
+      - scripts/external-nodes.py
       - scripts/typecheck.sh
       - scripts/preparation-cgroup.py
       - scripts/verify-preparation-compose.py
@@ -45,6 +46,7 @@ on:
       - "!tests/test_cli_release.py"
       - scripts/requirements-test.txt
       - scripts/capacity-upgrade.py
+      - scripts/external-nodes.py
       - scripts/typecheck.sh
       - scripts/preparation-cgroup.py
       - scripts/verify-preparation-compose.py
@@ -70,7 +72,7 @@ jobs:
           for file in install.sh scripts/install-runtime.sh scripts/node-enrollment.sh doctor.sh; do bash -n "$file"; done
           shellcheck --severity=warning install.sh scripts/install-runtime.sh scripts/node-enrollment.sh doctor.sh
       - name: Check capacity helper
-        run: uvx ruff check scripts/capacity-upgrade.py tests/test_capacity_upgrade.py scripts/node-credentials.py tests/test_node_credentials.py
+        run: uvx ruff check scripts/external-nodes.py tests/test_external_nodes.py scripts/capacity-upgrade.py tests/test_capacity_upgrade.py scripts/node-credentials.py tests/test_node_credentials.py
       - name: Type check helpers
         run: ./scripts/typecheck.sh installer
       - name: Test fresh installs and upgrades

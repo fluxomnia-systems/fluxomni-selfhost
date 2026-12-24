@@ -53,6 +53,7 @@
   - [Reverse Proxy & TLS](getting-started/reverse-proxy.md)
   - [Fluxomni Connect](getting-started/connect.md)
   - [Private Access & Tunnels](getting-started/private-access.md)
+  - [Private Media Nodes](getting-started/private-nodes.md)
 - [Capacity Ledger Upgrades](getting-started/capacity-upgrades.md)
 - [Upgrade to 26.4.1](getting-started/upgrade-26.4.1.md)
 - [Upgrade to 26.4.0](getting-started/upgrade-26.4.0.md)

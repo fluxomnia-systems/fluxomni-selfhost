@@ -387,6 +387,15 @@ def port_check(report, host, port, label):
         report.check("warn", f"Port {port} ({label}) not checked", "Check lsof and permissions")
 
 
+def control_port_check(report, binding):
+    """Say whether media nodes on other machines can use the control port."""
+    address, _, port = binding.rpartition(":")
+    if address in ("127.0.0.1", "localhost", "[::1]"):
+        report.check("info", f"Control port {port}: localhost only", "Remote media nodes cannot connect. To allow them: install.sh full --external-nodes on")
+    else:
+        report.check("info", f"Control port {port}: open for external nodes", "Allow it in the firewall only for your nodes")
+
+
 def container_checks(install, host, report):
     folder = str(install.path)
     status, services = host.run(["docker", "compose", "config", "--services"], cwd=folder)
@@ -513,6 +522,7 @@ def doctor(install, host, out=None, environ=None):
     if not standalone:
         port_check(report, host, ports["frontend"], "Web UI")
         port_check(report, host, ports["rpc"], "Outbound control listener")
+        control_port_check(report, ports["rpc"])
     if not standalone or read("FLUXOMNI_MEDIA_NODE_PUBLIC_HOST"):
         port_check(report, host, ports["rtmp"], "RTMP Ingest")
         port_check(report, host, ports["hls"], "HLS Playback")

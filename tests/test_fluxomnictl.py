@@ -1074,3 +1074,11 @@ def test_zsh_autoload(tmp_path):
         _fluxomnictl
     """], cwd=tmp_path, check=True, capture_output=True, text=True)
     assert "--rollback" in result.stdout.splitlines()
+
+
+# @lat: [[installation#Control port report]]
+@pytest.mark.parametrize("binding,external", [("", False), ("127.0.0.1:50052", False), ("0.0.0.0:50052", True), ("50052", True)])
+def test_doctor_reports_whether_external_nodes_can_connect(tmp_path, capsys, binding, external):
+    install = doctor_install(tmp_path, extra_env=f"FLUXOMNI_CONTROL_PLANE_INTERNAL_AUTH_TOKEN=t\nFLUXOMNI_CONTROL_PLANE_RPC_PORT={binding}\n")
+    assert ctl.doctor(install, doctor_host(), environ={}) == 0
+    assert ("open for external nodes" in capsys.readouterr().out) is external

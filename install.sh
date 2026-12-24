@@ -2,15 +2,25 @@
 # Fluxomni release launcher. Keep installer code and assets on the same ref.
 set -euo pipefail
 
-arguments=("$@")
+arguments=()
 target="${FLUXOMNI_INSTALL_TARGET:-full}"
+external_nodes=""
+capacity_upgrade=0
 while [ "$#" -gt 0 ]; do
   case "$1" in
     full|media-node) target="$1" ;;
     --install-target)
       [ "$#" -ge 2 ] || { echo 'Error: --install-target requires a value.' >&2; exit 1; }
       target="$2"
+      arguments+=("$1")
       shift
+      ;;
+    --capacity-upgrade) capacity_upgrade=1 ;;
+    --external-nodes)
+      # The launcher owns this option. Release installers do not know it.
+      case "${2:-}" in on|off) external_nodes="$2" ;; *) echo 'Error: --external-nodes requires on or off.' >&2; exit 1 ;; esac
+      shift 2
+      continue
       ;;
     --help|-h)
       cat <<'USAGE'
@@ -20,12 +30,19 @@ Usage:
   install.sh full --capacity-upgrade initial --confirm-execution-stopped
   install.sh full --capacity-upgrade drained
   install.sh media-node --capacity-upgrade node --confirm-control-plane-ready
+  install.sh full --external-nodes <on|off>
 
 Defaults:
   - No argument installs the full single-host stack.
   - The launcher accepts FLUXOMNI_INSTALL_MODE=server or personal.
   - Unattended setup uses server for root and personal for a regular user.
   - media-node installs a standalone remote media node.
+  - The control port 50052 listens on localhost only.
+
+External media nodes:
+  - --external-nodes on opens the control port, so nodes on other machines can join.
+  - It works for a new install and for an existing one. An existing install
+    keeps its version. Stop all routes first: the control plane restarts.
 
 Existing installs:
   - Updating needs one --capacity-upgrade mode (see the capacity upgrade guide).
@@ -37,9 +54,14 @@ USAGE
       exit 0
       ;;
   esac
+  arguments+=("$1")
   shift
 done
 case "$target" in full|media-node) ;; *) echo 'Error: unsupported install target.' >&2; exit 1 ;; esac
+if [ -n "$external_nodes" ]; then
+  [ "$target" = full ] || { echo 'Error: --external-nodes belongs to the full install, not to a media node.' >&2; exit 1; }
+  [ "$capacity_upgrade" = 0 ] || { echo 'Error: run --external-nodes and --capacity-upgrade as separate commands.' >&2; exit 1; }
+fi
 
 home_dir="${HOME:-}"
 if [ -z "$home_dir" ]; then
@@ -154,6 +176,43 @@ case "$mode" in
   '') [ -n "$install_dir" ] && [ -f "$install_dir/.env" ] || fail 'No install mode selected.' ;;
   *) fail 'Choose server or personal.' ;;
 esac
+
+# Change only the control port of an existing install. The version stays the same.
+# @lat: [[installation#External media nodes]]
+change_external_nodes() {
+  local source="${FLUXOMNI_REPO_RAW:-$raw_root/${FLUXOMNI_SELFHOST_REF:-main}}" file
+  local -a docker_command=(docker)
+  command -v python3 >/dev/null 2>&1 || fail 'python3 is required.'
+  command -v openssl >/dev/null 2>&1 || fail 'openssl is required.'
+  if ! docker info >/dev/null 2>&1; then
+    # A personal install can need sudo for Docker, same as in the runtime installer.
+    command -v sudo >/dev/null 2>&1 && sudo docker info >/dev/null 2>&1 || fail 'Docker is not running or this user cannot use it.'
+    docker_command=(sudo docker)
+  fi
+  for file in external-nodes.py capacity-upgrade.py; do
+    curl -fsSL "$source/scripts/$file" -o "$temporary/$file" || fail "cannot download $file. No files were changed."
+  done
+  (cd "$install_dir" && python3 -I "$temporary/external-nodes.py" "$external_nodes" --capacity-helper "$temporary/capacity-upgrade.py" --docker "${docker_command[@]}")
+}
+
+if [ -n "$external_nodes" ]; then
+  if [ -f "$install_dir/.env" ] && [ ! -e "$install_dir/.install-pending" ]; then
+    change_external_nodes || exit 1
+    exit 0
+  fi
+  # A new install saves this setting. The certificate is created for FLUXOMNI_PUBLIC_HOST.
+  control_port="${FLUXOMNI_CONTROL_PLANE_RPC_PORT:-50052}"
+  control_port="${control_port##*:}"
+  if [ "$external_nodes" = on ]; then
+    case "${FLUXOMNI_PUBLIC_HOST:-}" in
+      127.0.0.1|localhost|::1) fail 'Set FLUXOMNI_PUBLIC_HOST to an address the nodes can reach.' ;;
+    esac
+    export FLUXOMNI_CONTROL_PLANE_RPC_PORT="0.0.0.0:$control_port"
+    echo "External media nodes are on. Allow TCP port $control_port in your firewall for your nodes."
+  else
+    export FLUXOMNI_CONTROL_PLANE_RPC_PORT="127.0.0.1:$control_port"
+  fi
+fi
 
 prepare_server() {
   local path entry uid gid shell comment home login
@@ -286,7 +345,7 @@ export FLUXOMNI_VERSION="$version"
 export FLUXOMNI_DIR="$install_dir"
 if [ -n "$ref" ]; then export FLUXOMNI_SELFHOST_REF="$ref"; fi
 # Keep historical installers from overwriting the independently installed tool.
-FLUXOMNI_CTL_BIN_DIR="$temporary/legacy-bin" bash "$temporary/install.sh" "${arguments[@]}"
+FLUXOMNI_CTL_BIN_DIR="$temporary/legacy-bin" bash "$temporary/install.sh" ${arguments[@]+"${arguments[@]}"}
 tool_bin="$home_dir/.local/bin"
 if [ "$(id -u)" = 0 ]; then tool_bin=/usr/local/bin; fi
 tool_bin="${FLUXOMNI_CTL_BIN_DIR:-$tool_bin}"

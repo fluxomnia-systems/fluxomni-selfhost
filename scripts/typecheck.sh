@@ -2,7 +2,7 @@
 # Type check the Python helpers and their tests with ty, using the test requirements.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-installer=(scripts/capacity-upgrade.py tests/test_capacity_upgrade.py scripts/node-credentials.py tests/test_node_credentials.py)
+installer=(scripts/external-nodes.py tests/test_external_nodes.py scripts/capacity-upgrade.py tests/test_capacity_upgrade.py scripts/node-credentials.py tests/test_node_credentials.py)
 cli=(scripts/fluxomnictl.py scripts/cli_*.py tests/test_fluxomnictl.py tests/test_cli_release.py)
 case "${1:-all}" in
   cli) set -- "${cli[@]}" ;;
