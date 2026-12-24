@@ -25,15 +25,38 @@ The node must run the same release as the control plane. In v26.4.1, select that
 | Preview in the browser | No. The control plane cannot fetch media from the node. |
 | Playing and downloading recordings | No. The files stay on the node. |
 | Output to another route on the same node | Yes. |
-| Output to another route on a different node | Only when the receiving node has a private forwarding address that the sending node can reach. |
+| Output to another route on a different node | Yes, when the receiving node has an open [Node forwarding port](#node-forwarding-port). |
 
 Preview, recordings and HTTP media relays need a media HTTP host that the control plane can reach, for example through a VPN. See [Private Access](private-access.md).
 
 In v26.4.1, automatic placement can put a live publishing route on a private node. Pin such routes to a public node. Later releases do this check themselves.
 
+## Node forwarding port
+
+> This feature is in the `edge` build. Stable releases up to 26.4.1 do not have it.
+
+With this port, a private node sends a route directly to a route on a public node. You do not need a VPN and do not copy a publish key.
+
+1. On the **receiving** node, choose a free TCP port, for example 8005. Add this setting to its install or upgrade command, before `bash`:
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/fluxomnia-systems/fluxomni-selfhost/main/install.sh | FLUXOMNI_MEDIA_NODE_FORWARDING_PORT=8005 bash -s -- media-node --capacity-upgrade node --confirm-control-plane-ready
+   ```
+
+2. Allow this TCP port in the firewall of your provider.
+3. Pin the processing route to the private node and the receiving route to the public node. In the processing route, add an output to the receiving route.
+
+The port is closed by default. The installer saves your choice. Use `FLUXOMNI_MEDIA_NODE_FORWARDING_PORT=off` in the same command to close it.
+
+The receiving node gives its public media host as the address, so `FLUXOMNI_MEDIA_NODE_PUBLIC_HOST` must be a public IP address or a DNS name that points to the node. The port accepts only encrypted connections from a sender that the control plane prepared. Other connections are closed before any media is read.
+
+To use a VPN address instead, set `FLUXOMNI_FORWARDING_PRIVATE_IP` on the receiving node to its private or VPN address, for example the Tailscale address from `100.64.0.0/10`. The node never picks such an address by itself. All senders then use this address and must reach it.
+
+Two private nodes still need a VPN or a shared private network.
+
 ## Send processed media to other routes
 
-You can process a playlist on a private node and distribute the result from a public node:
+With a publish key, you can also do this in stable releases. You can process a playlist on a private node and distribute the result from a public node:
 
 1. Create a receiving route with a publisher source and pin it to the public node.
 2. Create the processing route and pin it to the private node.

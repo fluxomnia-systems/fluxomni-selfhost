@@ -38,6 +38,10 @@ GPU encoding:
   - Install the NVIDIA driver and the NVIDIA Container Toolkit first.
   - For an existing install add it to the upgrade command.
 
+Node forwarding port:
+  - FLUXOMNI_MEDIA_NODE_FORWARDING_PORT=<port> opens one TCP port that receives
+    routes from other media nodes. It is closed by default; "off" closes it.
+
 Existing installs:
   - Updating needs one --capacity-upgrade mode (see the capacity upgrade guide).
   - Check preparation host requirements with: fluxomnictl preparation check
@@ -185,6 +189,9 @@ REQUESTED_MEDIA_NODE_LABELS="${FLUXOMNI_MEDIA_NODE_LABELS:-}"
 REQUESTED_MEDIA_NODE_ZONE="${FLUXOMNI_MEDIA_NODE_ZONE:-}"
 REQUESTED_MEDIA_NODE_CAPABILITIES="${FLUXOMNI_MEDIA_NODE_CAPABILITIES:-}"
 REQUESTED_MEDIA_NODE_PRIVATE_NETWORK_ONLY="${FLUXOMNI_MEDIA_NODE_PRIVATE_NETWORK_ONLY:-}"
+# "set" keeps an explicit empty value apart from no request.
+REQUESTED_MEDIA_NODE_FORWARDING="${FLUXOMNI_MEDIA_NODE_FORWARDING_PORT+set}"
+REQUESTED_FORWARDING_PRIVATE_IP="${FLUXOMNI_FORWARDING_PRIVATE_IP+set}"
 REQUESTED_CONTROL_PLANE_DATA_DIR="${FLUXOMNI_CONTROL_PLANE_DATA_DIR:-}"
 REQUESTED_MEDIA_NODE_DATA_DIR="${FLUXOMNI_MEDIA_NODE_DATA_DIR:-}"
 REQUESTED_FRONTEND_CONTAINER_NAME="${FLUXOMNI_FRONTEND_CONTAINER_NAME:-}"
@@ -390,6 +397,8 @@ configure_firewall() {
       fi
       ;;
   esac
+
+  if [ -n "$MEDIA_NODE_FORWARDING_PORT" ]; then tcp_ports+=("$MEDIA_NODE_FORWARDING_PORT"); fi
 
   ips="$(split_allowed_ips "$ALLOWED_IPS")"
 
@@ -991,7 +1000,7 @@ preflight_preparation_host() {
 begin_config_transaction() {
   INSTALL_BACKUP="$(mktemp -d)"
   INSTALL_CONFIG_COMMITTED=0
-  INSTALL_MANAGED_FILES=(node-credentials.py node-enrollment.sh auto-https.sh Caddyfile.auto-https docker-compose.https.yml compose.node-media.yml .install-pending docker-compose.yml compose.release.yml compose.defaults.yml .env .env.example doctor.sh docker-compose.preparation-cgroup.yml docker-compose.gpu.yml preparation-cgroup.py verify-preparation-compose.py docker-compose.object-storage.yml compose.external-s3.yml scripts/object-storage.py)
+  INSTALL_MANAGED_FILES=(node-credentials.py node-enrollment.sh auto-https.sh Caddyfile.auto-https docker-compose.https.yml compose.node-media.yml compose.node-forwarding.yml .install-pending docker-compose.yml compose.release.yml compose.defaults.yml .env .env.example doctor.sh docker-compose.preparation-cgroup.yml docker-compose.gpu.yml preparation-cgroup.py verify-preparation-compose.py docker-compose.object-storage.yml compose.external-s3.yml scripts/object-storage.py)
   if [ "$FLUXOMNI_INSTALL_TARGET" = full ] &&
      { [ -f "${FLUXOMNI_DIR}/compose.installer-connect.yml" ] ||
        [ -n "${FLUXOMNI_CONNECT_GATEWAY_KEY_ID:-}${FLUXOMNI_CONNECT_GATEWAY_PUBLIC_KEY:-}" ]; }; then
@@ -1248,6 +1257,38 @@ write_gpu_config() {
   fi
   upsert_env_value "$ENV_FILE" FLUXOMNI_MEDIA_NODE_GPU "$enabled"
   upsert_env_value "$ENV_FILE" FLUXOMNI_MEDIA_NODE_CAPABILITIES "$capabilities"
+}
+
+# Save the Node forwarding port and publish it. Without a port nothing is published.
+# @lat: [[installation#Node forwarding port]]
+write_forwarding_config() {
+  local port="${FLUXOMNI_MEDIA_NODE_FORWARDING_PORT:-}" private_ip="${FLUXOMNI_FORWARDING_PRIVATE_IP:-}"
+  local overlay="${FLUXOMNI_DIR}/compose.node-forwarding.yml"
+  # Compose and later steps must read the saved values.
+  unset FLUXOMNI_MEDIA_NODE_FORWARDING_PORT FLUXOMNI_FORWARDING_PRIVATE_IP
+  [ -n "$REQUESTED_FORWARDING_PRIVATE_IP" ] || private_ip="$(read_env_file_value FLUXOMNI_FORWARDING_PRIVATE_IP "$ENV_FILE")"
+  [ -n "$REQUESTED_MEDIA_NODE_FORWARDING" ] || port="$(read_env_file_value FLUXOMNI_MEDIA_NODE_FORWARDING_PORT "$ENV_FILE")"
+  [ "$port" != off ] || port=""
+  MEDIA_NODE_FORWARDING_PORT="$port"
+  if [ -n "$port" ]; then
+    if ! [[ "$port" =~ ^[1-9][0-9]{0,4}$ ]] || [ "$port" -gt 65535 ]; then
+      echo 'Error: FLUXOMNI_MEDIA_NODE_FORWARDING_PORT (Node forwarding port) must be a port from 1 to 65535, or off.' >&2
+      return 1
+    fi
+    if [ -z "$MEDIA_NODE_PUBLIC_HOST_DEFAULT" ] && [ -z "$private_ip" ]; then
+      echo 'Error: the Node forwarding port needs FLUXOMNI_MEDIA_NODE_PUBLIC_HOST, the address that other nodes can reach.' >&2
+      return 1
+    fi
+    # The node advertises this port, so host and container use the same number.
+    printf 'services:\n  media-node:\n    ports:\n      - "%s:%s"\n' "$port" "$port" > "$overlay"
+    printf '      - compose.node-forwarding.yml\n' >> "${FLUXOMNI_DIR}/docker-compose.yml"
+  else
+    rm -f "$overlay"
+  fi
+  upsert_env_value "$ENV_FILE" FLUXOMNI_MEDIA_NODE_FORWARDING_PORT "$port"
+  if [ -n "$private_ip" ] || [ -n "$REQUESTED_FORWARDING_PRIVATE_IP" ]; then
+    upsert_env_value "$ENV_FILE" FLUXOMNI_FORWARDING_PRIVATE_IP "$private_ip"
+  fi
 }
 
 # Ask the driver from a container without data. This runs before the new configuration is final.
@@ -2163,6 +2204,7 @@ upsert_env_value "$ENV_FILE" FLUXOMNI_RUNTIME_UID "$runtime_uid"
 upsert_env_value "$ENV_FILE" FLUXOMNI_RUNTIME_GID "$runtime_gid"
 write_preparation_config
 write_gpu_config || exit 1
+write_forwarding_config || exit 1
 configure_object_storage || exit 1
 if [ "$FLUXOMNI_INSTALL_TARGET" = media-node ]; then
   {
