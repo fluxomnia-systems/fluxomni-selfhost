@@ -34,7 +34,7 @@ export async function addCallout(
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
       const framePad = 4;
-      const gap = 34;
+      let gap = 34;
       const margin = 12;
       const frame = {
         left: box.x - framePad,
@@ -94,13 +94,59 @@ export async function addCallout(
         top: 'bottom',
         bottom: 'top',
       };
-      const order: Side[] = [side, opposite[side], 'top', 'bottom', 'left', 'right'];
-      const chosen = order.find((where) => fits(place(where)));
+      const order: Side[] = [...new Set<Side>([side, opposite[side], 'top', 'bottom', 'left', 'right'])];
+
+      // Counts the sample points of the label that lie on text, pictures or controls.
+      // The layer does not take pointer events, so `elementFromPoint` sees the page under it.
+      const busyAt = (x: number, y: number) => {
+        const element = document.elementFromPoint(x, y);
+        if (!element) return false;
+        if (element.closest('button,a,input,select,textarea,img,video,canvas,svg,[role="button"]')) {
+          return true;
+        }
+        for (const node of Array.from(element.childNodes)) {
+          if (node.nodeType !== Node.TEXT_NODE || !node.textContent?.trim()) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          for (const rect of Array.from(range.getClientRects())) {
+            if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) return true;
+          }
+        }
+        return false;
+      };
+      const covered = (spot: { x: number; y: number }) => {
+        let count = 0;
+        for (let column = 0; column <= 6; column += 1) {
+          for (let row = 0; row <= 3; row += 1) {
+            if (busyAt(spot.x + (bubbleWidth * column) / 6, spot.y + (bubbleHeight * row) / 3)) count += 1;
+          }
+        }
+        return count;
+      };
+
+      // Take the first place that covers nothing. If every place covers something, take the one that covers least.
+      let chosen: Side | undefined;
+      let chosenSpot: { x: number; y: number } | undefined;
+      let chosenCovered = Infinity;
+      for (const tryGap of [18, 34, 64]) {
+        gap = tryGap;
+        for (const where of order) {
+          const candidate = place(where);
+          if (!fits(candidate)) continue;
+          const count = covered(candidate);
+          if (count < chosenCovered) {
+            chosen = where;
+            chosenSpot = candidate;
+            chosenCovered = count;
+          }
+        }
+        if (chosenCovered === 0) break;
+      }
 
       let arrow = '';
       let spot: { x: number; y: number };
-      if (chosen) {
-        spot = place(chosen);
+      if (chosen && chosenSpot) {
+        spot = chosenSpot;
         // The arrow goes from the label edge to the frame edge and stops there.
         const midX = Math.max(frame.left + 8, Math.min(frame.right - 8, spot.x + bubbleWidth / 2));
         const midY = Math.max(frame.top + 8, Math.min(frame.bottom - 8, spot.y + bubbleHeight / 2));

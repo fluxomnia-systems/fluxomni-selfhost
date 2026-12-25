@@ -94,7 +94,7 @@ test('v2642-overview.webm — Signal, Signal look, System health and Color theme
     await holdCallout(page, main.getByRole('heading', { name: /^Main Broadcast/ }).first(), 'A live route shows its picture', 'bottom', 2400);
     if (outputsLive) {
       await holdCallout(page, main.getByText('YouTube', { exact: true }).first(), 'One line for each platform', 'right', 2400);
-      await holdCallout(page, main.getByText(/2\/2 live/).first(), 'Measured bitrate', 'right', 2400);
+      await holdCallout(page, main.getByText(/Mbps/).first(), 'Measured bitrate', 'right', 2400);
       await holdCallout(page, main.getByText(/1\/2 live/).last(), 'One Twitch output does not send', 'right', 2800);
     }
     await holdCallout(page, main.getByText(/output not sending/).first(), 'This route waits for its source', 'bottom', 2200);

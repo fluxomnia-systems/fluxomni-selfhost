@@ -92,7 +92,8 @@ export async function startSignalScenario(
   const container = process.env.FLUXOMNI_CAPTURE_MEDIA_NODE_CONTAINER?.trim();
   const routesPlan = plan(prefix);
   const hosts = [...new Set(routesPlan.flatMap((route) => route.outputs.map((output) => output.host)))];
-  const outputsLive = container ? pointHostsAtThisMachine(container, hosts) : false;
+  const receiverAddress = container ? pointHostsAtThisMachine(container, hosts) : undefined;
+  let outputsLive = Boolean(receiverAddress);
 
   const routes: SeededRoute[] = [];
   const children: ChildProcess[] = [];
@@ -114,22 +115,31 @@ export async function startSignalScenario(
           dst: `rtmp://${output.host}:${port}/live/${prefix}`,
           label: output.label,
         });
-        if (!outputsLive || !planned.live) continue;
-        if (output.received !== false) children.push(startReceiver(port, prefix));
+        if (!receiverAddress || !planned.live) continue;
+        if (output.received !== false) children.push(track(startReceiver(receiverAddress, port, prefix)));
         toEnable.push({ id, routeId: route.id });
       }
     }
 
-    for (const planned of routesPlan.filter((route) => route.live)) {
-      const publisher = startRtmpPublisher(await waitForPublishUrlFromApi(planned.label));
-      children.push(publisher);
-      await waitForRouteLive(planned.label);
+    try {
+      for (const planned of routesPlan.filter((route) => route.live)) {
+        const publisher = startRtmpPublisher(await waitForPublishUrlFromApi(planned.label));
+        children.push(track(publisher));
+        await waitForRouteLive(planned.label);
+      }
+    } catch (error) {
+      // No FFmpeg, or the RTMP port is closed. The pictures are still useful without a live stream.
+      console.warn(`The routes are not on air: ${error instanceof Error ? error.message : error}`);
+      stop();
+      outputsLive = false;
     }
-    for (const output of toEnable) {
-      await requestGraphql(api, ENABLE_OUTPUT, output);
+    if (outputsLive) {
+      for (const output of toEnable) {
+        await requestGraphql(api, ENABLE_OUTPUT, output);
+      }
+      // Give the outputs time to connect and report their first bitrate.
+      await new Promise((resolveWait) => setTimeout(resolveWait, 20_000));
     }
-    // Give the outputs time to connect and report their first bitrate.
-    if (toEnable.length) await new Promise((resolveWait) => setTimeout(resolveWait, 20_000));
   } catch (error) {
     stop();
     throw error;
@@ -140,48 +150,73 @@ export async function startSignalScenario(
 
 /**
  * Adds the platform host names to `/etc/hosts` of the media node container.
- * They point at the Docker gateway, which is this machine. Returns false when
- * Docker cannot do it, so the caller leaves the outputs disabled.
+ * They point at the Docker gateway, which is this machine. Returns the gateway
+ * address. Returns undefined when Docker or FFmpeg cannot do the job, so the
+ * caller leaves the outputs disabled.
  */
-function pointHostsAtThisMachine(container: string, hosts: string[]): boolean {
+function pointHostsAtThisMachine(container: string, hosts: string[]): string | undefined {
+  if (spawnSync('ffmpeg', ['-version'], { stdio: 'ignore', timeout: 10_000 }).status !== 0) {
+    console.warn('Outputs stay disabled: ffmpeg is not installed on this machine.');
+    return undefined;
+  }
   const gateway = spawnSync(
     'docker',
     ['inspect', container, '--format', '{{range .NetworkSettings.Networks}}{{.Gateway}} {{end}}'],
-    { encoding: 'utf8' },
+    { encoding: 'utf8', timeout: 20_000 },
   );
   const address = gateway.stdout?.trim().split(/\s+/)[0];
   if (gateway.status !== 0 || !address) {
     console.warn(`Outputs stay disabled: no gateway address for container "${container}".`);
-    return false;
+    return undefined;
   }
   const script = hosts
     .map((host) => `grep -q " ${host}$" /etc/hosts || echo "${address} ${host}" >> /etc/hosts`)
     .join('; ');
   const result = spawnSync('docker', ['exec', '-u', '0', container, 'sh', '-c', script], {
     encoding: 'utf8',
+    timeout: 20_000,
   });
   if (result.status !== 0) {
-    console.warn(`Outputs stay disabled: ${result.stderr.trim()}`);
-    return false;
+    console.warn(`Outputs stay disabled: ${result.stderr?.trim() ?? 'docker exec failed'}`);
+    return undefined;
   }
-  return true;
+  return address;
+}
+
+/** Children of every scenario in this process. They are stopped when the process ends. */
+const running = new Set<ChildProcess>();
+const receivers = new WeakSet<ChildProcess>();
+
+function track(child: ChildProcess): ChildProcess {
+  running.add(child);
+  return child;
+}
+
+// A hook timeout or Ctrl+C skips `stop()`. Do not leave receivers on their ports.
+process.once('exit', () => {
+  for (const child of running) stopChild(child);
+});
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.once(signal, () => process.exit(1));
 }
 
 /** One local receiver. It takes the stream and drops it. It listens again after a disconnect. */
-function startReceiver(port: number, key: string): ChildProcess {
+function startReceiver(address: string, port: number, key: string): ChildProcess {
   const command =
     `while true; do ffmpeg -hide_banner -loglevel error -listen 1 ` +
-    `-i rtmp://0.0.0.0:${port}/live/${key} -f null - ; sleep 0.3; done`;
+    `-i rtmp://${address}:${port}/live/${key} -f null - ; sleep 0.3; done`;
   const child = spawn('sh', ['-c', command], { detached: true, stdio: 'ignore' });
   child.once('error', (error) => {
     console.error(`FFmpeg receiver did not start: ${error.message}`);
   });
+  receivers.add(child);
   return child;
 }
 
 function stopChild(child: ChildProcess) {
+  running.delete(child);
   if (child.killed) return;
-  if (child.spawnargs[0] === 'sh' && child.pid) {
+  if (receivers.has(child) && child.pid) {
     // The receiver runs a shell loop. Stop the whole process group.
     try {
       process.kill(-child.pid, 'SIGTERM');

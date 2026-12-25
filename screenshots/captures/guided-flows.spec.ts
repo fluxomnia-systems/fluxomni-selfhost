@@ -303,7 +303,6 @@ test.describe('Create Route flow', () => {
       await expect(page.getByTestId('route-connection-address')).toBeVisible({
         timeout: 20_000,
       });
-      // No callout here: the dialog is in the top layer and would cover it.
       await capture(page, 'create-route-4-connection');
       await closeRouteCreatedDialog(page);
     }
