@@ -115,9 +115,15 @@ Add live backups and a file fallback later on the route page, in the **Sources**
 
    ![The Create Route dialog with route identity filled in](../images/user-guide/flows/create-route-3-identity.jpg)
 
-4. Confirm that the created route appears. The picture shows it in the **Expanded** view.
+4. Read the **Route created** dialog. It shows the **Publish address** and the **Stream key** for your encoder, each with a copy button. The key stays hidden until you select **Show key**. Select **Done** to close it.
 
-   ![The newly created route after the Create Route flow completes](../images/user-guide/flows/create-route-4-created.jpg)
+   ![The Route created dialog with the publish address and the hidden stream key](../images/user-guide/flows/create-route-4-connection.jpg)
+
+5. Confirm that the created route appears. The picture shows it in the **Expanded** view.
+
+   ![The newly created route after the Create Route flow completes](../images/user-guide/flows/create-route-5-created.jpg)
+
+You can copy the same values later from the route actions or from the **Sources** panel of the route page.
 
 ## Route Workspace
 

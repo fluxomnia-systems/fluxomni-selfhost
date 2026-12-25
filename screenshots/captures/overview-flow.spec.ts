@@ -13,7 +13,7 @@ import {
   waitForRouteId,
   waitForRouteLive,
 } from '../helpers/publisher';
-import { waitForAppReady } from '../helpers/readiness';
+import { closeRouteCreatedDialog, waitForAppReady } from '../helpers/readiness';
 import { cleanupSeededRoutes } from '../helpers/seed';
 import { saveRecordedVideo } from '../helpers/video';
 
@@ -80,6 +80,7 @@ test.describe('Overview video', () => {
       const submitButton = getCreateRouteSubmit(dialog);
       await holdCallout(page, submitButton, 'Save route', 'left', 700);
       await smoothClick(page, submitButton);
+      await closeRouteCreatedDialog(page, 2_000);
       await expect(dialog).toBeHidden({ timeout: 10_000 });
 
       const routeId = await waitForRouteId(ROUTE_LABEL);

@@ -107,3 +107,24 @@ export async function waitForMonitorPlaying(page: Page, timeoutMs = 30_000) {
     await page.waitForTimeout(500);
   }
 }
+
+/**
+ * After a route is created, newer builds show a "Route created" dialog with
+ * the publish address and the stream key. Older builds return to the list.
+ * Returns true when the dialog is on the page.
+ */
+export async function routeCreatedDialogShown(page: Page, timeoutMs = 4_000) {
+  return page
+    .getByTestId('route-connection-dialog')
+    .waitFor({ state: 'visible', timeout: timeoutMs })
+    .then(() => true)
+    .catch(() => false);
+}
+
+/** Closes the "Route created" dialog when the build has it. */
+export async function closeRouteCreatedDialog(page: Page, holdMs = 0) {
+  if (!(await routeCreatedDialogShown(page))) return;
+  if (holdMs > 0) await page.waitForTimeout(holdMs);
+  await page.getByTestId('route-connection-done').click();
+  await page.getByTestId('route-connection-dialog').waitFor({ state: 'hidden' });
+}

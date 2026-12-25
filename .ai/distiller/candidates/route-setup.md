@@ -4,9 +4,9 @@
   "sources": {
     "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
     "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
-    "docs/src/getting-started/first-stream.md": "8e044acd776ecb43ce8367731cd777ccfa7d7418d460b010eadfbbb6a5742482",
+    "docs/src/getting-started/first-stream.md": "7d57f68ce05878e0022a5873cc4e82eac867a8d18a20e34d873ef9506a6a3b9a",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-    "docs/src/user-guide/routes.md": "076d125f793de878d2a540dc8f422686a647f1157d843158e1fea6f5024affd0",
+    "docs/src/user-guide/routes.md": "60196d312a55cf388e431e93d41d57a510e4d57b9f43a9c04c0a03501baaf7e8",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {
@@ -71,7 +71,11 @@ Source: docs/src/user-guide/routes.md
 
 3. Submit the form with **Create route**.
 
-4. Confirm that the created route appears. The picture shows it in the **Expanded** view.
+4. Read the **Route created** dialog. It shows the **Publish address** and the **Stream key** for your encoder, each with a copy button. The key stays hidden until you select **Show key**. Select **Done** to close it.
+
+5. Confirm that the created route appears. The picture shows it in the **Expanded** view.
+
+You can copy the same values later from the route actions or from the **Sources** panel of the route page.
 
 Source: docs/src/user-guide/routes.md
 

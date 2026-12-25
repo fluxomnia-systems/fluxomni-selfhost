@@ -13,7 +13,11 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 import { createAuthenticatedApi } from '../helpers/auth';
 import { captureUnavailableReason, gateCapture, skipIfCaptureUnavailable } from '../helpers/instance';
-import { waitForAppReady } from '../helpers/readiness';
+import {
+  closeRouteCreatedDialog,
+  routeCreatedDialogShown,
+  waitForAppReady,
+} from '../helpers/readiness';
 import { cleanupSeededRoutes, createRoute } from '../helpers/seed';
 import { saveRecordedVideo } from '../helpers/video';
 
@@ -24,7 +28,8 @@ import { saveRecordedVideo } from '../helpers/video';
  *   create-route-1-open.jpg
  *   create-route-2-dialog.jpg
  *   create-route-3-identity.jpg
- *   create-route-4-created.jpg
+ *   create-route-4-connection.jpg
+ *   create-route-5-created.jpg
  *   add-output-1-workspace.jpg
  *   add-output-2-dialog.jpg
  *   add-output-3-connection.jpg
@@ -410,12 +415,18 @@ test.describe('Create Route flow', () => {
       // Wait for navigation or dialog close
       await page.waitForTimeout(2000);
     }
+    // Step 4: the "Route created" dialog, on builds that have it.
+    if (await routeCreatedDialogShown(page)) {
+      // No callout here: the dialog is in the top layer and would cover it.
+      await capture(page, 'create-route-4-connection');
+      await closeRouteCreatedDialog(page);
+    }
     await selectExpandedView(page);
     const routeCard = page.getByText(`Main Broadcast ${SEED_PREFIX}`).first();
     await routeCard.waitFor({ timeout: 10_000 });
     await captureWithCallout(
       page,
-      'create-route-4-created',
+      'create-route-5-created',
       routeCard,
       'Created route in Expanded view',
       'right',
@@ -535,6 +546,7 @@ test.describe('Guided videos', () => {
     const submitButton = getCreateRouteSubmit(dialog);
     await holdCallout(page, submitButton, 'Save route', 'left');
     await smoothClick(page, submitButton);
+    await closeRouteCreatedDialog(page, 2_000);
     await expect(dialog).toBeHidden({ timeout: 10_000 });
     await selectExpandedView(page);
     const routeLabel = page.getByText(`Main Broadcast ${SEED_PREFIX}`).first();

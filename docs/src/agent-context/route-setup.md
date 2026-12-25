@@ -25,7 +25,11 @@ Source: docs/src/user-guide/routes.md
 
 3. Submit the form with **Create route**.
 
-4. Confirm that the created route appears. The picture shows it in the **Expanded** view.
+4. Read the **Route created** dialog. It shows the **Publish address** and the **Stream key** for your encoder, each with a copy button. The key stays hidden until you select **Show key**. Select **Done** to close it.
+
+5. Confirm that the created route appears. The picture shows it in the **Expanded** view.
+
+You can copy the same values later from the route actions or from the **Sources** panel of the route page.
 
 Source: docs/src/user-guide/routes.md
 

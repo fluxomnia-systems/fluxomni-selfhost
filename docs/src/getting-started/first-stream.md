@@ -27,7 +27,11 @@ The first saved user becomes an Admin and enables named-user sign-in. Keep the c
 
 ![The Create Route dialog](../images/user-guide/create-route.jpg)
 
-After Fluxomni assigns the route to its media node, open the route page. In **Sources**, use the copy control beside the primary source to copy the generated RTMP publish address.
+Fluxomni then shows the **Route created** dialog with the **Publish address** and the **Stream key**. The key stays hidden until you select **Show key**. Use **Copy address** and **Copy key** to take the values to your encoder, then select **Done**.
+
+![The Route created dialog](../images/user-guide/flows/create-route-4-connection.jpg)
+
+To copy the values later, open the route page. In **Sources**, use the copy control beside the primary source.
 
 ## Publish from OBS
 

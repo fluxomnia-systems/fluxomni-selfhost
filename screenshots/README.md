@@ -71,7 +71,8 @@ These step-by-step walkthrough images are written to `docs/src/images/user-guide
 - `create-route-1-open.jpg`
 - `create-route-2-dialog.jpg`
 - `create-route-3-identity.jpg`
-- `create-route-4-created.jpg`
+- `create-route-4-connection.jpg` (only on builds with the Route created dialog)
+- `create-route-5-created.jpg`
 - `add-output-1-workspace.jpg`
 - `add-output-2-dialog.jpg`
 - `add-output-3-connection.jpg`
