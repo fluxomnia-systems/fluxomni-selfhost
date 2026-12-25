@@ -4,7 +4,7 @@
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
     "sha256": "dceeafc99ff84e6d679bf549ae9fe16ad027508e697bfc715f52601fab37a5d8",
     "sources": {
-      "docs/src/getting-started/private-nodes.md": "b35a0b8a4cf7f7aaf8b22b052c410a88ae8e37d906c60ffc92037806c8d7ee91",
+      "docs/src/getting-started/private-nodes.md": "cca89a3adcbdaea881fa879e3543a5fdce374bd4b7c872933800960208220d49",
       "docs/src/getting-started/quick-start.md": "3cc01673dd788c68ce1b4a32ad83f7dd3acedd68cda1b0099e807750448b52ea",
       "docs/src/getting-started/troubleshooting.md": "7df7a6e9b44ca66ebaf6b2163eeb6d2b0664264496a51987e7e9806dc20fed0f",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",

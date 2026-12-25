@@ -122,7 +122,7 @@ The channel plays files all day. The GPU computer at home or in the office makes
 3. Add the TikTok and Instagram outputs. They start in **Portrait Fit**, so the GPU encodes them. The node sends them directly to the platforms.
 4. Add the horizontal outputs with **Original** framing. They copy the video and do not use the GPU.
 
-The upload of the private network carries every output. Count about the stream bitrate for each one.
+The upload of the private network carries every output. Count about the stream bitrate for each Original output and about 3 Mbit/s for each vertical one.
 
 ### Encode at home, distribute from a public node
 
@@ -130,7 +130,7 @@ The private network has a small upload, or you want a fallback when it stops.
 
 1. Follow [Send processed media to other routes](#send-processed-media-to-other-routes). Create one receiving route for the horizontal channel and one for the vertical channel.
 2. For the vertical channel, set **Portrait Fit** on the Custom output of the processing route. Then the GPU of the private node encodes it once.
-3. Put the platform outputs on the receiving routes with **Original** framing. The public node only copies the video, so a small server is enough.
+3. Put the platform outputs on the receiving routes with **Original** framing. TikTok and Instagram outputs start in Portrait Fit, so change them to Original on the vertical route. The public node then only copies the video, so a small server is enough.
 
 The private network then uploads one horizontal and one vertical copy. The public node sends them to every platform. When the private node stops, the receiving routes play their file fallback.
 
@@ -140,7 +140,7 @@ A camera encoder or a media server in the same network gives the stream at a URL
 
 1. Create a route that pulls the source from this URL and pin it to the private GPU node.
 2. Add the outputs as in one of the two setups above.
-3. Watch the route in the Monitor. It shows **Via server**, because the picture comes through the control plane.
+3. Watch the route in the Monitor. While it plays, it shows **Via server**, because the picture comes through the control plane.
 
 OBS or another encoder cannot publish to a private node. When the source can only publish, send it to a route on a public node. Vertical outputs of that route are encoded on the public node.
 
