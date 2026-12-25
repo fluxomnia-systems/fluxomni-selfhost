@@ -45,7 +45,11 @@ Choose a guide for your task:
 
 26.4.2 is the next release. Until it is out, the `edge` build has its changes, and the guides on this site describe them:
 
-- a new design with a side menu, **System health**, color themes and the **Signal** view of routes and of one route;
+<video controls muted playsinline width="100%">
+  <source src="videos/user-guide/v2642-overview.webm" type="video/webm">
+</video>
+
+- a new design with a side menu, **System health**, color themes and the **Signal** view of routes and of one route. The **Signal look** switch puts Signal on every page;
 - a **Route created** dialog with the publish address, and a new **Add output** dialog;
 - live Monitor video, output preview and recordings for routes on private nodes;
 - the **Private node** choice in Add Node, the node forwarding port and GPU encoding. See [Private Media Nodes](getting-started/private-nodes.md).

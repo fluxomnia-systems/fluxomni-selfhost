@@ -26,7 +26,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
  *   docs/src/videos/user-guide/v2642-overview.webm   (README.md, user-guide/overview.md)
  *
  * The video shows the new design, System health, the Signal view, the Signal
- * layout of one route, the Signal look and Color themes. Title cards are drawn
+ * layout of one route, the Signal look on Routes and on a route page, and Color themes. Title cards are drawn
  * in the page, so the video needs no editing after the capture.
  */
 
@@ -126,15 +126,25 @@ test('v2642-overview.webm — new design, System health, Signal and Color themes
     await holdCallout(page, page.getByRole('heading', { name: 'Monitor' }), 'Sources, Monitor, outputs', 'top', 2600);
     await page.waitForTimeout(1500);
     await smoothClick(page, layout.getByRole('button', { name: 'Split layout' }));
-
-    // Signal look.
     await page.goto('/routes');
     await waitForAppReady(page);
+    await smoothClick(page, viewMode.getByRole('button', { name: 'Compact' }));
+
+    // Signal look: Routes and every route page open in Signal.
+    await page.goto('/routes');
+    await waitForAppReady(page);
+    await smoothClick(page, viewMode.getByRole('button', { name: 'Compact' }));
+    await titleCard(page, 'Signal look', 'One switch puts Signal on every page', 2200);
     const lookSwitch = page.getByRole('switch', { name: 'Signal look' });
     await holdCallout(page, lookSwitch, 'Signal look', 'right', 1300);
     await smoothClick(page, lookSwitch);
     await page.locator('[aria-checked="true"][aria-label="Signal look"]').waitFor();
     await page.waitForTimeout(3000);
+    await page.goto(`/routes/${routeId}`);
+    await waitForMonitorPlaying(page);
+    await page.waitForTimeout(3500);
+    await page.goto('/routes');
+    await page.waitForTimeout(1200);
     await smoothClick(page, lookSwitch);
     await waitForAppReady(page);
 
@@ -156,7 +166,6 @@ test('v2642-overview.webm — new design, System health, Signal and Color themes
     await smoothClick(page, themesButton);
     await smoothClick(page, themes.getByText('Light', { exact: true }));
     await page.keyboard.press('Escape');
-    await smoothClick(page, viewMode.getByRole('button', { name: 'Compact' }));
 
     await titleCard(page, 'Fluxomni 26.4.2', 'Back up before you upgrade. The database upgrade goes one way.', 3200);
   } finally {

@@ -40,6 +40,7 @@ import {
  *   routes-signal.jpg       — Routes list, Signal view     (user-guide/routes.md)
  *   route-signal.jpg        — Route page, Signal layout    (user-guide/routes.md)
  *   signal-look.jpg         — Routes in the Signal look    (user-guide/overview.md)
+ *   signal-look-route.jpg   — Route page in the Signal look (user-guide/overview.md)
  *   route-edit-advanced.jpg — Edit Route advanced routing   (user-guide/routes.md)
  *   artifacts.jpg           — Artifacts library             (user-guide/artifacts.md)
  *   artifacts-add-files.jpg — Artifacts Add files menu      (user-guide/artifacts.md)
@@ -310,22 +311,39 @@ test('routes-signal.jpg — Routes list in the Signal view', async ({ page }) =>
     quality: 90,
   });
 
+  // The browser remembers the view. Return to the default for later captures.
+  await viewMode.getByRole('button', { name: 'Compact' }).click();
+});
 
-  // Signal look: a bar at the top replaces the side menu.
+test('signal-look.jpg — Routes and a route page in the Signal look', async ({ page }) => {
+  const routeId = seededRoutes[0]?.id;
+  if (!routeId) test.skip(true, 'No seeded route.');
+  await page.goto('/routes');
+  await waitForAppReady(page);
+
+  // Signal look: a bar at the top replaces the side menu, and the pages open in Signal.
   const lookSwitch = page.getByRole('switch', { name: 'Signal look' });
   await lookSwitch.click();
   await page.locator('[aria-checked="true"][aria-label="Signal look"]').waitFor();
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(12_000);
   await page.screenshot({
     path: resolve(IMAGES_DIR, 'signal-look.jpg'),
     type: 'jpeg',
     quality: 90,
   });
+
+  await page.goto(`/routes/${routeId}`);
+  await waitForMonitorPlaying(page);
+  await page.waitForTimeout(800);
+  await page.screenshot({
+    path: resolve(IMAGES_DIR, 'signal-look-route.jpg'),
+    type: 'jpeg',
+    quality: 90,
+  });
+
+  await page.goto('/routes');
   await lookSwitch.click();
   await waitForAppReady(page);
-
-  // The browser remembers the view. Return to the default for later captures.
-  await viewMode.getByRole('button', { name: 'Compact' }).click();
 });
 
 test('route-signal.jpg — Route page in the Signal layout', async ({ page }) => {

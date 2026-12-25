@@ -52,6 +52,7 @@ These replace the top-level images referenced from the user-guide pages in `docs
 - `routes-signal.jpg`
 - `route-signal.jpg`
 - `signal-look.jpg`
+- `signal-look-route.jpg`
 - `route-edit-advanced.jpg`
 - `artifacts.jpg`
 - `artifacts-add-files.jpg`
@@ -85,6 +86,7 @@ Set `FLUXOMNI_VIDEO_OUTPUT_DIR` to place the recordings somewhere else:
 - `create-route.webm`
 - `add-output.webm`
 - `flow-overview.webm`
+- `v2642-overview.webm` (from `captures/v2642-overview.spec.ts`, written to `docs/src/videos/user-guide/`)
 
 The videos start from the loaded Routes page, then use mouse movement, short pauses, and delayed typing for readable pacing. Each flow asserts the important intermediate UI state is visible, then returns to the Routes page before ending.
 
