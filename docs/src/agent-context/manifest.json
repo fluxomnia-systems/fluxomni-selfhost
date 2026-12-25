@@ -2,11 +2,11 @@
   "add-media-node": {
     "path": "add-media-node.txt",
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
-    "sha256": "5ac7832bd2783ece2c3dc89e960bee16bfd2ba3ef91cbd0c3644d44a35472f2d",
+    "sha256": "e02413e65132e1d98875bbab4df5566181fed0588a24aa9cedda1d98d3702723",
     "sources": {
-      "docs/src/getting-started/private-nodes.md": "4c48ccdf63939f47b98da20698012ed4b5ef41b4e1c0fbaff90796667adffc38",
-      "docs/src/getting-started/quick-start.md": "cfdaa30dc774c234cb212c0c60ce32be7f172e969b5b3645cedafc8a5f5f9465",
-      "docs/src/getting-started/troubleshooting.md": "9f9463f0bc1467464fbc86d5baadd7a3e805f676f76cae44dc1511bd0773677e",
+      "docs/src/getting-started/private-nodes.md": "2dca778454172e6a0195f90d781b85f710d15c316b4eecfc9fc12b26766f9e94",
+      "docs/src/getting-started/quick-start.md": "3cc01673dd788c68ce1b4a32ad83f7dd3acedd68cda1b0099e807750448b52ea",
+      "docs/src/getting-started/troubleshooting.md": "7df7a6e9b44ca66ebaf6b2163eeb6d2b0664264496a51987e7e9806dc20fed0f",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
     },
@@ -33,7 +33,7 @@
     "sha256": "42473ff3eda5445b0072c1e43524f638452b433358cd8553c40d8be2594aeb60",
     "sources": {
       "docs/src/getting-started/monitoring.md": "2c1d200ee949d635d3431fd3a5d2ec95ad98131d8c636a849d746b911f9696ab",
-      "docs/src/getting-started/troubleshooting.md": "9f9463f0bc1467464fbc86d5baadd7a3e805f676f76cae44dc1511bd0773677e",
+      "docs/src/getting-started/troubleshooting.md": "7df7a6e9b44ca66ebaf6b2163eeb6d2b0664264496a51987e7e9806dc20fed0f",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
       "docs/src/user-guide/attention.md": "ccb26abc7ce99f1a67ccb346453a9bb9f263d65d3f179cea7bdc46da886b5654",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
@@ -46,7 +46,7 @@
     "sha256": "47889f070a9fe527ff8d541c2686ecb979612edf46a312dae4fb15b445c4268f",
     "sources": {
       "docs/src/getting-started/first-stream.md": "17a2ce739368f8bd3844dad3bcde3dd6fc910e7fe386a378b6f2fdcb55ef9e9a",
-      "docs/src/getting-started/quick-start.md": "cfdaa30dc774c234cb212c0c60ce32be7f172e969b5b3645cedafc8a5f5f9465",
+      "docs/src/getting-started/quick-start.md": "3cc01673dd788c68ce1b4a32ad83f7dd3acedd68cda1b0099e807750448b52ea",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
       "install.sh": "36149030e0356917d98146df12311e12770b846bbb14c7e2d0bcf203ac0405e1",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
@@ -63,7 +63,7 @@
       "docs/src/getting-started/backup.md": "f3aff07529c0bb16a05d6296ab0ccf012346a760f85ab2ba2c57178ead61c028",
       "docs/src/getting-started/capacity-upgrades.md": "362016e9f0db755a577439c4f68022be040cced071a6367357d3f166c65bc9cf",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-      "docs/src/user-guide/fleet.md": "2bfa0bc2e16f8ea7991364498c11884d9060474e5ef20bc110489892f14ed4be",
+      "docs/src/user-guide/fleet.md": "af8c1a1d60b3ee47cdc09578a148082eb9475aba0fbd2d5fb8583ceb9b77eb88",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
     },
     "version": "v26.4.1"

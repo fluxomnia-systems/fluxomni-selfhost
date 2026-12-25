@@ -3,7 +3,7 @@
   "scope": "latest stable launcher; installer default verified locally",
   "sources": {
     "docs/src/getting-started/first-stream.md": "17a2ce739368f8bd3844dad3bcde3dd6fc910e7fe386a378b6f2fdcb55ef9e9a",
-    "docs/src/getting-started/quick-start.md": "cfdaa30dc774c234cb212c0c60ce32be7f172e969b5b3645cedafc8a5f5f9465",
+    "docs/src/getting-started/quick-start.md": "3cc01673dd788c68ce1b4a32ad83f7dd3acedd68cda1b0099e807750448b52ea",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
     "install.sh": "36149030e0356917d98146df12311e12770b846bbb14c7e2d0bcf203ac0405e1",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"

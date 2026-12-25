@@ -41,6 +41,16 @@ Choose a guide for your task:
 - **Use an AI agent** — [Review, set up and resolve issues](ai/overview.md)
 - **Automate an installation** — [API Automation](api/overview.md)
 
+## Coming in 26.4.2
+
+26.4.2 is the next release. Until it is out, the `edge` build has its changes, and the guides on this site describe them:
+
+- a new design with a side menu, **System health**, color themes and the **Signal** view of routes and of one route;
+- a **Route created** dialog with the publish address, and a new **Add output** dialog;
+- live Monitor video for routes on private nodes.
+
+26.4.2 upgrades the database one way. Read [Edge builds change the database](getting-started/quick-start.md#edge-builds-change-the-database) before you update.
+
 ## New in 26.4.1
 
 Read the [release notes](changelog.md) and [upgrade guide](getting-started/upgrade-26.4.1.md) before updating an existing installation or custom API clients. 26.4.1 changes how a media node declares its capabilities and reachability, so upgrade the control plane and every node together. Pin `@fluxomni/api-client@26.4.1` when you automate this release. The [sizing guide](getting-started/sizing.md) uses measurements to explain the different costs of empty routes, live inputs, and multiple outputs.

@@ -4,6 +4,8 @@ Use the **Control Surface** in your browser to operate Fluxomni. Check route hea
 
 This guide covers daily use of the Control Surface after you install Fluxomni. For installation and deployment, see the [Quick Start](../getting-started/quick-start.md) section.
 
+This guide describes Fluxomni 26.4.2. Until that release is out, the `edge` build has this interface.
+
 ## Key Concepts
 
 **Route** — a named streaming configuration that connects sources to destinations. Open its workspace to manage sources, outputs, playlists, and playback. The active source can be live media, a playlist, or a file fallback.
