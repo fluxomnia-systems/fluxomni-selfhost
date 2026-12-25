@@ -22,18 +22,18 @@ The first saved user becomes an Admin and enables named-user sign-in. Keep the c
 
 1. In the sidebar, open **Routes** and select **+ New Route**.
 2. Enter a route label, such as `Main broadcast`.
-3. Under **Primary Live Source**, choose **RTMP** and **Accept publish**.
+3. Under **Route protocol**, choose **RTMP**.
 4. Select **Create route**.
 
 ![The Create Route dialog](../images/user-guide/create-route.jpg)
 
-After Fluxomni assigns the route to its media node, open the route workspace. In **Routing**, use the copy control in the input lane to copy the generated RTMP publish address.
+After Fluxomni assigns the route to its media node, open the route page. In **Sources**, use the copy control beside the primary source to copy the generated RTMP publish address.
 
 ## Publish from OBS
 
 For RTMP, you can use [OBS Desk](../user-guide/obs-desk.md#stream-to-a-route) to apply the Route to your OBS profile and monitor the incoming stream. To enter the settings manually, follow the steps below.
 
-Open the route workspace and copy the publish URL from **Sources → Live Sources**. For SRT or WebRTC, create the route with that protocol and **Accept publish** instead of RTMP. Use the copied URL, including any nonstandard port; an unavailable URL means the route or media node is not ready to accept that protocol.
+Open the route workspace and copy the publish URL from **Sources → Live Sources**. For SRT or WebRTC, create the route with that protocol instead of RTMP. Use the copied URL, including any nonstandard port; an unavailable URL means the route or media node is not ready to accept that protocol.
 
 ### RTMP
 
@@ -71,25 +71,26 @@ The source should become live and the route monitor should show your media. If O
 
 ## Add one output
 
-1. In the route workspace, open **Routing** and select **+ Add output**.
-2. Paste the destination URL supplied by your streaming platform.
-3. Optionally add a label that identifies the destination.
-4. Save the output.
+1. On the route page, find **Outputs** and select **+ Add output**.
+2. Choose the platform, such as **YouTube**. Choose **Custom** to paste a full destination URL.
+3. Paste the stream key supplied by your streaming platform. Optionally change the label.
+4. Select **Add destination**.
+5. Turn on the switch of the new output.
 
-A real platform destination can begin receiving the stream as soon as the encoder publishes. Confirm the selected destination and its stream key before you start the encoder.
+A new output starts disabled. An enabled platform destination can begin receiving the stream as soon as the encoder publishes. Confirm the selected destination and its stream key before you enable it.
 
-![The route workspace after an output has been added](../images/user-guide/flows/add-output-3-added.jpg)
+![The route workspace after an output has been added](../images/user-guide/flows/add-output-4-added.jpg)
 
-Fluxomni supports RTMP/RTMPS, SRT, Icecast, and file output destinations. Use an RTMP or RTMPS destination for a typical streaming platform.
+Fluxomni supports RTMP/RTMPS, SRT, Icecast, and local recording destinations. Use an RTMP or RTMPS destination for a typical streaming platform.
 
 ## Verify the stream
 
 Check the following before using the route in production:
 
-- The route header shows **LIVE**.
-- The **Live playback** panel shows **LIVE** and the expected outgoing stream when a playback URL is available.
+- The route header shows **LIVE**. **Running** means the route carries media but no output is live yet.
+- The **Monitor** panel shows the expected stream.
 - The destination has received the expected stream.
-- [Attention](../user-guide/attention.md) has no active Critical alert for the route or its media node.
+- [System health](../user-guide/attention.md) has no active critical issue for the route or its media node.
 
 The [Routes guide](../user-guide/routes.md) explains the workspace, output states, preview, playlists, and route-level alerts in more detail.
 

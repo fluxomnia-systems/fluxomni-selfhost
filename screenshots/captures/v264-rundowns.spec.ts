@@ -84,17 +84,16 @@ test('rundown-apply.jpg — apply revision to an idle suite route', async ({ pag
   await editRundown(page, data);
   await openPlaylistWorkspace(page, data.applyRoute.id);
   await expandPlaylistSettings(page);
-  const summary = page.locator('summary').filter({ hasText: 'Reusable rundown' }).first();
+  const summary = page.locator('summary').filter({ hasText: 'Rundowns' }).first();
   await summary.scrollIntoViewIfNeeded();
   const settings = summary.locator('xpath=ancestor::details[1]');
   if (!(await settings.evaluate((node) => (node as HTMLDetailsElement).open))) {
     await summary.click();
   }
-  await expect(page.getByText(/apply copies a saved revision/i)).toBeVisible();
   const picker = page.getByLabel('Saved rundown');
   await expect(picker).toBeVisible();
   const option = picker.locator('option', { hasText: V264_RUNDOWN_NAME });
-  await expect(option).toBeAttached({ timeout: 15_000 });
+  await expect(option.first()).toBeAttached({ timeout: 15_000 });
   const label = (await option.first().textContent())?.trim() ?? '';
   if (!label) throw new Error(`Saved rundown ${V264_RUNDOWN_NAME} was not listed`);
   await picker.selectOption({ label });

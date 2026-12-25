@@ -177,6 +177,18 @@ To stop an updater enabled by an earlier deployment:
 docker compose --profile auto-update stop watchtower
 ```
 
+## Edge builds change the database
+
+The `edge` build upgrades the database of a v26.4.1 installation from schema 37 to schema 38 when it starts. This upgrade goes one way. After it, the v26.4.1 images and older edge builds do not open the database.
+
+Before you switch a v26.4.1 installation to `edge`, or update an existing edge installation:
+
+1. Stop the stack.
+2. Back up the installation as described in [Backup & Restore](backup.md).
+3. Start the new build.
+
+To return to v26.4.1, restore that backup. Changes made after the backup are lost.
+
 ## Legacy shared-token nodes
 
 Legacy shared-token nodes require replacement enrollment; the installer does not import shared tokens or retain the old HTTP control protocol.

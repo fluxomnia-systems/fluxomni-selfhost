@@ -146,7 +146,7 @@ Scope: checkout docs; verify running installation version before applying change
 ## Flow
 
 - **Purpose** — Find the cause of an alert
-- **Prerequisites** — Access to Attention or the affected host.
+- **Prerequisites** — Access to System health or the affected host.
 - **Inspect** — Identify the target and review Critical alerts first.
 - **Actions** — Check service state, node contact and file readiness for the affected route.
 - **Verify** — Refresh readiness and check whether the original alert persists.
@@ -231,15 +231,17 @@ Source: docs/src/user-guide/attention.md
 
 ## Review active alerts
 
-The page groups alerts by area:
+The **Active** tab lists the issues that need action:
 
-- **Route alerts** identify an affected route and offer **Open route** to check its current routing and execution state.
-- **Fleet alerts** identify media-node conditions that can prevent routes from running or interrupt your work.
-- **Storage alerts** identify artifact storage limits that can block uploads and imports; use **Open artifacts** to inspect the library.
+- **Route issues** name the affected route and link to it, so you can check its sources, outputs, and state.
+- **Fleet issues** name media-node conditions that can stop routes from running. Users with Fleet access also see a warning when a media node stays under CPU or memory pressure. Short spikes do not raise a warning.
+- **Storage issues** name artifact storage limits that can block uploads and imports. They link to the artifact library.
 
-Each route or storage alert is marked **Critical** or **Attention**. Start with Critical alerts, then open the linked route, fleet, or artifact page to investigate.
+Start with the critical issues, then open the linked route, node, or artifact library to investigate.
 
-When no active or known alert exists, the page shows **All clear**.
+Failed background artifact jobs are listed as information. They do not count as active issues.
+
+When no active issue exists, the panel shows **All clear**.
 
 Source: docs/src/user-guide/attention.md
 
@@ -268,9 +270,9 @@ Source: docs/src/user-guide/attention.md
 
 ## Mark an alert as known
 
-Use **Known** when an issue is understood and is being handled elsewhere. The alert moves to **Known issues** and no longer contributes to the sidebar urgency badge.
+Use **Known** when an issue is understood and is being handled elsewhere. The issue moves to the **Known** tab and no longer counts as active.
 
-Marking an alert as known does not repair the cause. Use **Restore** in **Known issues** to return it to the active alerts when it needs attention again.
+Marking an issue as known does not repair the cause. Use **Restore** on the **Known** tab to return it to the active issues when it needs action again.
 
 # playlist-management
 
@@ -314,15 +316,15 @@ When playback is confirmed, **Edit playback time** opens the timestamp editor on
 
 **Add** opens the Library picker. **Playback preparation** can prepare the selected videos, and the current queue, for this route baseline. Checking **Prepare selected videos for this baseline**, or choosing **Normalize files**, starts preparation.
 
-The **Route readiness checklist** lists findings for the selected flow. Choose **Playlist**, **Live source**, or **Relay**, then use **Refresh readiness**. The checklist previews placement and capacity rules. It does not start streams.
+Open **Go-live readiness** to see the findings for the selected flow. Choose **Playlist**, **Live source**, or **Relay** under **Flow**. Each line shows **Ready**, **Waiting**, or **Context**, and **Open** jumps to the panel that controls it. The checklist previews placement and capacity rules. It does not start streams.
 
-Saved program order lives on the [Rundowns](user-guide/rundowns.html) page. Apply one saved revision from **Reusable rundown** in these playlist settings when the route is idle and has no schedule.
+Saved program order lives on the [Rundowns](user-guide/rundowns.html) page. Apply one saved revision from **Rundowns** in the Playlist panel when the route is idle and has no schedule.
 
 Source: docs/src/user-guide/rundowns.md
 
 ## Apply to an idle route
 
-Apply from the route, not from the rundown editor. Open an idle route that has no playlist schedule, switch to **Playlist Playout**, and open **Playlist settings**. Under **Reusable rundown**, choose the saved rundown and click **Apply rundown**.
+Apply from the route, not from the rundown editor. Open an idle route that has no playlist schedule, and switch to **Playlist Playout**. In the Playlist panel, open **Rundowns**, choose the saved rundown and click **Apply rundown**.
 
 The route must be idle, and its playlist must not have a schedule. Apply copies that exact saved revision into the route playlist.
 
@@ -428,7 +430,7 @@ Scope: checkout docs; verify running installation version before applying change
 - **Inspect** — Check existing routes and the intended source and output.
 - **Actions** — Create the route and add the destination. Publish from the encoder.
 - **Verify** — Confirm LIVE, expected playback and receipt at the destination.
-- **Recovery** — Check Attention and the assigned node if the stream fails.
+- **Recovery** — Check System health and the assigned node if the stream fails.
 
 Source: docs/src/user-guide/routes.md
 
@@ -436,27 +438,29 @@ Source: docs/src/user-guide/routes.md
 
 1. Start from the Routes page and use **+ New Route**.
 
-2. Name the route and confirm the source/profile defaults.
+2. Name the route and choose the protocol.
 
 3. Submit the form with **Create route**.
 
-4. Confirm the created route appears in **Expanded** view.
+4. Confirm that the created route appears. The picture shows it in the **Expanded** view.
 
 Source: docs/src/user-guide/routes.md
 
 ### Step-by-step: add an output
 
-1. Open the route workspace and switch to **Routing**.
+1. Open the route page and find the **Outputs** panel.
 
-2. Click **+ Add output** to open the destination modal.
+2. Select **+ Add output** and choose a destination: **YouTube**, **Facebook Live**, **Twitch**, **Kick**, **Instagram**, **TikTok**, **Custom**, **Local recording**, or **Another route**. **Import list or JSON** adds several destinations at once.
 
-3. Enter the destination URL and an optional label, then save.
+3. On **Connection**, choose the server and paste the stream key from the platform. For **Custom**, paste the full destination URL. The stream key stays hidden until you select **Show**. Change the output label if needed.
+
+4. Select **Add destination**. The output is added and starts disabled. Turn on its switch when you are ready to send.
 
 The output dialog also supports:
 
 - **Preview URL** — an optional URL associated with that destination.
-- **Audio mix-ins** — extra MP3 or TeamSpeak audio sources mixed into the output.
-- **Import multiple destinations** — paste a list or JSON payload to add several outputs.
+- **Video framing** — **Original** sends Program video as it is. **Portrait Fit** sends a vertical 720×1280 copy. New Instagram and TikTok destinations start in Portrait Fit.
+- **Video & audio** — an optional step to change the audio or add mix-ins.
 
 Source: docs/src/api/workflows.md
 
@@ -483,10 +487,10 @@ Source: docs/src/getting-started/first-stream.md
 
 Check the following before using the route in production:
 
-- The route header shows **LIVE**.
-- The **Live playback** panel shows **LIVE** and the expected outgoing stream when a playback URL is available.
+- The route header shows **LIVE**. **Running** means the route carries media but no output is live yet.
+- The **Monitor** panel shows the expected stream.
 - The destination has received the expected stream.
-- [Attention](user-guide/attention.html) has no active Critical alert for the route or its media node.
+- [System health](user-guide/attention.html) has no active critical issue for the route or its media node.
 
 The [Routes guide](user-guide/routes.html) explains the workspace, output states, preview, playlists, and route-level alerts in more detail.
 
@@ -587,7 +591,7 @@ Source: docs/src/getting-started/private-nodes.md
 | Preview in the browser | No. The control plane cannot fetch media from the node. |
 | Playing and downloading recordings | No. The files stay on the node. |
 | Output to another route on the same node | Yes. |
-| Output to another route on a different node | Only when the receiving node has a private forwarding address that the sending node can reach. |
+| Output to another route on a different node | Yes, when the receiving node has an open [Node forwarding port](getting-started/private-nodes.html#node-forwarding-port). |
 
 Preview, recordings and HTTP media relays need a media HTTP host that the control plane can reach, for example through a VPN. See [Private Access](getting-started/private-access.html).
 
@@ -597,7 +601,7 @@ Source: docs/src/getting-started/private-nodes.md
 
 ## Send processed media to other routes
 
-You can process a playlist on a private node and distribute the result from a public node:
+With a publish key, you can also do this in stable releases. You can process a playlist on a private node and distribute the result from a public node:
 
 1. Create a receiving route with a publisher source and pin it to the public node.
 2. Create the processing route and pin it to the private node.

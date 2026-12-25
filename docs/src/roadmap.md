@@ -16,7 +16,7 @@ The current self-host release supports these production workflows:
 - **Storage-aware operations.** Check usable capacity, configured headroom, files using the most space, and recent storage rejections before large uploads or imports fail. Inspect durable object records, private fetch URLs, and the derived-artifact policy.
 - **Learned media baselines.** Create route media profiles from files or live sources and save custom profiles. Reject incompatible playlist or live-source media before it reaches the media node.
 - **Public automation API.** Use the stable GraphQL schema, session-aware TypeScript client, generated operations, subscription examples, mutation result payloads, and AI-readable automation recipes for route, playlist, artifact, settings, and Fleet workflows.
-- **Fleet and failover visibility.** Add regional media nodes, pin routes when needed, and see route, node, and failover health in the Control Surface and Attention feed.
+- **Fleet and failover visibility.** Add regional media nodes, pin routes when needed, and see route, node, and failover health in the Control Surface and System health.
 - **Recording catalog safety.** Recording records appear in catalog dialogs and runtime checks. Non-durable DVR files are treated as cache, and object-storage records reject unsafe overwrites.
 - **Controlled self-host access.** Run behind public DNS, a reverse proxy, Tailscale, WireGuard, NetBird, or Cloudflare Tunnel, with named operators and role-based access.
 - **Pinned, recoverable installs.** Use canonical public release pins such as `v26.2.4`, plan recovery with matching state and images, or track `edge` only when you intentionally want main-branch builds.

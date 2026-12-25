@@ -55,14 +55,14 @@ test('fleet-control.jpg — control connection beside media access', async ({ pa
 
 test('fleet-capacity.jpg — route and output ceilings, not saved', async ({ page }) => {
   await openNode(page);
-  const routeLimit = page.getByLabel('Route limit');
-  await expect(routeLimit).toBeVisible({ timeout: 15_000 });
-  const saveLimits = page.getByRole('button', { name: /save limits/i });
-  await expect(saveLimits).toBeVisible();
-  await saveLimits.scrollIntoViewIfNeeded();
+  await expect(page.getByText(/routes reserved/i).first()).toBeVisible({ timeout: 15_000 });
+  // The limits are in the Edit node dialog. The capture closes it without saving.
+  await page.getByRole('button', { name: 'Actions', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit node' }).click();
+  await expect(page.getByLabel('Route limit')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByLabel('Output limit')).toBeVisible();
-  await expect(page.getByText(/routes reserved/i).first()).toBeVisible();
   await captureStill(page, 'fleet-capacity');
+  await page.keyboard.press('Escape');
 });
 
 test('fleet-preparation.jpg — preparation limits and waiting work', async ({ page }) => {

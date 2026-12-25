@@ -9,7 +9,7 @@ Scope: checkout docs; verify running installation version before applying change
 ## Flow
 
 - **Purpose** — Find the cause of an alert
-- **Prerequisites** — Access to Attention or the affected host.
+- **Prerequisites** — Access to System health or the affected host.
 - **Inspect** — Identify the target and review Critical alerts first.
 - **Actions** — Check service state, node contact and file readiness for the affected route.
 - **Verify** — Refresh readiness and check whether the original alert persists.
@@ -94,15 +94,17 @@ Source: docs/src/user-guide/attention.md
 
 ## Review active alerts
 
-The page groups alerts by area:
+The **Active** tab lists the issues that need action:
 
-- **Route alerts** identify an affected route and offer **Open route** to check its current routing and execution state.
-- **Fleet alerts** identify media-node conditions that can prevent routes from running or interrupt your work.
-- **Storage alerts** identify artifact storage limits that can block uploads and imports; use **Open artifacts** to inspect the library.
+- **Route issues** name the affected route and link to it, so you can check its sources, outputs, and state.
+- **Fleet issues** name media-node conditions that can stop routes from running. Users with Fleet access also see a warning when a media node stays under CPU or memory pressure. Short spikes do not raise a warning.
+- **Storage issues** name artifact storage limits that can block uploads and imports. They link to the artifact library.
 
-Each route or storage alert is marked **Critical** or **Attention**. Start with Critical alerts, then open the linked route, fleet, or artifact page to investigate.
+Start with the critical issues, then open the linked route, node, or artifact library to investigate.
 
-When no active or known alert exists, the page shows **All clear**.
+Failed background artifact jobs are listed as information. They do not count as active issues.
+
+When no active issue exists, the panel shows **All clear**.
 
 Source: docs/src/user-guide/attention.md
 
@@ -131,6 +133,6 @@ Source: docs/src/user-guide/attention.md
 
 ## Mark an alert as known
 
-Use **Known** when an issue is understood and is being handled elsewhere. The alert moves to **Known issues** and no longer contributes to the sidebar urgency badge.
+Use **Known** when an issue is understood and is being handled elsewhere. The issue moves to the **Known** tab and no longer counts as active.
 
-Marking an alert as known does not repair the cause. Use **Restore** in **Known issues** to return it to the active alerts when it needs attention again.
+Marking an issue as known does not repair the cause. Use **Restore** on the **Known** tab to return it to the active issues when it needs action again.

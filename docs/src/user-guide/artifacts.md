@@ -57,7 +57,7 @@ Expand the panel to inspect:
 - Artifacts using the most storage.
 - Reasons for recent storage rejections.
 
-Fluxomni rejects uploads before they exceed the backend admission limit. The rejected upload also appears in Attention as a storage alert so operators can free space or move content before retrying.
+Fluxomni rejects uploads before they exceed the backend admission limit. The rejected upload also appears in System health as a storage issue so operators can free space or move content before retrying.
 
 For durable artifact storage beyond the local disk, enable the S3-compatible backend: see [Object Storage (Garage)](../getting-started/object-storage.md).
 

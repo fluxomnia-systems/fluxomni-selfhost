@@ -111,7 +111,7 @@ test('route-readiness.jpg — checklist without starting streams', async ({ page
   if (await flow.isVisible().catch(() => false)) {
     await flow.selectOption({ label: 'Playlist' });
   }
-  await expect(checklist.getByRole('button', { name: 'Refresh readiness' })).toBeVisible();
+  await expect(checklist.getByRole('status')).toBeVisible();
   await captureStill(page, 'route-readiness');
 });
 

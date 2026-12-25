@@ -1,9 +1,9 @@
 {
-  "generator": "eb38c4ada17e7b001315a6a1e9ee5909fc3d38df19f22dcce5a093ac26232b87",
+  "generator": "74c8ad41de109b37ac631266457f78a2864c4f447f18f0e4117503967267dd7d",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
-    "docs/src/getting-started/private-nodes.md": "e4620b8c3346dfa158d9f8da1776cf35cf2c2ffe21a448213d40b9721502f6b4",
-    "docs/src/getting-started/quick-start.md": "e800e32d34b82154ea1acd2a90c6a8fff1c7150dee05fbc20bdbe25ab6b7c9cf",
+    "docs/src/getting-started/private-nodes.md": "4ad4f1ad44d243f8b9515c69790a0c5f8d2fa1eeb7eac005c829a595d037fcc2",
+    "docs/src/getting-started/quick-start.md": "cfdaa30dc774c234cb212c0c60ce32be7f172e969b5b3645cedafc8a5f5f9465",
     "docs/src/getting-started/troubleshooting.md": "9f9463f0bc1467464fbc86d5baadd7a3e805f676f76cae44dc1511bd0773677e",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
@@ -151,7 +151,7 @@ Source: docs/src/getting-started/private-nodes.md
 | Preview in the browser | No. The control plane cannot fetch media from the node. |
 | Playing and downloading recordings | No. The files stay on the node. |
 | Output to another route on the same node | Yes. |
-| Output to another route on a different node | Only when the receiving node has a private forwarding address that the sending node can reach. |
+| Output to another route on a different node | Yes, when the receiving node has an open [Node forwarding port](../getting-started/private-nodes.md#node-forwarding-port). |
 
 Preview, recordings and HTTP media relays need a media HTTP host that the control plane can reach, for example through a VPN. See [Private Access](../getting-started/private-access.md).
 
@@ -161,7 +161,7 @@ Source: docs/src/getting-started/private-nodes.md
 
 ## Send processed media to other routes
 
-You can process a playlist on a private node and distribute the result from a public node:
+With a publish key, you can also do this in stable releases. You can process a playlist on a private node and distribute the result from a public node:
 
 1. Create a receiving route with a publisher source and pin it to the public node.
 2. Create the processing route and pin it to the private node.

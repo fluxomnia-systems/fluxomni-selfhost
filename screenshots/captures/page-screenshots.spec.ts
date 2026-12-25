@@ -25,12 +25,13 @@ import {
  *   routes-list.jpg         — Routes list page           (user-guide/overview.md)
  *   create-route.jpg        — Create Route dialog         (user-guide/routes.md)
  *   route-workspace.jpg     — Route workspace              (user-guide/routes.md)
- *   route-routing.jpg       — Route Routing tab            (user-guide/routes.md)
+ *   routes-signal.jpg       — Routes list, Signal view     (user-guide/routes.md)
+ *   route-signal.jpg        — Route page, Signal layout    (user-guide/routes.md)
  *   route-edit-advanced.jpg — Edit Route advanced routing   (user-guide/routes.md)
  *   artifacts.jpg           — Artifacts library             (user-guide/artifacts.md)
  *   artifacts-add-files.jpg — Artifacts Add files menu      (user-guide/artifacts.md)
  *   artifacts-storage.jpg   — Artifacts storage panel       (user-guide/artifacts.md)
- *   attention.jpg           — Attention page                (user-guide/routes.md)
+ *   system-health.jpg       — System health panel           (user-guide/system-health.md)
  *   fleet.jpg               — Fleet page                   (user-guide/fleet.md)
  *   settings.jpg            — Settings page                (user-guide/settings.md)
  *   settings-artifacts.jpg  — Settings Artifacts section   (user-guide/settings.md)
@@ -152,6 +153,10 @@ test('artifacts.jpg — Artifacts library', async ({ page }) => {
   await page.getByText(`${SEED_PREFIX}-intro-bumper.mp4`).waitFor({
     timeout: 15_000,
   });
+  // Give the library time to make thumbnails for the new files.
+  await page.waitForTimeout(8_000);
+  await page.reload();
+  await waitForAppReady(page);
 
   await page.screenshot({
     path: resolve(IMAGES_DIR, 'artifacts.jpg'),
@@ -186,12 +191,14 @@ test('artifacts-storage.jpg — Artifacts storage panel', async ({ page }) => {
   });
 });
 
-test('attention.jpg — Attention page', async ({ page }) => {
-  await page.goto('/attention');
+test('system-health.jpg — System health panel', async ({ page }) => {
+  await page.goto('/routes');
   await waitForAppReady(page);
+  await page.getByRole('button', { name: /^System / }).click();
+  await page.waitForTimeout(800);
 
   await page.screenshot({
-    path: resolve(IMAGES_DIR, 'attention.jpg'),
+    path: resolve(IMAGES_DIR, 'system-health.jpg'),
     type: 'jpeg',
     quality: 90,
   });
@@ -263,30 +270,39 @@ test('settings-users.jpg — Settings Users section', async ({ page }) => {
   });
 });
 
-test('route-routing.jpg — Route Routing tab', async ({ page }) => {
-  const routeId = seededRoutes[0]?.id;
-  if (routeId) {
-    await page.goto(`/routes/${routeId}`);
-  } else {
-    await page.goto('/routes');
-    await waitForAppReady(page);
-    const workspaceLink = page.getByRole('link', { name: /open workspace/i }).first();
-    await workspaceLink.click();
-  }
+test('routes-signal.jpg — Routes list in the Signal view', async ({ page }) => {
+  await page.goto('/routes');
   await waitForAppReady(page);
-
-  // Click the Routing tab link
-  const routingTab = page.getByRole('link', { name: 'Routing' });
-  if (await routingTab.isVisible()) {
-    await routingTab.click();
-    await page.waitForTimeout(800);
-  }
+  const viewMode = page.getByRole('group', { name: 'Home view mode' });
+  await viewMode.getByRole('button', { name: 'Signal' }).click();
+  await page.waitForTimeout(800);
 
   await page.screenshot({
-    path: resolve(IMAGES_DIR, 'route-routing.jpg'),
+    path: resolve(IMAGES_DIR, 'routes-signal.jpg'),
     type: 'jpeg',
     quality: 90,
   });
+
+  // The browser remembers the view. Return to the default for later captures.
+  await viewMode.getByRole('button', { name: 'Compact' }).click();
+});
+
+test('route-signal.jpg — Route page in the Signal layout', async ({ page }) => {
+  const routeId = seededRoutes[0]?.id;
+  if (!routeId) test.skip(true, 'No seeded route.');
+  await page.goto(`/routes/${routeId}`);
+  await waitForAppReady(page);
+  const layout = page.getByRole('group', { name: 'Workspace layout' });
+  await layout.getByRole('button', { name: 'Signal' }).click();
+  await page.waitForTimeout(800);
+
+  await page.screenshot({
+    path: resolve(IMAGES_DIR, 'route-signal.jpg'),
+    type: 'jpeg',
+    quality: 90,
+  });
+
+  await layout.getByRole('button', { name: 'Split layout' }).click();
 });
 
 test('route-edit-advanced.jpg — Edit Route advanced routing', async ({ page }) => {
@@ -322,9 +338,10 @@ test('route-edit-advanced.jpg — Edit Route advanced routing', async ({ page })
       }
     }
 
-    // Scroll dialog to show advanced routing options
-    const dialog = page.locator('dialog[open], [role="dialog"], .modal').first();
-    await dialog.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    // Scroll the dialog to show the advanced routing options
+    await page.getByText(/advanced routing/i).first().evaluate((el) =>
+      el.scrollIntoView({ block: 'start' }),
+    );
     await page.waitForTimeout(600);
   }
 

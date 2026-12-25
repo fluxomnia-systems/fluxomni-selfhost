@@ -50,7 +50,7 @@ Read the [release notes](changelog.md) and [upgrade guide](getting-started/upgra
 - [Quick Start](getting-started/quick-start.md) — install Fluxomni
 - [First Stream](getting-started/first-stream.md) — create your first route, publish a stream, check playback, and back up your setup
 - [Deployment](deployment/overview.md) — cloud provider guides and server setup
-- [User Guide](user-guide/overview.md) — operate the Control Surface, including Attention, Routes, Fleet, and settings
+- [User Guide](user-guide/overview.md) — operate the Control Surface, including Routes, System health, Fleet, and settings
 - [Configuration](getting-started/configuration.md) — configure access, networking, and runtime variables
 - [Monitoring](getting-started/monitoring.md), [Backup & Restore](getting-started/backup.md), and [Troubleshooting](getting-started/troubleshooting.md) — maintain an installation
 - [Scenarios](scenarios/README.md) — choose a guided deployment pattern
@@ -62,7 +62,7 @@ Read the [release notes](changelog.md) and [upgrade guide](getting-started/upgra
 - `latest`: newest stable release
 - `vYY.Q.N`: canonical public stable release tag
 - `vX.Y.Z`: core image tag, accepted for direct image pinning
-- `edge`: latest successful publish from `main`
+- `edge`: latest successful publish from `main`. It upgrades the database one way; see [Edge builds change the database](getting-started/quick-start.md#edge-builds-change-the-database).
 
 ## Support
 

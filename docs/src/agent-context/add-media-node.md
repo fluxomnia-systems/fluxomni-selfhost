@@ -95,7 +95,7 @@ Source: docs/src/getting-started/private-nodes.md
 | Preview in the browser | No. The control plane cannot fetch media from the node. |
 | Playing and downloading recordings | No. The files stay on the node. |
 | Output to another route on the same node | Yes. |
-| Output to another route on a different node | Only when the receiving node has a private forwarding address that the sending node can reach. |
+| Output to another route on a different node | Yes, when the receiving node has an open [Node forwarding port](../getting-started/private-nodes.md#node-forwarding-port). |
 
 Preview, recordings and HTTP media relays need a media HTTP host that the control plane can reach, for example through a VPN. See [Private Access](../getting-started/private-access.md).
 
@@ -105,7 +105,7 @@ Source: docs/src/getting-started/private-nodes.md
 
 ## Send processed media to other routes
 
-You can process a playlist on a private node and distribute the result from a public node:
+With a publish key, you can also do this in stable releases. You can process a playlist on a private node and distribute the result from a public node:
 
 1. Create a receiving route with a publisher source and pin it to the public node.
 2. Create the processing route and pin it to the private node.

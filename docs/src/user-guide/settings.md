@@ -4,13 +4,9 @@ Use Settings (`/settings`) to manage server defaults, artifact imports, media pr
 
 ![The General settings section with the section list, summary card, and admin controls](../images/user-guide/settings.jpg)
 
-The page uses a split layout:
+The page has a **Sections** list on the left and the selected section on the right. Select the section name in the page heading to switch sections. **Search settings** finds a section or a field that your account can open and jumps to it. For example, search for OBS to copy the dock URL or open OBS Desk.
 
-- a **section list** on the left
-- a **summary card** at the top showing your current **Role** and **Access** level
-- a large **content panel** for the selected section on the right
-
-Admins can open **General**, **Artifacts**, **Media profiles**, **Security**, and **Users**. Operators can only open the self-service **General** and **Security** sections.
+Admins can open **General**, **Installation**, **Artifacts**, **Media profiles**, **Security**, **Users**, **Change history**, **Connected apps**, and **Export / Import**. Operators see only the sections that their role allows.
 
 ## General
 
@@ -67,7 +63,7 @@ The remaining cards describe how artifacts work. You cannot edit these cards:
 
 - library uploads and Drive imports are added to the shared artifact catalog
 - route playlists and file-backup sources reuse the same library picker
-- storage limits and rejections are shown on the Artifacts page and in the Attention feed
+- storage limits and rejections are shown on the Artifacts page and in System health
 - media nodes cache artifacts for playback; the control plane manages the persistent catalog
 
 ## Media Profiles

@@ -1,18 +1,18 @@
 {
-  "generator": "eb38c4ada17e7b001315a6a1e9ee5909fc3d38df19f22dcce5a093ac26232b87",
+  "generator": "74c8ad41de109b37ac631266457f78a2864c4f447f18f0e4117503967267dd7d",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
-    "docs/src/getting-started/monitoring.md": "06b1be2a1d8213436ab9bc8f65e3f19088858ad1459d21aa93856ddb6226e80e",
+    "docs/src/getting-started/monitoring.md": "8459e57f0d677c6b3c2be0e868ed54b140fbba5302dc5de4189ffa07806ba53b",
     "docs/src/getting-started/troubleshooting.md": "9f9463f0bc1467464fbc86d5baadd7a3e805f676f76cae44dc1511bd0773677e",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-    "docs/src/user-guide/attention.md": "c7953c3be100e6f68e4f32dabd69a53945d65f932a5fd5e358b0bef6024a35b4",
+    "docs/src/user-guide/attention.md": "a9fefd1796b36b0612747217d93570b9bba61720e66435b9c82eec5c78873f17",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {
     "guide": {
       "Actions": "Check service state, node contact and file readiness for the affected route.",
       "Inspect": "Identify the target and review Critical alerts first.",
-      "Prerequisites": "Access to Attention or the affected host.",
+      "Prerequisites": "Access to System health or the affected host.",
       "Purpose": "Find the cause of an alert",
       "Recovery": "If the issue persists, report the failed check and affected resource. Marking it Known only acknowledges it.",
       "Verify": "Refresh readiness and check whether the original alert persists."
@@ -61,7 +61,7 @@
 }
 
 - **Purpose** — Find the cause of an alert
-- **Prerequisites** — Access to Attention or the affected host.
+- **Prerequisites** — Access to System health or the affected host.
 - **Inspect** — Identify the target and review Critical alerts first.
 - **Actions** — Check service state, node contact and file readiness for the affected route.
 - **Verify** — Refresh readiness and check whether the original alert persists.
@@ -146,15 +146,17 @@ Source: docs/src/user-guide/attention.md
 
 ## Review active alerts
 
-The page groups alerts by area:
+The **Active** tab lists the issues that need action:
 
-- **Route alerts** identify an affected route and offer **Open route** to check its current routing and execution state.
-- **Fleet alerts** identify media-node conditions that can prevent routes from running or interrupt your work.
-- **Storage alerts** identify artifact storage limits that can block uploads and imports; use **Open artifacts** to inspect the library.
+- **Route issues** name the affected route and link to it, so you can check its sources, outputs, and state.
+- **Fleet issues** name media-node conditions that can stop routes from running. Users with Fleet access also see a warning when a media node stays under CPU or memory pressure. Short spikes do not raise a warning.
+- **Storage issues** name artifact storage limits that can block uploads and imports. They link to the artifact library.
 
-Each route or storage alert is marked **Critical** or **Attention**. Start with Critical alerts, then open the linked route, fleet, or artifact page to investigate.
+Start with the critical issues, then open the linked route, node, or artifact library to investigate.
 
-When no active or known alert exists, the page shows **All clear**.
+Failed background artifact jobs are listed as information. They do not count as active issues.
+
+When no active issue exists, the panel shows **All clear**.
 
 Source: docs/src/user-guide/attention.md
 
@@ -183,6 +185,6 @@ Source: docs/src/user-guide/attention.md
 
 ## Mark an alert as known
 
-Use **Known** when an issue is understood and is being handled elsewhere. The alert moves to **Known issues** and no longer contributes to the sidebar urgency badge.
+Use **Known** when an issue is understood and is being handled elsewhere. The issue moves to the **Known** tab and no longer counts as active.
 
-Marking an alert as known does not repair the cause. Use **Restore** in **Known issues** to return it to the active alerts when it needs attention again.
+Marking an issue as known does not repair the cause. Use **Restore** on the **Known** tab to return it to the active issues when it needs action again.

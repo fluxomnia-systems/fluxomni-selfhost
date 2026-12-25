@@ -1,13 +1,13 @@
 {
-  "generator": "eb38c4ada17e7b001315a6a1e9ee5909fc3d38df19f22dcce5a093ac26232b87",
+  "generator": "74c8ad41de109b37ac631266457f78a2864c4f447f18f0e4117503967267dd7d",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
     "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
     "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-    "docs/src/user-guide/artifacts.md": "58fdc38e342f6a0ff9f9fdc9afeab88b2d62a47def35dd4682f59428e221f100",
-    "docs/src/user-guide/routes.md": "50e7ca4c4197c16a35acb36d2b62ea6d0fca5cdd24fa2f166e1fa1fd69419130",
-    "docs/src/user-guide/rundowns.md": "b147f13d57d163099133626ff9be2aa1e09ad5e5903e3059e96a954a155a77ea",
+    "docs/src/user-guide/artifacts.md": "74c7094ade6e565ec6ff7e3dbca8b826c736ed6252124567c39d5c80a4fc0709",
+    "docs/src/user-guide/routes.md": "e5b4b0a18cc2aa000348255991cfac11d1c2d7d50de4edb37af57629d66ccf96",
+    "docs/src/user-guide/rundowns.md": "e8d25959e8de0c8b0c0a07981ab1149815bc23d7ce0d36ba3b28071571596f21",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {
@@ -98,15 +98,15 @@ When playback is confirmed, **Edit playback time** opens the timestamp editor on
 
 **Add** opens the Library picker. **Playback preparation** can prepare the selected videos, and the current queue, for this route baseline. Checking **Prepare selected videos for this baseline**, or choosing **Normalize files**, starts preparation.
 
-The **Route readiness checklist** lists findings for the selected flow. Choose **Playlist**, **Live source**, or **Relay**, then use **Refresh readiness**. The checklist previews placement and capacity rules. It does not start streams.
+Open **Go-live readiness** to see the findings for the selected flow. Choose **Playlist**, **Live source**, or **Relay** under **Flow**. Each line shows **Ready**, **Waiting**, or **Context**, and **Open** jumps to the panel that controls it. The checklist previews placement and capacity rules. It does not start streams.
 
-Saved program order lives on the [Rundowns](../user-guide/rundowns.md) page. Apply one saved revision from **Reusable rundown** in these playlist settings when the route is idle and has no schedule.
+Saved program order lives on the [Rundowns](../user-guide/rundowns.md) page. Apply one saved revision from **Rundowns** in the Playlist panel when the route is idle and has no schedule.
 
 Source: docs/src/user-guide/rundowns.md
 
 ## Apply to an idle route
 
-Apply from the route, not from the rundown editor. Open an idle route that has no playlist schedule, switch to **Playlist Playout**, and open **Playlist settings**. Under **Reusable rundown**, choose the saved rundown and click **Apply rundown**.
+Apply from the route, not from the rundown editor. Open an idle route that has no playlist schedule, and switch to **Playlist Playout**. In the Playlist panel, open **Rundowns**, choose the saved rundown and click **Apply rundown**.
 
 The route must be idle, and its playlist must not have a schedule. Apply copies that exact saved revision into the route playlist.
 

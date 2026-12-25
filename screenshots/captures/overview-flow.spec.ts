@@ -128,7 +128,7 @@ test.describe('Overview video', () => {
       await waitForRouteLive(ROUTE_LABEL);
       await page.reload();
       await waitForAppReady(page);
-      const liveStatus = page.locator('main').getByText(/^live$/i).first();
+      const liveStatus = page.locator('main').getByText(/^(live|running)$/i).first();
       await expect(liveStatus).toBeVisible({ timeout: 20_000 });
       await holdCallout(page, liveStatus, 'Live input detected', 'left', 1200);
 
@@ -147,11 +147,8 @@ test.describe('Overview video', () => {
         name: /add.*output destination/i,
       });
       await expect(outputModal).toBeVisible({ timeout: 10_000 });
-      await smoothFill(
-        page,
-        page.getByTestId('add-output-modal:rtmp-input'),
-        'rtmp://a.rtmp.youtube.com/live2/demo-stream-key',
-      );
+      await smoothClick(page, page.getByRole('button', { name: 'YouTube', exact: true }));
+      await smoothFill(page, page.getByLabel('Stream key'), 'demo-stream-key');
       await smoothFill(page, page.getByTestId('add-output-modal:label-input'), OUTPUT_LABEL);
       await holdCallout(
         page,

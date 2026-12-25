@@ -1,11 +1,11 @@
 {
-  "generator": "eb38c4ada17e7b001315a6a1e9ee5909fc3d38df19f22dcce5a093ac26232b87",
+  "generator": "74c8ad41de109b37ac631266457f78a2864c4f447f18f0e4117503967267dd7d",
   "scope": "latest stable launcher; installer default verified locally",
   "sources": {
-    "docs/src/getting-started/first-stream.md": "0e59d3b7e850f3d60ce4a26fd0fd1a6c3a8336c089a2b7135ddc2c88cccbefa6",
-    "docs/src/getting-started/quick-start.md": "e800e32d34b82154ea1acd2a90c6a8fff1c7150dee05fbc20bdbe25ab6b7c9cf",
+    "docs/src/getting-started/first-stream.md": "ed1d7177d37250a3bb9bbf4755a0f7d68c39bbf7f3da3fc12069aac2a54f6117",
+    "docs/src/getting-started/quick-start.md": "cfdaa30dc774c234cb212c0c60ce32be7f172e969b5b3645cedafc8a5f5f9465",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-    "install.sh": "4cc43574f013965103224670b8f3b02df1768bd9a07adc1233ea778fdc9ede92",
+    "install.sh": "36149030e0356917d98146df12311e12770b846bbb14c7e2d0bcf203ac0405e1",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {

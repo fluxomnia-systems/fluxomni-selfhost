@@ -78,7 +78,7 @@ For library operations, use:
 
 ## Opening a Node
 
-Click **Open node →** on any media node card to view detailed node information, including full telemetry, route assignments, and cached file inventory. Use [Attention](attention.md) to review node issues that need action, then return to node diagnostics.
+Click **Open node →** on any media node card to view detailed node information, including full telemetry, route assignments, and cached file inventory. Use [System health](attention.md) to review node issues that need action, then return to node diagnostics.
 
 ## Control connection
 
@@ -88,7 +88,7 @@ Each node reports **Control connection** separately from media reachability. A p
 
 ## Admission ceilings
 
-Open a node to set **Route limit** and **Output limit**. Blank means unlimited. Zero prevents new demand. The same panel shows routes and outputs already reserved, including work that is starting or retiring. **Save limits** writes the ceilings.
+Open a node, select **Actions**, then **Edit node** to set **Route limit** and **Output limit**. Blank means unlimited. Zero prevents new demand. **Save** applies the limits to new work. Assigned work keeps running. The node page shows routes and outputs already reserved under **Live admission capacity**, including work that is starting or retiring.
 
 ![Per-node route and output ceilings with reserved demand](../images/user-guide/v264/fleet-capacity.jpg)
 

@@ -11,6 +11,11 @@ export async function waitForAppReady(page: Page) {
   await page.waitForLoadState('domcontentloaded');
   const sidebar = page.locator('[data-testid="sidebar"], aside').first();
   await sidebar.waitFor({ state: 'visible', timeout: 30_000 });
+  // The sidebar opens collapsed on a first visit. Guides show it expanded.
+  const expandSidebar = sidebar.getByRole('button', { name: 'Expand sidebar' });
+  if (await expandSidebar.isVisible()) {
+    await expandSidebar.click();
+  }
   await expect(sidebar.getByText(/Fluxomni(?: Studio)?/i).first()).toBeVisible({
     timeout: 30_000,
   });
@@ -50,7 +55,7 @@ export async function waitForStableLayout(page: Page) {
       );
       const main = document.querySelector<HTMLElement>('main');
       const logo = document.querySelector<HTMLElement>(
-        'img[alt="Fluxomni Logo"], img[alt="Fluxomni Studio Logo"]',
+        'img[alt="FLUXOMNI Logo"], img[alt="Fluxomni Logo"]',
       );
       if (!sidebar || !main) return false;
       const sidebarBox = sidebar.getBoundingClientRect();

@@ -2,17 +2,17 @@
 
 Use **Export / Import** to move route definitions between Fluxomni instances, restore route settings you have reviewed, or save a copy before major changes.
 
-**Export / Import** is a sidebar action under **Control**, not a separate page. Select it to open the modal.
+Open **Settings**, then **Export / Import**. Use it to back up all routes and to preview an import. To export one route, use **Export route** on its route page.
 
 ## Export route definitions
 
-Choose the export scope in the modal, then download or copy the generated JSON. Store exported files securely: route definitions can contain destination addresses and operational configuration.
+Choose the export scope, then download or copy the generated JSON. Store exported files securely: route definitions can contain destination addresses and operational configuration.
 
 Use an export before changing many routes or when preparing a migration. The export contains route-definition data; it does not create accounts or restore passwords on import.
 
 ## Preview an import
 
-1. Open **Export / Import** and select the import tab.
+1. Open **Settings**, then **Export / Import**, and go to the import part.
 2. Paste exported JSON or upload a `.json` file.
 3. Select the import options, then preview the proposed changes.
 4. Review every route, settings change, warning, and error before applying.
