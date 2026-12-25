@@ -39,6 +39,7 @@ import {
  *   route-workspace.jpg     — Route workspace              (user-guide/routes.md)
  *   routes-signal.jpg       — Routes list, Signal view     (user-guide/routes.md)
  *   route-signal.jpg        — Route page, Signal layout    (user-guide/routes.md)
+ *   signal-look.jpg         — Routes in the Signal look    (user-guide/overview.md)
  *   route-edit-advanced.jpg — Edit Route advanced routing   (user-guide/routes.md)
  *   artifacts.jpg           — Artifacts library             (user-guide/artifacts.md)
  *   artifacts-add-files.jpg — Artifacts Add files menu      (user-guide/artifacts.md)
@@ -300,13 +301,28 @@ test('routes-signal.jpg — Routes list in the Signal view', async ({ page }) =>
   await waitForAppReady(page);
   const viewMode = page.getByRole('group', { name: 'Home view mode' });
   await viewMode.getByRole('button', { name: 'Signal' }).click();
-  await page.waitForTimeout(800);
+  // The small picture and the sound level of a live route need two measurements.
+  await page.waitForTimeout(25_000);
 
   await page.screenshot({
     path: resolve(IMAGES_DIR, 'routes-signal.jpg'),
     type: 'jpeg',
     quality: 90,
   });
+
+
+  // Signal look: a bar at the top replaces the side menu.
+  const lookSwitch = page.getByRole('switch', { name: 'Signal look' });
+  await lookSwitch.click();
+  await page.locator('[aria-checked="true"][aria-label="Signal look"]').waitFor();
+  await page.waitForTimeout(800);
+  await page.screenshot({
+    path: resolve(IMAGES_DIR, 'signal-look.jpg'),
+    type: 'jpeg',
+    quality: 90,
+  });
+  await lookSwitch.click();
+  await waitForAppReady(page);
 
   // The browser remembers the view. Return to the default for later captures.
   await viewMode.getByRole('button', { name: 'Compact' }).click();

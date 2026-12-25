@@ -51,6 +51,7 @@ These replace the top-level images referenced from the user-guide pages in `docs
 - `route-workspace.jpg`
 - `routes-signal.jpg`
 - `route-signal.jpg`
+- `signal-look.jpg`
 - `route-edit-advanced.jpg`
 - `artifacts.jpg`
 - `artifacts-add-files.jpg`
