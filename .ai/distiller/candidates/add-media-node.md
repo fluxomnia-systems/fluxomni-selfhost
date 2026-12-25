@@ -2,7 +2,7 @@
   "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
-    "docs/src/getting-started/private-nodes.md": "c64490ecd4dd42a0650fe1e60041dfee60d1626d4032240aca4a618f93459f92",
+    "docs/src/getting-started/private-nodes.md": "4c48ccdf63939f47b98da20698012ed4b5ef41b4e1c0fbaff90796667adffc38",
     "docs/src/getting-started/quick-start.md": "cfdaa30dc774c234cb212c0c60ce32be7f172e969b5b3645cedafc8a5f5f9465",
     "docs/src/getting-started/troubleshooting.md": "9f9463f0bc1467464fbc86d5baadd7a3e805f676f76cae44dc1511bd0773677e",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
@@ -148,12 +148,14 @@ Source: docs/src/getting-started/private-nodes.md
 | Pulling a source from a URL | Yes, when the node can reach the source. |
 | Custom outputs, such as RTMP to a platform | Yes. The node sends them directly. |
 | Live publishing from OBS or another encoder | No. Publishers cannot reach the node. Use a public node. |
-| Preview in the browser | No. The control plane cannot fetch media from the node. |
+| Monitor on the route page | On Edge builds, yes. The control plane gets the video from the node over the node's own connection. In v26.4.1, no. |
 | Playing and downloading recordings | No. The files stay on the node. |
 | Output to another route on the same node | Yes. |
 | Output to another route on a different node | Yes, when the receiving node has an open [Node forwarding port](../getting-started/private-nodes.md#node-forwarding-port). |
 
-Preview, recordings and HTTP media relays need a media HTTP host that the control plane can reach, for example through a VPN. See [Private Access](../getting-started/private-access.md).
+On Edge builds, the Monitor shows the label **Via server** for such a route. Update the media node together with the control plane: an older node shows a text that it must be updated. This video shares the limit of open previews with the output preview. Some browsers, such as Safari on iPhone, may not play it; the Monitor then says so.
+
+Recordings and HTTP media relays need a media HTTP host that the control plane can reach, for example through a VPN. See [Private Access](../getting-started/private-access.md).
 
 In v26.4.1, automatic placement can put a live publishing route on a private node. Pin such routes to a public node. Later releases do this check themselves.
 

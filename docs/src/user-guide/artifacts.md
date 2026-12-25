@@ -40,7 +40,7 @@ Uploaded videos and preserved recordings can show a small thumbnail in the Libra
 
 ![A library row showing the thumbnail state of an uploaded video](../images/user-guide/v264/artifacts-thumbnails.jpg)
 
-When the Library already contains a recording, open it to preview the file, including FLV, and use **Preserve to library** when that action is shown. Preservation copies the recording into an independent Library asset.
+When the Library already contains a recording, open it to preview the file, including FLV, and use **Preserve to library** when that action is shown. Preservation copies the recording into an independent Library asset. A recording shows the size that its media node reports, and object storage usage counts a preserved recording.
 
 ## Storage Backends
 

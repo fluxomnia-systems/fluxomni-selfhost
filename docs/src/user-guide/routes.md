@@ -238,6 +238,14 @@ Saved program order lives on the [Rundowns](rundowns.md) page. Apply one saved r
 
 The **Monitor** panel plays Program for the route in the browser. Choose **WebRTC** or **HLS**, open it full screen, or open the player in a separate page. Before a source arrives it shows **Waiting for stream**.
 
+When the route runs on a [private node](../getting-started/private-nodes.md), the control plane gets the video from the node and the Monitor shows **Via server**. When the video cannot be shown, the Monitor says why:
+
+- the route has no node now, or the node is not connected;
+- the node must be updated;
+- the node has no picture from this route yet;
+- too many previews are open. Close one to see this route;
+- this browser cannot play the live preview.
+
 ## Output Protocols
 
 When adding an output destination, Fluxomni supports several destination URL families:

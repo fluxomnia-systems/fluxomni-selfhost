@@ -22,12 +22,14 @@ The node must run the same release as the control plane. In v26.4.1, select that
 | Pulling a source from a URL | Yes, when the node can reach the source. |
 | Custom outputs, such as RTMP to a platform | Yes. The node sends them directly. |
 | Live publishing from OBS or another encoder | No. Publishers cannot reach the node. Use a public node. |
-| Preview in the browser | No. The control plane cannot fetch media from the node. |
+| Monitor on the route page | On Edge builds, yes. The control plane gets the video from the node over the node's own connection. In v26.4.1, no. |
 | Playing and downloading recordings | No. The files stay on the node. |
 | Output to another route on the same node | Yes. |
 | Output to another route on a different node | Yes, when the receiving node has an open [Node forwarding port](#node-forwarding-port). |
 
-Preview, recordings and HTTP media relays need a media HTTP host that the control plane can reach, for example through a VPN. See [Private Access](private-access.md).
+On Edge builds, the Monitor shows the label **Via server** for such a route. Update the media node together with the control plane: an older node shows a text that it must be updated. This video shares the limit of open previews with the output preview. Some browsers, such as Safari on iPhone, may not play it; the Monitor then says so.
+
+Recordings and HTTP media relays need a media HTTP host that the control plane can reach, for example through a VPN. See [Private Access](private-access.md).
 
 In v26.4.1, automatic placement can put a live publishing route on a private node. Pin such routes to a public node. Later releases do this check themselves.
 
