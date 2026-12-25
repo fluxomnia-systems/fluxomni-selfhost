@@ -27,7 +27,7 @@ The node must run the same release as the control plane. In v26.4.1, select that
 | Output to another route on the same node | Yes. |
 | Output to another route on a different node | Yes, when the receiving node has an open [Node forwarding port](#node-forwarding-port). |
 
-From 26.4.2, the Monitor shows the label **Via server** for such a route. Update the media node together with the control plane: an older node shows a text that it must be updated. This video shares the limit of open previews with the output preview. Some browsers, such as Safari on iPhone, may not play it; the Monitor then says so.
+From 26.4.2, the Monitor shows the label **Via server** for such a route. Update the media node together with the control plane: an older node shows a text that it must be updated. The Monitor video shares the limit of open previews with the output preview. Some browsers, such as Safari on iPhone, may not play it; the Monitor then says so.
 
 Recordings and HTTP media relays need a media HTTP host that the control plane can reach, for example through a VPN. See [Private Access](private-access.md).
 

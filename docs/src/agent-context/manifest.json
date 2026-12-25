@@ -2,9 +2,9 @@
   "add-media-node": {
     "path": "add-media-node.txt",
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
-    "sha256": "e02413e65132e1d98875bbab4df5566181fed0588a24aa9cedda1d98d3702723",
+    "sha256": "307da271f2e09b00151046909229fe46c87f27ebe5b8b86860e6a02834b27a5e",
     "sources": {
-      "docs/src/getting-started/private-nodes.md": "2dca778454172e6a0195f90d781b85f710d15c316b4eecfc9fc12b26766f9e94",
+      "docs/src/getting-started/private-nodes.md": "140dc26d89afd7ad8cab490709cca76d5d97948f44e1f27c6d93d6c215fb9fd6",
       "docs/src/getting-started/quick-start.md": "3cc01673dd788c68ce1b4a32ad83f7dd3acedd68cda1b0099e807750448b52ea",
       "docs/src/getting-started/troubleshooting.md": "7df7a6e9b44ca66ebaf6b2163eeb6d2b0664264496a51987e7e9806dc20fed0f",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
