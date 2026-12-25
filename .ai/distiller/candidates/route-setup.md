@@ -1,12 +1,12 @@
 {
-  "generator": "eb38c4ada17e7b001315a6a1e9ee5909fc3d38df19f22dcce5a093ac26232b87",
+  "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
     "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
     "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
-    "docs/src/getting-started/first-stream.md": "0e59d3b7e850f3d60ce4a26fd0fd1a6c3a8336c089a2b7135ddc2c88cccbefa6",
+    "docs/src/getting-started/first-stream.md": "17a2ce739368f8bd3844dad3bcde3dd6fc910e7fe386a378b6f2fdcb55ef9e9a",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-    "docs/src/user-guide/routes.md": "50e7ca4c4197c16a35acb36d2b62ea6d0fca5cdd24fa2f166e1fa1fd69419130",
+    "docs/src/user-guide/routes.md": "d94afefc7b7d3dc54636c5486e36f78919d0258fe658ae52f9a1cc8b6db8ad91",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {
@@ -19,7 +19,7 @@
       "Inspect": "Check existing routes and the intended source and output.",
       "Prerequisites": "A source and destination with valid publishing credentials.",
       "Purpose": "Send a live source to an output",
-      "Recovery": "Check Attention and the assigned node if the stream fails.",
+      "Recovery": "Check System health and the assigned node if the stream fails.",
       "Verify": "Confirm LIVE, expected playback and receipt at the destination."
     },
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
@@ -59,7 +59,7 @@
 - **Inspect** — Check existing routes and the intended source and output.
 - **Actions** — Create the route and add the destination. Publish from the encoder.
 - **Verify** — Confirm LIVE, expected playback and receipt at the destination.
-- **Recovery** — Check Attention and the assigned node if the stream fails.
+- **Recovery** — Check System health and the assigned node if the stream fails.
 
 Source: docs/src/user-guide/routes.md
 
@@ -67,27 +67,33 @@ Source: docs/src/user-guide/routes.md
 
 1. Start from the Routes page and use **+ New Route**.
 
-2. Name the route and confirm the source/profile defaults.
+2. Name the route and choose the protocol.
 
 3. Submit the form with **Create route**.
 
-4. Confirm the created route appears in **Expanded** view.
+4. Read the **Route created** dialog. For an RTMP route it shows the **Publish address** and the **Stream key** for your encoder, each with a copy button. The key stays hidden until you select **Show key**. For SRT and WebRTC, the address is one full URL with the key hidden inside it. If the route has no media node yet, the dialog says that the address is not ready. Select **Done** to close it.
+
+5. Confirm that the created route appears. The picture shows it in the **Expanded** view.
+
+You can copy the same values later from the route actions or from the **Sources** panel of the route page.
 
 Source: docs/src/user-guide/routes.md
 
 ### Step-by-step: add an output
 
-1. Open the route workspace and switch to **Routing**.
+1. Open the route page and find the **Outputs** panel.
 
-2. Click **+ Add output** to open the destination modal.
+2. Select **+ Add output** and choose a destination: **YouTube**, **Facebook Live**, **Twitch**, **Kick**, **Instagram**, **TikTok**, **Custom**, **Local recording**, or **Another route**. **Import list or JSON** adds several destinations at once.
 
-3. Enter the destination URL and an optional label, then save.
+3. On **Connection**, choose the server and paste the stream key from the platform. For **Custom**, paste the full destination URL. The stream key stays hidden until you select **Show**. Change the output label if needed.
+
+4. Select **Add destination**. The output is added and starts disabled. Turn on its switch when you are ready to send.
 
 The output dialog also supports:
 
 - **Preview URL** — an optional URL associated with that destination.
-- **Audio mix-ins** — extra MP3 or TeamSpeak audio sources mixed into the output.
-- **Import multiple destinations** — paste a list or JSON payload to add several outputs.
+- **Video framing** — **Original** sends Program video as it is. **Portrait Fit** sends a vertical 720×1280 copy. New Instagram and TikTok destinations start in Portrait Fit.
+- **Video & audio** — an optional step to change the audio or add mix-ins.
 
 Source: docs/src/api/workflows.md
 
@@ -114,9 +120,9 @@ Source: docs/src/getting-started/first-stream.md
 
 Check the following before using the route in production:
 
-- The route header shows **LIVE**.
-- The **Live playback** panel shows **LIVE** and the expected outgoing stream when a playback URL is available.
+- The route header shows **LIVE**. **Running** means the route carries media but no output is live yet.
+- The **Monitor** panel shows the expected stream.
 - The destination has received the expected stream.
-- [Attention](../user-guide/attention.md) has no active Critical alert for the route or its media node.
+- [System health](../user-guide/attention.md) has no active critical issue for the route or its media node.
 
 The [Routes guide](../user-guide/routes.md) explains the workspace, output states, preview, playlists, and route-level alerts in more detail.

@@ -1,10 +1,10 @@
 {
-  "generator": "eb38c4ada17e7b001315a6a1e9ee5909fc3d38df19f22dcce5a093ac26232b87",
+  "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
-    "docs/src/getting-started/private-nodes.md": "e4620b8c3346dfa158d9f8da1776cf35cf2c2ffe21a448213d40b9721502f6b4",
-    "docs/src/getting-started/quick-start.md": "e800e32d34b82154ea1acd2a90c6a8fff1c7150dee05fbc20bdbe25ab6b7c9cf",
-    "docs/src/getting-started/troubleshooting.md": "9f9463f0bc1467464fbc86d5baadd7a3e805f676f76cae44dc1511bd0773677e",
+    "docs/src/getting-started/private-nodes.md": "ed87d5ae136954ad1f3576140b26bf7e591a4303c84b921b52ae03248760496e",
+    "docs/src/getting-started/quick-start.md": "3cc01673dd788c68ce1b4a32ad83f7dd3acedd68cda1b0099e807750448b52ea",
+    "docs/src/getting-started/troubleshooting.md": "7df7a6e9b44ca66ebaf6b2163eeb6d2b0664264496a51987e7e9806dc20fed0f",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
@@ -120,7 +120,7 @@ The command contains a fifteen-minute, single-use enrollment code. The installer
 
 The enrollment HTTPS origin and outbound control endpoint must be reachable from the node. Their certificates must match their hostnames. Fleet includes the control listener certificate as a pin. Advanced settings can use a stable issuing CA instead. Update the saved trust file when a pinned certificate is renewed. Use the separate enrollment HTTPS CA field for a private HTTPS origin.
 
-From the installer release after v26.4.1, the node installer checks the control port before it uses the code. If the port is blocked, open it and run the same command again within the fifteen minutes.
+From 26.4.2, the node installer checks the control port before it uses the code. If the port is blocked, open it and run the same command again within the fifteen minutes.
 
 A VPN, public node address and inbound node control port are optional. Leave the public host and HTTP relay host empty for a private node with no published ports. Configure media hosts only when publishers, viewers or HTTP relays need them. See [Private Media Nodes](../getting-started/private-nodes.md) for what works without them.
 
@@ -134,9 +134,9 @@ Source: docs/src/getting-started/private-nodes.md
 
 ## Add the node
 
-Open Fleet → Add Node, enter the node ID and name, and leave the public media host empty. In the release after v26.4.1, select **Private node** as well. Then generate the join command and run it on the node.
+Open Fleet → Add Node, enter the node ID and name, and leave the public media host empty. From 26.4.2, select **Private node** as well. Then generate the join command and run it on the node.
 
-The node must run the same release as the control plane. In v26.4.1, select that release in the form. Later releases fill it in from the running control plane.
+The node must run the same release as the control plane. In v26.4.1, select that release in the form. From 26.4.2, the form fills it in from the running control plane.
 
 Source: docs/src/getting-started/private-nodes.md
 
@@ -144,24 +144,29 @@ Source: docs/src/getting-started/private-nodes.md
 
 | Function | On a private node |
 | -------- | ----------------- |
-| File and playlist routes | Yes. Pin the route to the node in **Advanced routing**. |
+| File and playlist routes | Yes. Pin the route to the node under **Execution placement** in the route dialog. |
 | Pulling a source from a URL | Yes, when the node can reach the source. |
 | Custom outputs, such as RTMP to a platform | Yes. The node sends them directly. |
 | Live publishing from OBS or another encoder | No. Publishers cannot reach the node. Use a public node. |
-| Preview in the browser | No. The control plane cannot fetch media from the node. |
-| Playing and downloading recordings | No. The files stay on the node. |
+| Monitor on the route page and output preview | From 26.4.2, yes. The control plane gets the video from the node over the node's own connection. In v26.4.1, no. |
+| Playing and downloading recordings | From 26.4.2, yes. The node sends the file over its own connection. In v26.4.1, no. |
+| Copying a recording to object storage (**Preserve to library**) | No. This needs a node with a media HTTP host. |
 | Output to another route on the same node | Yes. |
-| Output to another route on a different node | Only when the receiving node has a private forwarding address that the sending node can reach. |
+| Output to another route on a different node | Yes, when the receiving node has an open [Node forwarding port](../getting-started/private-nodes.md#node-forwarding-port). |
 
-Preview, recordings and HTTP media relays need a media HTTP host that the control plane can reach, for example through a VPN. See [Private Access](../getting-started/private-access.md).
+From 26.4.2, the Monitor shows the label **Via server** while it plays such a route. Update the media node together with the control plane. An older node shows a text that it must be updated. One control plane allows 8 open previews from private nodes. The Monitor and the output preview share this limit. An output preview can use up to 20 Mbit/s and stops after 30 minutes. A browser that cannot play this video shows a text about it.
 
-In v26.4.1, automatic placement can put a live publishing route on a private node. Pin such routes to a public node. Later releases do this check themselves.
+One control plane also allows 8 open recording transfers from private nodes. All recording transfers of one node share up to 20 Mbit/s.
+
+Copying recordings to object storage and HTTP media relays need a media HTTP host that the control plane can reach, for example through a VPN. See [Private Access](../getting-started/private-access.md).
+
+In v26.4.1, automatic placement can put a live publishing route on a private node. Pin such routes to a public node. From 26.4.2, placement does this check itself.
 
 Source: docs/src/getting-started/private-nodes.md
 
 ## Send processed media to other routes
 
-You can process a playlist on a private node and distribute the result from a public node:
+With a publish key, you can also do this in stable releases. You can process a playlist on a private node and distribute the result from a public node:
 
 1. Create a receiving route with a publisher source and pin it to the public node.
 2. Create the processing route and pin it to the private node.
@@ -197,7 +202,7 @@ Source: docs/src/getting-started/private-nodes.md
 
 A media node can encode vertical outputs on an NVIDIA GPU. Everything else, such as playlist preparation, stays on the CPU. Original outputs copy the video, so a GPU does not change them.
 
-> This feature is in the `edge` build. Stable releases up to 26.4.1 encode on the CPU, and the installer refuses `--gpu on` for them.
+> This feature is new in 26.4.2. Until that release is out, it is in the `edge` build. Releases up to 26.4.1 encode on the CPU, and the installer refuses `--gpu on` for them.
 
 1. Install the NVIDIA driver on the host. It must include the encoder library, for example `libnvidia-encode` on Ubuntu.
 2. Install the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) and configure Docker with it.
@@ -256,4 +261,4 @@ An output of the type **Another route** starts only when the sending node can re
 - Pin both routes to the same node, or
 - replace the output with a **Custom** output that uses the RTMP publish address of the receiving route. The receiving route must be on a node with public ingest.
 
-In v26.4.1 the output only shows **Idle**. Later releases show the reason. See [Private Media Nodes](../getting-started/private-nodes.md#send-processed-media-to-other-routes).
+In v26.4.1 the output only shows **Idle**. From 26.4.2, it shows the reason. See [Private Media Nodes](../getting-started/private-nodes.md#send-processed-media-to-other-routes).

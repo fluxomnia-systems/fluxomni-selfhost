@@ -27,15 +27,18 @@ The [Fleet](../user-guide/fleet.md) page shows per-node telemetry:
 - **Reachability** — whether the node is publicly reachable.
 - **Scheduling** — whether the node accepts new work.
 
-## Attention feed
+## System health
 
-The **Attention** page (`/attention`) shows alerts from all routes
-and fleet nodes. Alert severity levels:
+**System health** at the bottom of the sidebar shows issues from all routes,
+fleet nodes, and artifact storage. It replaces the Attention page of earlier
+releases. See [System health](../user-guide/attention.md).
 
-- **CRITICAL (HIGH)** — route probe errors, offline nodes, or failures
+- **Critical** — route probe errors, offline nodes, or failures
   that prevent playback.
-- **ATTENTION (MEDIUM)** — parameter mismatches or degraded conditions
+- **Warning** — parameter mismatches or degraded conditions
   that may affect quality.
+- **Info** — notes that need no action, such as a failed background
+  artifact job.
 
 ## OpenTelemetry (OTLP)
 

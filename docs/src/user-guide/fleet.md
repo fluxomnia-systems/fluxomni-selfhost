@@ -78,7 +78,7 @@ For library operations, use:
 
 ## Opening a Node
 
-Click **Open node →** on any media node card to view detailed node information, including full telemetry, route assignments, and cached file inventory. Use [Attention](attention.md) to review node issues that need action, then return to node diagnostics.
+Click **Open node →** on any media node card to view detailed node information, including full telemetry, route assignments, and cached file inventory. Use [System health](attention.md) to review node issues that need action, then return to node diagnostics.
 
 ## Control connection
 
@@ -88,7 +88,7 @@ Each node reports **Control connection** separately from media reachability. A p
 
 ## Admission ceilings
 
-Open a node to set **Route limit** and **Output limit**. Blank means unlimited. Zero prevents new demand. The same panel shows routes and outputs already reserved, including work that is starting or retiring. **Save limits** writes the ceilings.
+Open a node, select **Actions**, then **Edit node** to set **Route limit** and **Output limit**. Blank means unlimited. Zero prevents new demand. **Save** applies the limits to new work. Assigned work keeps running. The node page shows routes and outputs already reserved under **Live admission capacity**, including work that is starting or retiring.
 
 ![Per-node route and output ceilings with reserved demand](../images/user-guide/v264/fleet-capacity.jpg)
 
@@ -104,12 +104,12 @@ The node page includes **Preparation resources** when the node has a preparation
 
 **Add Node** opens the enrollment form. Set **Enrollment URL** to the control plane HTTPS address the new node can reach. **Generate join command** creates a one-time code and a copy-and-run installer command. Follow [Attach Another Media Node](../getting-started/quick-start.md#attach-another-media-node) for the install itself.
 
-In the release after v26.4.1, the form has two more choices:
+From 26.4.2, the form has two more choices:
 
 - **Private node** — the node has no public address. Live publishing routes are not placed on it automatically.
 - **Capabilities** — labels that describe the node. **GPU available** needs GPU access for the container too. See [GPU encoding](../getting-started/private-nodes.md#gpu-encoding).
 
-The node must run the same release as the control plane. In v26.4.1, select that release in the form. Later releases fill it in for you.
+The node must run the same release as the control plane. In v26.4.1, select that release in the form. From 26.4.2, the form fills it in for you.
 
 See [Private Media Nodes](../getting-started/private-nodes.md) for what works on such a node.
 

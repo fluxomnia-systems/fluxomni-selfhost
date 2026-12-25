@@ -41,6 +41,17 @@ Choose a guide for your task:
 - **Use an AI agent** — [Review, set up and resolve issues](ai/overview.md)
 - **Automate an installation** — [API Automation](api/overview.md)
 
+## Coming in 26.4.2
+
+26.4.2 is the next release. Until it is out, the `edge` build has its changes, and the guides on this site describe them:
+
+- a new design with a side menu, **System health**, color themes and the **Signal** view of routes and of one route;
+- a **Route created** dialog with the publish address, and a new **Add output** dialog;
+- live Monitor video, output preview and recordings for routes on private nodes;
+- the **Private node** choice in Add Node, the node forwarding port and GPU encoding. See [Private Media Nodes](getting-started/private-nodes.md).
+
+26.4.2 upgrades the database one way. Read [Edge builds change the database](getting-started/quick-start.md#edge-builds-change-the-database) before you update.
+
 ## New in 26.4.1
 
 Read the [release notes](changelog.md) and [upgrade guide](getting-started/upgrade-26.4.1.md) before updating an existing installation or custom API clients. 26.4.1 changes how a media node declares its capabilities and reachability, so upgrade the control plane and every node together. Pin `@fluxomni/api-client@26.4.1` when you automate this release. The [sizing guide](getting-started/sizing.md) uses measurements to explain the different costs of empty routes, live inputs, and multiple outputs.
@@ -50,7 +61,7 @@ Read the [release notes](changelog.md) and [upgrade guide](getting-started/upgra
 - [Quick Start](getting-started/quick-start.md) — install Fluxomni
 - [First Stream](getting-started/first-stream.md) — create your first route, publish a stream, check playback, and back up your setup
 - [Deployment](deployment/overview.md) — cloud provider guides and server setup
-- [User Guide](user-guide/overview.md) — operate the Control Surface, including Attention, Routes, Fleet, and settings
+- [User Guide](user-guide/overview.md) — operate the Control Surface, including Routes, System health, Fleet, and settings
 - [Configuration](getting-started/configuration.md) — configure access, networking, and runtime variables
 - [Monitoring](getting-started/monitoring.md), [Backup & Restore](getting-started/backup.md), and [Troubleshooting](getting-started/troubleshooting.md) — maintain an installation
 - [Scenarios](scenarios/README.md) — choose a guided deployment pattern
@@ -62,7 +73,7 @@ Read the [release notes](changelog.md) and [upgrade guide](getting-started/upgra
 - `latest`: newest stable release
 - `vYY.Q.N`: canonical public stable release tag
 - `vX.Y.Z`: core image tag, accepted for direct image pinning
-- `edge`: latest successful publish from `main`
+- `edge`: latest successful publish from `main`. It upgrades the database one way; see [Edge builds change the database](getting-started/quick-start.md#edge-builds-change-the-database).
 
 ## Support
 

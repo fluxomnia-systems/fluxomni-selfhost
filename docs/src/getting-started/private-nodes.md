@@ -10,30 +10,35 @@ A private media node has no public address. It can run at home, in an office or 
 
 ## Add the node
 
-Open Fleet → Add Node, enter the node ID and name, and leave the public media host empty. In the release after v26.4.1, select **Private node** as well. Then generate the join command and run it on the node.
+Open Fleet → Add Node, enter the node ID and name, and leave the public media host empty. From 26.4.2, select **Private node** as well. Then generate the join command and run it on the node.
 
-The node must run the same release as the control plane. In v26.4.1, select that release in the form. Later releases fill it in from the running control plane.
+The node must run the same release as the control plane. In v26.4.1, select that release in the form. From 26.4.2, the form fills it in from the running control plane.
 
 ## What works
 
 | Function | On a private node |
 | -------- | ----------------- |
-| File and playlist routes | Yes. Pin the route to the node in **Advanced routing**. |
+| File and playlist routes | Yes. Pin the route to the node under **Execution placement** in the route dialog. |
 | Pulling a source from a URL | Yes, when the node can reach the source. |
 | Custom outputs, such as RTMP to a platform | Yes. The node sends them directly. |
 | Live publishing from OBS or another encoder | No. Publishers cannot reach the node. Use a public node. |
-| Preview in the browser | No. The control plane cannot fetch media from the node. |
-| Playing and downloading recordings | No. The files stay on the node. |
+| Monitor on the route page and output preview | From 26.4.2, yes. The control plane gets the video from the node over the node's own connection. In v26.4.1, no. |
+| Playing and downloading recordings | From 26.4.2, yes. The node sends the file over its own connection. In v26.4.1, no. |
+| Copying a recording to object storage (**Preserve to library**) | No. This needs a node with a media HTTP host. |
 | Output to another route on the same node | Yes. |
 | Output to another route on a different node | Yes, when the receiving node has an open [Node forwarding port](#node-forwarding-port). |
 
-Preview, recordings and HTTP media relays need a media HTTP host that the control plane can reach, for example through a VPN. See [Private Access](private-access.md).
+From 26.4.2, the Monitor shows the label **Via server** while it plays such a route. Update the media node together with the control plane. An older node shows a text that it must be updated. One control plane allows 8 open previews from private nodes. The Monitor and the output preview share this limit. An output preview can use up to 20 Mbit/s and stops after 30 minutes. A browser that cannot play this video shows a text about it.
 
-In v26.4.1, automatic placement can put a live publishing route on a private node. Pin such routes to a public node. Later releases do this check themselves.
+One control plane also allows 8 open recording transfers from private nodes. All recording transfers of one node share up to 20 Mbit/s.
+
+Copying recordings to object storage and HTTP media relays need a media HTTP host that the control plane can reach, for example through a VPN. See [Private Access](private-access.md).
+
+In v26.4.1, automatic placement can put a live publishing route on a private node. Pin such routes to a public node. From 26.4.2, placement does this check itself.
 
 ## Node forwarding port
 
-> This feature is in the `edge` build. Stable releases up to 26.4.1 do not have it.
+> This feature is new in 26.4.2. Until that release is out, it is in the `edge` build. Releases up to 26.4.1 do not have it.
 
 With this port, a private node sends a route directly to a route on a public node. You do not need a VPN and do not copy a publish key.
 
@@ -90,7 +95,7 @@ The publish address contains the publish key of the receiving route. Treat it as
 
 A media node can encode vertical outputs on an NVIDIA GPU. Everything else, such as playlist preparation, stays on the CPU. Original outputs copy the video, so a GPU does not change them.
 
-> This feature is in the `edge` build. Stable releases up to 26.4.1 encode on the CPU, and the installer refuses `--gpu on` for them.
+> This feature is new in 26.4.2. Until that release is out, it is in the `edge` build. Releases up to 26.4.1 encode on the CPU, and the installer refuses `--gpu on` for them.
 
 1. Install the NVIDIA driver on the host. It must include the encoder library, for example `libnvidia-encode` on Ubuntu.
 2. Install the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) and configure Docker with it.

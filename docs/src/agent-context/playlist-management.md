@@ -40,15 +40,15 @@ When playback is confirmed, **Edit playback time** opens the timestamp editor on
 
 **Add** opens the Library picker. **Playback preparation** can prepare the selected videos, and the current queue, for this route baseline. Checking **Prepare selected videos for this baseline**, or choosing **Normalize files**, starts preparation.
 
-The **Route readiness checklist** lists findings for the selected flow. Choose **Playlist**, **Live source**, or **Relay**, then use **Refresh readiness**. The checklist previews placement and capacity rules. It does not start streams.
+Open **Go-live readiness** to see the findings for the selected flow. Choose **Playlist**, **Live source**, or **Relay** under **Flow**. Each line shows **Ready**, **Waiting**, or **Context**, and **Open** jumps to the panel that controls it. The checklist previews placement and capacity rules. It does not start streams.
 
-Saved program order lives on the [Rundowns](../user-guide/rundowns.md) page. Apply one saved revision from **Reusable rundown** in these playlist settings when the route is idle and has no schedule.
+Saved program order lives on the [Rundowns](../user-guide/rundowns.md) page. Apply one saved revision from **Rundowns** in the Playlist panel when the route is idle and has no schedule.
 
 Source: docs/src/user-guide/rundowns.md
 
 ## Apply to an idle route
 
-Apply from the route, not from the rundown editor. Open an idle route that has no playlist schedule, switch to **Playlist Playout**, and open **Playlist settings**. Under **Reusable rundown**, choose the saved rundown and click **Apply rundown**.
+Apply from the route, not from the rundown editor. Open an idle route that has no playlist schedule, and switch to **Playlist Playout**. In the Playlist panel, open **Rundowns**, choose the saved rundown and click **Apply rundown**.
 
 The route must be idle, and its playlist must not have a schedule. Apply copies that exact saved revision into the route playlist.
 

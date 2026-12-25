@@ -13,7 +13,11 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 import { createAuthenticatedApi } from '../helpers/auth';
 import { captureUnavailableReason, gateCapture, skipIfCaptureUnavailable } from '../helpers/instance';
-import { waitForAppReady } from '../helpers/readiness';
+import {
+  closeRouteCreatedDialog,
+  routeCreatedDialogShown,
+  waitForAppReady,
+} from '../helpers/readiness';
 import { cleanupSeededRoutes, createRoute } from '../helpers/seed';
 import { saveRecordedVideo } from '../helpers/video';
 
@@ -24,10 +28,12 @@ import { saveRecordedVideo } from '../helpers/video';
  *   create-route-1-open.jpg
  *   create-route-2-dialog.jpg
  *   create-route-3-identity.jpg
- *   create-route-4-created.jpg
+ *   create-route-4-connection.jpg
+ *   create-route-5-created.jpg
  *   add-output-1-workspace.jpg
  *   add-output-2-dialog.jpg
- *   add-output-3-added.jpg
+ *   add-output-3-connection.jpg
+ *   add-output-4-added.jpg
  *
  * It also records short WebM walkthroughs:
  *   screenshots/recordings/user-guide/create-route.webm
@@ -221,21 +227,6 @@ async function holdCallout(
   await clearCallouts(page);
 }
 
-async function clickRoutingTab(page: Page) {
-  const routingLink = page.getByRole('link', { name: /^Routing$/ }).first();
-  if (await routingLink.isVisible().catch(() => false)) {
-    await routingLink.click();
-    await page.waitForTimeout(800);
-    return;
-  }
-
-  const routingTab = page.getByRole('tab', { name: /^Routing$/ }).first();
-  if (await routingTab.isVisible().catch(() => false)) {
-    await routingTab.click();
-    await page.waitForTimeout(800);
-  }
-}
-
 async function selectExpandedView(page: Page) {
   const expandedButton = page.getByRole('button', { name: /expanded/i }).first();
   if (await expandedButton.isVisible().catch(() => false)) {
@@ -424,12 +415,21 @@ test.describe('Create Route flow', () => {
       // Wait for navigation or dialog close
       await page.waitForTimeout(2000);
     }
+    // Step 4: the "Route created" dialog, on builds that have it.
+    if (await routeCreatedDialogShown(page)) {
+      await expect(page.getByTestId('route-connection-address')).toBeVisible({
+        timeout: 20_000,
+      });
+      // No callout here: the dialog is in the top layer and would cover it.
+      await capture(page, 'create-route-4-connection');
+      await closeRouteCreatedDialog(page);
+    }
     await selectExpandedView(page);
     const routeCard = page.getByText(`Main Broadcast ${SEED_PREFIX}`).first();
     await routeCard.waitFor({ timeout: 10_000 });
     await captureWithCallout(
       page,
-      'create-route-4-created',
+      'create-route-5-created',
       routeCard,
       'Created route in Expanded view',
       'right',
@@ -460,9 +460,7 @@ test.describe('Add Output flow', () => {
     await page.goto(`/routes/${routeId}`);
     await waitForAppReady(page);
 
-    await clickRoutingTab(page);
-
-    // Step 1: Route workspace with the Routing tab ready for output management
+    // Step 1: Route page with the Outputs panel
     const addOutputButton = page
       .getByRole('button', { name: /add output/i })
       .first();
@@ -478,18 +476,20 @@ test.describe('Add Output flow', () => {
     // Step 2: Click "+ Add output"
     await addOutputButton.click();
     await page.waitForTimeout(800);
-    const dstInput = page.getByTestId('add-output-modal:rtmp-input');
+    const youtube = page.getByRole('button', { name: 'YouTube', exact: true });
     await captureWithCallout(
       page,
       'add-output-2-dialog',
-      dstInput,
-      'Paste destination URL',
+      youtube,
+      'Choose a destination',
       'right',
     );
 
-    // Step 3: Fill in output details
-    await expect(dstInput).toBeVisible();
-    await dstInput.fill('rtmp://a.rtmp.youtube.com/live2/my-stream-key');
+    // Step 3: Choose the service and fill in the connection
+    await youtube.click();
+    const streamKey = page.getByLabel('Stream key');
+    await expect(streamKey).toBeVisible();
+    await streamKey.fill('my-stream-key');
 
     const outputLabel = page.getByTestId('add-output-modal:label-input');
     await expect(outputLabel).toBeVisible();
@@ -498,15 +498,22 @@ test.describe('Add Output flow', () => {
     // Submit
     const submitOutput = page.getByTestId('add-output-modal:confirm');
     await expect(submitOutput).toBeVisible();
+    await captureWithCallout(
+      page,
+      'add-output-3-connection',
+      streamKey,
+      'Paste the stream key',
+      'right',
+    );
     await submitOutput.click();
     await page.waitForTimeout(2_000);
     const outputRow = page.getByText('YouTube Live').first();
     await outputRow.waitFor({ timeout: 10_000 });
     await captureWithCallout(
       page,
-      'add-output-3-added',
+      'add-output-4-added',
       outputRow,
-      'Output is now connected',
+      'Output is added and starts disabled',
       'right',
     );
   });
@@ -542,6 +549,7 @@ test.describe('Guided videos', () => {
     const submitButton = getCreateRouteSubmit(dialog);
     await holdCallout(page, submitButton, 'Save route', 'left');
     await smoothClick(page, submitButton);
+    await closeRouteCreatedDialog(page, 2_000);
     await expect(dialog).toBeHidden({ timeout: 10_000 });
     await selectExpandedView(page);
     const routeLabel = page.getByText(`Main Broadcast ${SEED_PREFIX}`).first();
@@ -576,7 +584,6 @@ test.describe('Guided videos', () => {
     await expect(routeLabel).toBeVisible({ timeout: 10_000 });
     await holdCallout(page, routeLabel, 'Open the route workspace', 'right');
     await openWorkspaceFromRoutesLink(page, routeId);
-    await clickRoutingTab(page);
     await page.waitForTimeout(800);
     const addOutputButton = page.getByRole('button', { name: /add output/i }).first();
     await holdCallout(page, addOutputButton, 'Add an output', 'left');
@@ -585,21 +592,13 @@ test.describe('Guided videos', () => {
       name: /add.*output destination/i,
     });
     await expect(outputModalHeading).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByTestId('add-output-modal:rtmp-input')).toBeVisible({
-      timeout: 10_000,
-    });
+    const youtube = page.getByRole('button', { name: 'YouTube', exact: true });
+    await expect(youtube).toBeVisible({ timeout: 10_000 });
     await page.waitForTimeout(900);
-    await holdCallout(
-      page,
-      page.getByTestId('add-output-modal:rtmp-input'),
-      'Paste destination URL',
-      'right',
-    );
-    await smoothFill(
-      page,
-      page.getByTestId('add-output-modal:rtmp-input'),
-      'rtmp://a.rtmp.youtube.com/live2/my-stream-key',
-    );
+    await holdCallout(page, youtube, 'Choose a destination', 'right');
+    await smoothClick(page, youtube);
+    await holdCallout(page, page.getByLabel('Stream key'), 'Paste the stream key', 'right');
+    await smoothFill(page, page.getByLabel('Stream key'), 'my-stream-key');
     await smoothFill(
       page,
       page.getByTestId('add-output-modal:label-input'),
@@ -614,7 +613,7 @@ test.describe('Guided videos', () => {
     await expect(outputLabel).toBeVisible({
       timeout: 10_000,
     });
-    await holdCallout(page, outputLabel, 'Output connected', 'left', 1400);
+    await holdCallout(page, outputLabel, 'Output added', 'left', 1400);
     await page.waitForTimeout(1600);
     await saveRecordedVideo(page, context, resolve(VIDEOS_DIR, 'add-output.webm'));
   });

@@ -11,6 +11,11 @@ export async function waitForAppReady(page: Page) {
   await page.waitForLoadState('domcontentloaded');
   const sidebar = page.locator('[data-testid="sidebar"], aside').first();
   await sidebar.waitFor({ state: 'visible', timeout: 30_000 });
+  // The sidebar opens collapsed on a first visit. Guides show it expanded.
+  const expandSidebar = sidebar.getByRole('button', { name: 'Expand sidebar' });
+  if (await expandSidebar.isVisible()) {
+    await expandSidebar.click();
+  }
   await expect(sidebar.getByText(/Fluxomni(?: Studio)?/i).first()).toBeVisible({
     timeout: 30_000,
   });
@@ -50,7 +55,7 @@ export async function waitForStableLayout(page: Page) {
       );
       const main = document.querySelector<HTMLElement>('main');
       const logo = document.querySelector<HTMLElement>(
-        'img[alt="Fluxomni Logo"], img[alt="Fluxomni Studio Logo"]',
+        'img[alt="FLUXOMNI Logo"], img[alt="Fluxomni Logo"]',
       );
       if (!sidebar || !main) return false;
       const sidebarBox = sidebar.getBoundingClientRect();
@@ -68,4 +73,58 @@ export async function waitForStableLayout(page: Page) {
     undefined,
     { timeout: 30_000 },
   );
+}
+
+/**
+ * Waits until the library has made the thumbnails that are on the page.
+ * A capture taken earlier shows loading spinners in place of pictures.
+ */
+export async function waitForThumbnails(page: Page, timeoutMs = 60_000) {
+  const pending = page.locator(
+    '[data-thumbnail-status="PENDING"], [data-thumbnail-status="RUNNING"]',
+  );
+  const deadline = Date.now() + timeoutMs;
+  while ((await pending.count()) > 0 && Date.now() < deadline) {
+    await page.waitForTimeout(1000);
+  }
+}
+
+/**
+ * Waits until the route Monitor plays the stream, so the capture shows a
+ * picture and not the starting state. Returns without an error when no
+ * stream arrives in time.
+ */
+export async function waitForMonitorPlaying(page: Page, timeoutMs = 30_000) {
+  const hls = page.locator('main').getByRole('button', { name: 'HLS', exact: true }).first();
+  if (await hls.isVisible().catch(() => false)) await hls.click();
+  const video = page.locator('main video:visible').first();
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const time = await video
+      .evaluate((node) => (node as HTMLVideoElement).currentTime)
+      .catch(() => 0);
+    if (time > 0.4) return;
+    await page.waitForTimeout(500);
+  }
+}
+
+/**
+ * After a route is created, newer builds show a "Route created" dialog with
+ * the publish address and the stream key. Older builds return to the list.
+ * Returns true when the dialog is on the page.
+ */
+export async function routeCreatedDialogShown(page: Page, timeoutMs = 4_000) {
+  return page
+    .getByTestId('route-connection-dialog')
+    .waitFor({ state: 'visible', timeout: timeoutMs })
+    .then(() => true)
+    .catch(() => false);
+}
+
+/** Closes the "Route created" dialog when the build has it. */
+export async function closeRouteCreatedDialog(page: Page, holdMs = 0) {
+  if (!(await routeCreatedDialogShown(page))) return;
+  if (holdMs > 0) await page.waitForTimeout(holdMs);
+  await page.getByTestId('route-connection-done').click();
+  await page.getByTestId('route-connection-dialog').waitFor({ state: 'hidden' });
 }

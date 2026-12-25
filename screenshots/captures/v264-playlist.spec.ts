@@ -100,6 +100,12 @@ test('playlist-schedule.jpg — weekday schedule, zone, and next start', async (
     timeout: 15_000,
   });
   await expect(page.getByText(/next:/i).first()).toBeVisible();
+  // Keep the schedule form clear of the sticky section bar.
+  await page
+    .locator('details.playlist-schedule-details')
+    .first()
+    .evaluate((node) => node.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(400);
   await captureStill(page, 'playlist-schedule');
 });
 
@@ -111,7 +117,7 @@ test('route-readiness.jpg — checklist without starting streams', async ({ page
   if (await flow.isVisible().catch(() => false)) {
     await flow.selectOption({ label: 'Playlist' });
   }
-  await expect(checklist.getByRole('button', { name: 'Refresh readiness' })).toBeVisible();
+  await expect(checklist.getByRole('status')).toBeVisible();
   await captureStill(page, 'route-readiness');
 });
 

@@ -40,7 +40,7 @@ Uploaded videos and preserved recordings can show a small thumbnail in the Libra
 
 ![A library row showing the thumbnail state of an uploaded video](../images/user-guide/v264/artifacts-thumbnails.jpg)
 
-When the Library already contains a recording, open it to preview the file, including FLV, and use **Preserve to library** when that action is shown. Preservation copies the recording into an independent Library asset.
+When the Library already contains a recording, open it to preview the file, including FLV, and use **Preserve to library** when that action is shown. Preservation copies the recording into an independent Library asset. A recording shows the size that its media node reports, and object storage usage counts a preserved recording.
 
 ## Storage Backends
 
@@ -57,7 +57,7 @@ Expand the panel to inspect:
 - Artifacts using the most storage.
 - Reasons for recent storage rejections.
 
-Fluxomni rejects uploads before they exceed the backend admission limit. The rejected upload also appears in Attention as a storage alert so operators can free space or move content before retrying.
+Fluxomni rejects uploads before they exceed the backend admission limit. The rejected upload also appears in System health as a storage issue so operators can free space or move content before retrying.
 
 For durable artifact storage beyond the local disk, enable the S3-compatible backend: see [Object Storage (Garage)](../getting-started/object-storage.md).
 

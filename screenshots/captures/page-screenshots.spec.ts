@@ -1,13 +1,25 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import type { ChildProcessWithoutNullStreams } from 'node:child_process';
+
 import { test } from '@playwright/test';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 import { createAuthenticatedApi } from '../helpers/auth';
 import { captureUnavailableReason, gateCapture, skipIfCaptureUnavailable } from '../helpers/instance';
-import { waitForAppReady } from '../helpers/readiness';
+import {
+  startRtmpPublisher,
+  stopPublisher,
+  waitForPublishUrlFromApi,
+  waitForRouteLive,
+} from '../helpers/publisher';
+import {
+  waitForAppReady,
+  waitForMonitorPlaying,
+  waitForThumbnails,
+} from '../helpers/readiness';
 import {
   cleanupSeededRoutes,
   seedRoutesListScenario,
@@ -25,12 +37,14 @@ import {
  *   routes-list.jpg         — Routes list page           (user-guide/overview.md)
  *   create-route.jpg        — Create Route dialog         (user-guide/routes.md)
  *   route-workspace.jpg     — Route workspace              (user-guide/routes.md)
- *   route-routing.jpg       — Route Routing tab            (user-guide/routes.md)
+ *   routes-signal.jpg       — Routes list, Signal view     (user-guide/routes.md)
+ *   route-signal.jpg        — Route page, Signal layout    (user-guide/routes.md)
+ *   signal-look.jpg         — Routes in the Signal look    (user-guide/overview.md)
  *   route-edit-advanced.jpg — Edit Route advanced routing   (user-guide/routes.md)
  *   artifacts.jpg           — Artifacts library             (user-guide/artifacts.md)
  *   artifacts-add-files.jpg — Artifacts Add files menu      (user-guide/artifacts.md)
  *   artifacts-storage.jpg   — Artifacts storage panel       (user-guide/artifacts.md)
- *   attention.jpg           — Attention page                (user-guide/routes.md)
+ *   system-health.jpg       — System health panel           (user-guide/attention.md)
  *   fleet.jpg               — Fleet page                   (user-guide/fleet.md)
  *   settings.jpg            — Settings page                (user-guide/settings.md)
  *   settings-artifacts.jpg  — Settings Artifacts section   (user-guide/settings.md)
@@ -44,10 +58,12 @@ const IMAGES_DIR = resolve(__dirname, '../../docs/src/images/user-guide');
 const SEED_PREFIX = 'docs-screenshot';
 
 let seededRoutes: SeededRoute[] = [];
+let publisher: ChildProcessWithoutNullStreams | undefined;
 
 gateCapture();
 
 test.beforeAll(async () => {
+  test.setTimeout(180_000);
   skipIfCaptureUnavailable();
   const baseURL = process.env.FLUXOMNI_URL ?? 'http://localhost';
   const api = await createAuthenticatedApi(baseURL);
@@ -60,9 +76,22 @@ test.beforeAll(async () => {
   } finally {
     await api.dispose();
   }
+
+  // Send a test stream to the first route, so the pictures show a route on air.
+  // The outputs stay disabled. Nothing is sent to a platform.
+  const liveLabel = `Main Broadcast ${SEED_PREFIX}`;
+  try {
+    publisher = startRtmpPublisher(await waitForPublishUrlFromApi(liveLabel));
+    await waitForRouteLive(liveLabel);
+  } catch (error) {
+    stopPublisher(publisher);
+    publisher = undefined;
+    console.warn(`The route is not on air in these captures: ${String(error)}`);
+  }
 });
 
 test.afterAll(async () => {
+  stopPublisher(publisher);
   if (captureUnavailableReason()) return;
   const baseURL = process.env.FLUXOMNI_URL ?? 'http://localhost';
   const api = await createAuthenticatedApi(baseURL);
@@ -138,6 +167,7 @@ test('route-workspace.jpg — Route workspace', async ({ page }) => {
     await workspaceLink.click();
   }
   await waitForAppReady(page);
+  await waitForMonitorPlaying(page);
 
   await page.screenshot({
     path: resolve(IMAGES_DIR, 'route-workspace.jpg'),
@@ -152,6 +182,7 @@ test('artifacts.jpg — Artifacts library', async ({ page }) => {
   await page.getByText(`${SEED_PREFIX}-intro-bumper.mp4`).waitFor({
     timeout: 15_000,
   });
+  await waitForThumbnails(page);
 
   await page.screenshot({
     path: resolve(IMAGES_DIR, 'artifacts.jpg'),
@@ -186,12 +217,14 @@ test('artifacts-storage.jpg — Artifacts storage panel', async ({ page }) => {
   });
 });
 
-test('attention.jpg — Attention page', async ({ page }) => {
-  await page.goto('/attention');
+test('system-health.jpg — System health panel', async ({ page }) => {
+  await page.goto('/routes');
   await waitForAppReady(page);
+  await page.getByRole('button', { name: /^(System |Health )/ }).click();
+  await page.waitForTimeout(800);
 
   await page.screenshot({
-    path: resolve(IMAGES_DIR, 'attention.jpg'),
+    path: resolve(IMAGES_DIR, 'system-health.jpg'),
     type: 'jpeg',
     quality: 90,
   });
@@ -263,30 +296,55 @@ test('settings-users.jpg — Settings Users section', async ({ page }) => {
   });
 });
 
-test('route-routing.jpg — Route Routing tab', async ({ page }) => {
-  const routeId = seededRoutes[0]?.id;
-  if (routeId) {
-    await page.goto(`/routes/${routeId}`);
-  } else {
-    await page.goto('/routes');
-    await waitForAppReady(page);
-    const workspaceLink = page.getByRole('link', { name: /open workspace/i }).first();
-    await workspaceLink.click();
-  }
+test('routes-signal.jpg — Routes list in the Signal view', async ({ page }) => {
+  await page.goto('/routes');
   await waitForAppReady(page);
-
-  // Click the Routing tab link
-  const routingTab = page.getByRole('link', { name: 'Routing' });
-  if (await routingTab.isVisible()) {
-    await routingTab.click();
-    await page.waitForTimeout(800);
-  }
+  const viewMode = page.getByRole('group', { name: 'Home view mode' });
+  await viewMode.getByRole('button', { name: 'Signal' }).click();
+  // The small picture and the sound level of a live route need two measurements.
+  await page.waitForTimeout(25_000);
 
   await page.screenshot({
-    path: resolve(IMAGES_DIR, 'route-routing.jpg'),
+    path: resolve(IMAGES_DIR, 'routes-signal.jpg'),
     type: 'jpeg',
     quality: 90,
   });
+
+
+  // Signal look: a bar at the top replaces the side menu.
+  const lookSwitch = page.getByRole('switch', { name: 'Signal look' });
+  await lookSwitch.click();
+  await page.locator('[aria-checked="true"][aria-label="Signal look"]').waitFor();
+  await page.waitForTimeout(800);
+  await page.screenshot({
+    path: resolve(IMAGES_DIR, 'signal-look.jpg'),
+    type: 'jpeg',
+    quality: 90,
+  });
+  await lookSwitch.click();
+  await waitForAppReady(page);
+
+  // The browser remembers the view. Return to the default for later captures.
+  await viewMode.getByRole('button', { name: 'Compact' }).click();
+});
+
+test('route-signal.jpg — Route page in the Signal layout', async ({ page }) => {
+  const routeId = seededRoutes[0]?.id;
+  if (!routeId) test.skip(true, 'No seeded route.');
+  await page.goto(`/routes/${routeId}`);
+  await waitForAppReady(page);
+  const layout = page.getByRole('group', { name: 'Workspace layout' });
+  await layout.getByRole('button', { name: 'Signal' }).click();
+  await waitForMonitorPlaying(page);
+  await page.waitForTimeout(800);
+
+  await page.screenshot({
+    path: resolve(IMAGES_DIR, 'route-signal.jpg'),
+    type: 'jpeg',
+    quality: 90,
+  });
+
+  await layout.getByRole('button', { name: 'Split layout' }).click();
 });
 
 test('route-edit-advanced.jpg — Edit Route advanced routing', async ({ page }) => {
@@ -322,9 +380,10 @@ test('route-edit-advanced.jpg — Edit Route advanced routing', async ({ page })
       }
     }
 
-    // Scroll dialog to show advanced routing options
-    const dialog = page.locator('dialog[open], [role="dialog"], .modal').first();
-    await dialog.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    // Scroll the dialog to show the advanced routing options
+    await page.getByText(/advanced routing/i).first().evaluate((el) =>
+      el.scrollIntoView({ block: 'start' }),
+    );
     await page.waitForTimeout(600);
   }
 

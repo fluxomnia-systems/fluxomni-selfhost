@@ -111,10 +111,10 @@
       ],
       "guide": {
         "Purpose": "Find the cause of an alert",
-        "Prerequisites": "Access to Attention or the affected host.",
+        "Prerequisites": "Access to System health or the affected host.",
         "Inspect": "Identify the target and review Critical alerts first.",
         "Actions": "Check service state, node contact and file readiness for the affected route.",
-        "Verify": "Refresh readiness and check whether the original alert persists.",
+        "Verify": "Open Go-live readiness and check whether the original alert persists.",
         "Recovery": "If the issue persists, report the failed check and affected resource. Marking it Known only acknowledges it."
       }
     },
@@ -210,7 +210,7 @@
         "Inspect": "Check existing routes and the intended source and output.",
         "Actions": "Create the route and add the destination. Publish from the encoder.",
         "Verify": "Confirm LIVE, expected playback and receipt at the destination.",
-        "Recovery": "Check Attention and the assigned node if the stream fails."
+        "Recovery": "Check System health and the assigned node if the stream fails."
       }
     },
     "add-media-node": {

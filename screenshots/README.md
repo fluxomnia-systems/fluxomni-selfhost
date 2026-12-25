@@ -38,7 +38,7 @@ npm run capture:v264:headed
 | `FLUXOMNI_ADMIN_PASSWORD` | _(empty)_ | Admin password, required when auth is enabled |
 | `FLUXOMNI_VIDEO_OUTPUT_DIR` | suite default | Optional directory for guided and v26.4.0 WebMs |
 
-Regenerating images and videos requires a reachable Fluxomni instance. v26.4.0 stills and WebMs require a **v26.4.0** instance. Passwords, enrollment codes, stream keys, and Tailscale-only hosts stay in the environment or on the live page; they are not written into this repository. When `FLUXOMNI_URL` is unset, the suite tries `http://localhost`. If that instance is down or returns an error, the capture run skips instead of failing, so docs CI does not need a live stack.
+Regenerating images and videos requires a reachable Fluxomni instance. v26.4.0 stills and WebMs require a **v26.4.0** or newer instance. The current stills show the `edge` build of `main` in the default look, with the sidebar expanded. `login.jpg` is captured only when sign-in is enabled. Passwords, enrollment codes, stream keys, and Tailscale-only hosts stay in the environment or on the live page; they are not written into this repository. When `FLUXOMNI_URL` is unset, the suite tries `http://localhost`. If that instance is down or returns an error, the capture run skips instead of failing, so docs CI does not need a live stack.
 
 ## What the suite captures
 
@@ -49,12 +49,14 @@ These replace the top-level images referenced from the user-guide pages in `docs
 - `routes-list.jpg`
 - `create-route.jpg`
 - `route-workspace.jpg`
-- `route-routing.jpg`
+- `routes-signal.jpg`
+- `route-signal.jpg`
+- `signal-look.jpg`
 - `route-edit-advanced.jpg`
 - `artifacts.jpg`
 - `artifacts-add-files.jpg`
 - `artifacts-storage.jpg`
-- `attention.jpg`
+- `system-health.jpg`
 - `fleet.jpg`
 - `settings.jpg`
 - `settings-artifacts.jpg`
@@ -70,10 +72,12 @@ These step-by-step walkthrough images are written to `docs/src/images/user-guide
 - `create-route-1-open.jpg`
 - `create-route-2-dialog.jpg`
 - `create-route-3-identity.jpg`
-- `create-route-4-created.jpg`
+- `create-route-4-connection.jpg` (only on builds with the Route created dialog)
+- `create-route-5-created.jpg`
 - `add-output-1-workspace.jpg`
 - `add-output-2-dialog.jpg`
-- `add-output-3-added.jpg`
+- `add-output-3-connection.jpg`
+- `add-output-4-added.jpg`
 
 The guided-flow suite also records short interaction videos in `screenshots/recordings/user-guide/` by default.
 Set `FLUXOMNI_VIDEO_OUTPUT_DIR` to place the recordings somewhere else:
@@ -124,7 +128,7 @@ These stay out of the suite because the UI action is unsafe, depends on lab stat
 - Slideshow render. Composition stops before **Create video**, which publishes an MP4 to object storage.
 - Recording preserve, FLV preview, and retention. Those shots run only when a `RECORDING` file is already in the Library. The suite does not create one.
 - Enrollment issuance. The Add Node form is opened and **Generate join command** is not clicked. Commands, one-time codes, private keys, and Tailscale hosts are masked before the still.
-- Capacity ceiling edits. The form is shown and **Save limits** is not clicked.
+- Capacity ceiling edits. The **Edit node** dialog is shown and **Save** is not clicked.
 - Preparation jobs. The prepare control and Fleet preparation panel are shown. No preparation job is submitted.
 - Apply rundown against an existing lab route. Apply runs only on the idle `docs-v264` route created for the capture, and only when that route has no schedule.
 

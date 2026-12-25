@@ -132,7 +132,7 @@ An output of the type **Another route** starts only when the sending node can re
 - Pin both routes to the same node, or
 - replace the output with a **Custom** output that uses the RTMP publish address of the receiving route. The receiving route must be on a node with public ingest.
 
-In v26.4.1 the output only shows **Idle**. Later releases show the reason. See [Private Media Nodes](private-nodes.md#send-processed-media-to-other-routes).
+In v26.4.1 the output only shows **Idle**. From 26.4.2, it shows the reason. See [Private Media Nodes](private-nodes.md#send-processed-media-to-other-routes).
 
 ## SRS Reports Too Few Open Files
 

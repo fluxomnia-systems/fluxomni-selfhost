@@ -4,6 +4,8 @@ Use the **Control Surface** in your browser to operate Fluxomni. Check route hea
 
 This guide covers daily use of the Control Surface after you install Fluxomni. For installation and deployment, see the [Quick Start](../getting-started/quick-start.md) section.
 
+This guide describes Fluxomni 26.4.2. Until that release is out, the `edge` build has this interface.
+
 ## Key Concepts
 
 **Route** — a named streaming configuration that connects sources to destinations. Open its workspace to manage sources, outputs, playlists, and playback. The active source can be live media, a playlist, or a file fallback.
@@ -24,31 +26,40 @@ This guide covers daily use of the Control Surface after you install Fluxomni. F
 
 ![Routes list with the navigation menu visible](../images/user-guide/routes-list.jpg)
 
-The Control Surface has a sidebar on the left. It shows the Fluxomni logo, version badge, theme toggle, navigation menu, sign-out action, and live system metrics. The area on the right shows the current page.
+The Control Surface has a sidebar on the left and the current page on the right. The sidebar opens with icons only. Expand it to see the labels, the Fluxomni name, and the version. The browser remembers your choice.
 
 ### Operate
 
-- **Attention** — one feed for route alerts, fleet alerts, and known issues. Each route alert links directly to the affected workspace.
-- **Rundowns** — saved program order. Edit and duplicate a rundown, then apply one revision to an idle route.
-- **Routes** — the main page for streams. It includes search, scope controls, health summaries, route cards, and output actions.
+- **Routes** — the main page for streams. It includes search, three views, route status, and output actions.
 - **Artifacts** — the shared source-file library. Upload files, import from Drive, add tags, check storage limits, and reuse files in playlists.
+- **Rundowns** — saved program order. Edit and duplicate a rundown, then apply one revision to an idle route.
 
 ### Fleet
 
 - **Fleet** — a list of all media nodes. Check node health, assignments, heartbeat age, reachability, capabilities, and cached files.
 
-### Control
+### Bottom of the sidebar
 
-- **Settings** — settings available to your role. Manage general defaults, artifact imports, media profiles, session security, and users.
-- **Export / Import** — bulk export or import of route configurations.
+- **Theme** — switches between light and dark mode. The label shows the mode it switches to.
+- **Color themes** — opens a list of four ready color themes. Your choice stays in this browser, and other people keep their own. An administrator can also make a theme from two colors and save it for everyone. A failed output stays red and a backup source stays amber in every theme.
+- **Settings** — settings available to your role. Manage general defaults, artifact imports, media profiles, session security, users, and **Export / Import** of route configurations.
+- **System health** — shows **System healthy**, or the state and the number of issues. Select it to review active and known issues and, for administrators, **Updates**.
 
-### System Metrics
+Select the name in a page heading to switch to another route, Fleet node, saved rundown, or Settings section.
 
-The bottom of the sidebar shows real-time CPU, memory, and network usage for the control plane.
+### On a phone
+
+A bar at the bottom opens **Routes**, **Artifacts**, **Rundowns**, and **Health**. **More** opens Fleet, Settings, the theme, and sign out.
+
+### Signal look
+
+The side menu has a **Signal look** switch. On a desktop it replaces the side menu with a bar at the top and removes the boxes around the page. The current look stays the default, and the browser remembers the choice. The pictures in this guide show the default look.
+
+![The Routes page in the Signal look, with the Signal view](../images/user-guide/signal-look.jpg)
 
 ## Next Steps
 
-- [Attention](attention.md) — review route, fleet, and storage alerts
+- [System health](attention.md) — review route, fleet, and storage issues
 - [Rundowns](rundowns.md) — save, duplicate, and apply program order
 - [Routes](routes.md) — learn how to create and operate routes
 - [OBS Desk](obs-desk.md) — prepare Library media and monitor a Route from OBS

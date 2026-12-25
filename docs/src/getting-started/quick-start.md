@@ -103,7 +103,7 @@ The command contains a fifteen-minute, single-use enrollment code. The installer
 
 The enrollment HTTPS origin and outbound control endpoint must be reachable from the node. Their certificates must match their hostnames. Fleet includes the control listener certificate as a pin. Advanced settings can use a stable issuing CA instead. Update the saved trust file when a pinned certificate is renewed. Use the separate enrollment HTTPS CA field for a private HTTPS origin.
 
-From the installer release after v26.4.1, the node installer checks the control port before it uses the code. If the port is blocked, open it and run the same command again within the fifteen minutes.
+From 26.4.2, the node installer checks the control port before it uses the code. If the port is blocked, open it and run the same command again within the fifteen minutes.
 
 A VPN, public node address and inbound node control port are optional. Leave the public host and HTTP relay host empty for a private node with no published ports. Configure media hosts only when publishers, viewers or HTTP relays need them. See [Private Media Nodes](private-nodes.md) for what works without them.
 
@@ -176,6 +176,18 @@ To stop an updater enabled by an earlier deployment:
 ```bash
 docker compose --profile auto-update stop watchtower
 ```
+
+## Edge builds change the database
+
+26.4.2 upgrades the database of a v26.4.1 installation from schema 37 to schema 38 when it starts. This upgrade goes one way. After it, the v26.4.1 images and older edge builds do not open the database. Until 26.4.2 is released, this applies to the `edge` build.
+
+Before you upgrade a v26.4.1 installation to 26.4.2 or switch it to `edge`, or update an existing edge installation:
+
+1. Stop the stack.
+2. Back up the installation as described in [Backup & Restore](backup.md).
+3. Start the new build.
+
+To return to v26.4.1, restore that backup. Changes made after the backup are lost.
 
 ## Legacy shared-token nodes
 

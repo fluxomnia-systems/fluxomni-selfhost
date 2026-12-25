@@ -13,7 +13,7 @@ Scope: checkout docs; verify running installation version before applying change
 - **Inspect** — Check existing routes and the intended source and output.
 - **Actions** — Create the route and add the destination. Publish from the encoder.
 - **Verify** — Confirm LIVE, expected playback and receipt at the destination.
-- **Recovery** — Check Attention and the assigned node if the stream fails.
+- **Recovery** — Check System health and the assigned node if the stream fails.
 
 Source: docs/src/user-guide/routes.md
 
@@ -21,27 +21,33 @@ Source: docs/src/user-guide/routes.md
 
 1. Start from the Routes page and use **+ New Route**.
 
-2. Name the route and confirm the source/profile defaults.
+2. Name the route and choose the protocol.
 
 3. Submit the form with **Create route**.
 
-4. Confirm the created route appears in **Expanded** view.
+4. Read the **Route created** dialog. For an RTMP route it shows the **Publish address** and the **Stream key** for your encoder, each with a copy button. The key stays hidden until you select **Show key**. For SRT and WebRTC, the address is one full URL with the key hidden inside it. If the route has no media node yet, the dialog says that the address is not ready. Select **Done** to close it.
+
+5. Confirm that the created route appears. The picture shows it in the **Expanded** view.
+
+You can copy the same values later from the route actions or from the **Sources** panel of the route page.
 
 Source: docs/src/user-guide/routes.md
 
 ### Step-by-step: add an output
 
-1. Open the route workspace and switch to **Routing**.
+1. Open the route page and find the **Outputs** panel.
 
-2. Click **+ Add output** to open the destination modal.
+2. Select **+ Add output** and choose a destination: **YouTube**, **Facebook Live**, **Twitch**, **Kick**, **Instagram**, **TikTok**, **Custom**, **Local recording**, or **Another route**. **Import list or JSON** adds several destinations at once.
 
-3. Enter the destination URL and an optional label, then save.
+3. On **Connection**, choose the server and paste the stream key from the platform. For **Custom**, paste the full destination URL. The stream key stays hidden until you select **Show**. Change the output label if needed.
+
+4. Select **Add destination**. The output is added and starts disabled. Turn on its switch when you are ready to send.
 
 The output dialog also supports:
 
 - **Preview URL** — an optional URL associated with that destination.
-- **Audio mix-ins** — extra MP3 or TeamSpeak audio sources mixed into the output.
-- **Import multiple destinations** — paste a list or JSON payload to add several outputs.
+- **Video framing** — **Original** sends Program video as it is. **Portrait Fit** sends a vertical 720×1280 copy. New Instagram and TikTok destinations start in Portrait Fit.
+- **Video & audio** — an optional step to change the audio or add mix-ins.
 
 Source: docs/src/api/workflows.md
 
@@ -68,9 +74,9 @@ Source: docs/src/getting-started/first-stream.md
 
 Check the following before using the route in production:
 
-- The route header shows **LIVE**.
-- The **Live playback** panel shows **LIVE** and the expected outgoing stream when a playback URL is available.
+- The route header shows **LIVE**. **Running** means the route carries media but no output is live yet.
+- The **Monitor** panel shows the expected stream.
 - The destination has received the expected stream.
-- [Attention](../user-guide/attention.html) has no active Critical alert for the route or its media node.
+- [System health](../user-guide/attention.html) has no active critical issue for the route or its media node.
 
 The [Routes guide](../user-guide/routes.html) explains the workspace, output states, preview, playlists, and route-level alerts in more detail.

@@ -47,7 +47,7 @@ class Pilot(unittest.TestCase):
                 self.assertNotIn(b"![", text)
                 self.assertNotIn(b"This video", text)
             playlist = (catalog_path.parent / "playlist-management.txt").read_text()
-            self.assertIn("Route readiness checklist", playlist)
+            self.assertIn("Go-live readiness", playlist)
             self.assertIn("must be idle", playlist)
             obs = (catalog_path.parent / "obs-desk.txt").read_text()
             self.assertIn("Settings → Integrations", obs)

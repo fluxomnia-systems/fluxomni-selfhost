@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { createAuthenticatedApi } from '../helpers/auth';
 import { captureUnavailableReason, gateCapture, skipIfCaptureUnavailable } from '../helpers/instance';
-import { waitForAppReady } from '../helpers/readiness';
+import { waitForAppReady, waitForThumbnails } from '../helpers/readiness';
 import { captureStill } from '../helpers/v264-ui';
 import {
   cleanupV264,
@@ -90,12 +90,7 @@ test('artifacts-thumbnails.jpg — library thumbnail state for an uploaded video
   await expect(page.getByText(data.videoNames[0]).first()).toBeVisible({ timeout: 15_000 });
   const status = page.locator('[data-thumbnail-status]').first();
   await expect(status).toBeVisible({ timeout: 15_000 });
-  const deadline = Date.now() + 20_000;
-  let value = await status.getAttribute('data-thumbnail-status');
-  while (value === 'PENDING' && Date.now() < deadline) {
-    await page.waitForTimeout(1000);
-    value = await status.getAttribute('data-thumbnail-status');
-  }
+  await waitForThumbnails(page);
   await captureStill(page, 'artifacts-thumbnails');
 });
 
@@ -167,11 +162,22 @@ async function composeSlideshowDialog(page: Page, photoName: string) {
     .toBe(false);
   if (await choose.isEnabled().catch(() => false)) {
     await choose.click();
-    const search = composer.getByLabel('Search images');
+    // The Library picker opens as its own dialog, outside the composer.
+    const search = page.getByLabel('Search images');
     if (await search.isVisible().catch(() => false)) await search.fill(photoName);
-    const photo = composer.getByRole('button', { name: `Select image ${photoName}` });
-    await expect(photo).toBeVisible({ timeout: 15_000 });
-    await photo.click();
+    const photo = page.getByRole('button', { name: `Select image ${photoName}` });
+    const listed = await photo
+      .waitFor({ state: 'visible', timeout: 5_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (listed) {
+      await photo.click();
+    } else {
+      test.info().annotations.push({
+        type: 'gap',
+        description: 'The Library picker did not list the seeded photo. The composer is shown empty.',
+      });
+    }
   } else {
     test.info().annotations.push({
       type: 'gap',

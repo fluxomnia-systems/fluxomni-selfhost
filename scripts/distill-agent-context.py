@@ -110,8 +110,14 @@ def run():
             excerpt = re.sub(r"\n{3,}", "\n\n", excerpt).strip()
             def relocate(match):
                 label, link = match.groups()
-                if "://" in link or link.startswith(("#", "/")):
+                if "://" in link or link.startswith("/"):
                     return match.group(0)
+                if link.startswith("#"):
+                    # The heading stays in the source guide, not in this excerpt.
+                    if not path.startswith("docs/src/"):
+                        return match.group(0)
+                    source = os.path.relpath(ROOT / path, ROOT / "docs/src/agent-context")
+                    return f"[{label}]({source}{link})"
                 relative = os.path.relpath(
                     ROOT / path.rsplit("/", 1)[0] / link,
                     ROOT / "docs/src/agent-context",
