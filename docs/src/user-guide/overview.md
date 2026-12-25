@@ -53,7 +53,7 @@ A bar at the bottom opens **Routes**, **Artifacts**, **Rundowns**, and **Health*
 
 ### Signal look
 
-The side menu has a **Signal look** switch. On a desktop it replaces the side menu with a bar at the top and removes the boxes around page parts. The current look stays the default, and the browser remembers the choice. The pictures in this guide show the default look.
+The side menu has a **Signal look** switch. On a desktop it replaces the side menu with a bar at the top and removes the boxes around the page. The current look stays the default, and the browser remembers the choice. The pictures in this guide show the default look.
 
 ![The Routes page in the Signal look, with the Signal view](../images/user-guide/signal-look.jpg)
 

@@ -47,7 +47,8 @@ Choose a guide for your task:
 
 - a new design with a side menu, **System health**, color themes and the **Signal** view of routes and of one route;
 - a **Route created** dialog with the publish address, and a new **Add output** dialog;
-- live Monitor video for routes on private nodes.
+- live Monitor video, output preview and recordings for routes on private nodes;
+- the **Private node** choice in Add Node, the node forwarding port and GPU encoding. See [Private Media Nodes](getting-started/private-nodes.md).
 
 26.4.2 upgrades the database one way. Read [Edge builds change the database](getting-started/quick-start.md#edge-builds-change-the-database) before you update.
 

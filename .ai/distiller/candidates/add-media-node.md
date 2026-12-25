@@ -2,7 +2,7 @@
   "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
-    "docs/src/getting-started/private-nodes.md": "140dc26d89afd7ad8cab490709cca76d5d97948f44e1f27c6d93d6c215fb9fd6",
+    "docs/src/getting-started/private-nodes.md": "ed87d5ae136954ad1f3576140b26bf7e591a4303c84b921b52ae03248760496e",
     "docs/src/getting-started/quick-start.md": "3cc01673dd788c68ce1b4a32ad83f7dd3acedd68cda1b0099e807750448b52ea",
     "docs/src/getting-started/troubleshooting.md": "7df7a6e9b44ca66ebaf6b2163eeb6d2b0664264496a51987e7e9806dc20fed0f",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
@@ -148,14 +148,17 @@ Source: docs/src/getting-started/private-nodes.md
 | Pulling a source from a URL | Yes, when the node can reach the source. |
 | Custom outputs, such as RTMP to a platform | Yes. The node sends them directly. |
 | Live publishing from OBS or another encoder | No. Publishers cannot reach the node. Use a public node. |
-| Monitor on the route page | From 26.4.2, yes. The control plane gets the video from the node over the node's own connection. In v26.4.1, no. |
-| Playing and downloading recordings | No. The files stay on the node. |
+| Monitor on the route page and output preview | From 26.4.2, yes. The control plane gets the video from the node over the node's own connection. In v26.4.1, no. |
+| Playing and downloading recordings | From 26.4.2, yes. The node sends the file over its own connection. In v26.4.1, no. |
+| Copying a recording to object storage (**Preserve to library**) | No. This needs a node with a media HTTP host. |
 | Output to another route on the same node | Yes. |
 | Output to another route on a different node | Yes, when the receiving node has an open [Node forwarding port](../getting-started/private-nodes.md#node-forwarding-port). |
 
-From 26.4.2, the Monitor shows the label **Via server** for such a route. Update the media node together with the control plane: an older node shows a text that it must be updated. The Monitor video shares the limit of open previews with the output preview. Some browsers, such as Safari on iPhone, may not play it; the Monitor then says so.
+From 26.4.2, the Monitor shows the label **Via server** while it plays such a route. Update the media node together with the control plane. An older node shows a text that it must be updated. One control plane allows 8 open previews from private nodes. The Monitor and the output preview share this limit. An output preview can use up to 20 Mbit/s and stops after 30 minutes. A browser that cannot play this video shows a text about it.
 
-Recordings and HTTP media relays need a media HTTP host that the control plane can reach, for example through a VPN. See [Private Access](../getting-started/private-access.md).
+One control plane also allows 8 open recording transfers from private nodes. All recording transfers of one node share up to 20 Mbit/s.
+
+Copying recordings to object storage and HTTP media relays need a media HTTP host that the control plane can reach, for example through a VPN. See [Private Access](../getting-started/private-access.md).
 
 In v26.4.1, automatic placement can put a live publishing route on a private node. Pin such routes to a public node. From 26.4.2, placement does this check itself.
 

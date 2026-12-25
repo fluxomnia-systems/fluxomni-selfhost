@@ -47,8 +47,8 @@ Signal draws every route as a line from its sources, through the route, to its o
 - A red line stops before its destination. That output failed.
 - An amber source line means the route runs on its backup.
 - A route with many outputs groups them by platform and names the failed ones.
-- A live route shows a small picture of its stream beside the name. The picture changes about every 10 seconds. A route without a signal shows no picture.
-- The picture also shows a sound level. **No sound** means that the stream has no sound data. **Silent** means that the sound was silent in two measurements, about 10 seconds apart.
+- A live route shows a small picture of its stream beside the name. The picture changes about every 10 seconds. A route without a signal shows an empty black box.
+- The picture has a small sound level bar. Beside the route status, **No sound** means that the stream has no sound data. **Silent** means that the sound was silent in two measurements, about 10 seconds apart.
 - Each live output shows its measured bitrate, and a group of outputs shows the sum. When a destination stops taking data, the number goes down.
 
 Media nodes make the pictures, so update the media nodes together with the control plane. An older node gives no pictures.
@@ -238,13 +238,14 @@ Saved program order lives on the [Rundowns](rundowns.md) page. Apply one saved r
 
 The **Monitor** panel plays Program for the route in the browser. Choose **WebRTC** or **HLS**, open it full screen, or open the player in a separate page. Before a source arrives it shows **Waiting for stream**.
 
-When the route runs on a [private node](../getting-started/private-nodes.md), the control plane gets the video from the node and the Monitor shows **Via server**. When the video cannot be shown, the Monitor says why:
+When the route runs on a [private node](../getting-started/private-nodes.md), the control plane gets the video from the node. While the video plays, the Monitor shows **Via server**. When the video cannot be shown, the Monitor says why:
 
 - the route has no node now, or the node is not connected;
 - the node must be updated;
 - the node has no picture from this route yet;
 - too many previews are open. Close one to see this route;
-- this browser cannot play the live preview.
+- this browser cannot play the live preview;
+- the server did not answer. The Monitor tries again.
 
 ## Output Protocols
 
