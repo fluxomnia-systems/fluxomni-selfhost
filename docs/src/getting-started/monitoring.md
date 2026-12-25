@@ -37,6 +37,8 @@ releases. See [System health](../user-guide/attention.md).
   that prevent playback.
 - **Warning** — parameter mismatches or degraded conditions
   that may affect quality.
+- **Info** — notes that need no action, such as a failed background
+  artifact job.
 
 ## OpenTelemetry (OTLP)
 

@@ -1,8 +1,8 @@
 {
-  "generator": "74c8ad41de109b37ac631266457f78a2864c4f447f18f0e4117503967267dd7d",
+  "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "latest stable launcher; installer default verified locally",
   "sources": {
-    "docs/src/getting-started/first-stream.md": "ed1d7177d37250a3bb9bbf4755a0f7d68c39bbf7f3da3fc12069aac2a54f6117",
+    "docs/src/getting-started/first-stream.md": "8e044acd776ecb43ce8367731cd777ccfa7d7418d460b010eadfbbb6a5742482",
     "docs/src/getting-started/quick-start.md": "cfdaa30dc774c234cb212c0c60ce32be7f172e969b5b3645cedafc8a5f5f9465",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
     "install.sh": "36149030e0356917d98146df12311e12770b846bbb14c7e2d0bcf203ac0405e1",

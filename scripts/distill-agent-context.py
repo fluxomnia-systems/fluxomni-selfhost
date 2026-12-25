@@ -187,14 +187,8 @@ def run():
             # Raw text is available to agents without HTML extraction.
             def published_link(match):
                 label, link = match.groups()
-                if "://" in link or link.startswith("/"):
+                if "://" in link or link.startswith(("#", "/")):
                     return match.group(0)
-                if link.startswith("#"):
-                    # The heading stays in the source guide, not in this excerpt.
-                    if not path.startswith("docs/src/"):
-                        return match.group(0)
-                    source = os.path.relpath(ROOT / path, ROOT / "docs/src/agent-context")
-                    return f"[{label}]({source}{link})"
                 page, separator, anchor = link.partition("#")
                 if page.endswith(".md"):
                     page = page[:-3] + ".html"
@@ -205,14 +199,8 @@ def run():
             discovery.append(f"- [{purpose}](agent-context/{name}.txt)")
             def root_link(match):
                 label, link = match.groups()
-                if "://" in link or link.startswith("/"):
+                if "://" in link or link.startswith(("#", "/")):
                     return match.group(0)
-                if link.startswith("#"):
-                    # The heading stays in the source guide, not in this excerpt.
-                    if not path.startswith("docs/src/"):
-                        return match.group(0)
-                    source = os.path.relpath(ROOT / path, ROOT / "docs/src/agent-context")
-                    return f"[{label}]({source}{link})"
                 return f"[{label}]({os.path.normpath('agent-context/' + link)})"
             combined.append(re.sub(r"\[([^\]]*)\]\(([^)]+)\)", root_link, plain_text))
             catalog[name] = {"path": f"{name}.txt", "version": metadata["version"],

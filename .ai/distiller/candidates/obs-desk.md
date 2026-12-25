@@ -1,5 +1,5 @@
 {
-  "generator": "74c8ad41de109b37ac631266457f78a2864c4f447f18f0e4117503967267dd7d",
+  "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "edge documentation only; OBS runtime contracts unavailable in self-host",
   "sources": {
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",

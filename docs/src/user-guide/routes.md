@@ -19,7 +19,7 @@ Open **Routes** in the sidebar (or visit `/routes`) to see all configured routes
 The page header shows the route count, a **Guide** link and **+ New Route**. The toolbar below it has these controls:
 
 - **Search** — find routes by route label, input label, or output label.
-- **Sort & filter** — sort the Compact list and filter it by state.
+- **Sort & filter** — sort the list and filter it by state. It is available in the Compact and Signal views.
 - **Select** — pick several routes, or all shown routes, and delete them with one confirmation. A route that could not be deleted stays selected with the reason.
 - **View** — choose **Compact**, **Expanded**, or **Signal**. The browser remembers the choice. Compact is the default.
 
@@ -31,7 +31,7 @@ Each row also has **+** to add an output and a menu with the other route actions
 
 ### Expanded view
 
-Expanded shows a card per route with its inputs and outputs. Use **Scope** to switch the health summary between **Inputs** and **Outputs**. On each card:
+Expanded shows a card per route with its inputs and outputs. Use **Scope** to choose whether search looks at **Inputs**, **Outputs**, or both. On each card:
 
 - **Open workspace →** opens the route page.
 - **Add output** opens the output dialog.
@@ -58,6 +58,8 @@ A route shows the same status in every view and on its own page:
 - **Running** — the route carries media, but no output is live.
 - **LIVE** — at least one output is live.
 - **Disabled** — the route is turned off. Its configuration is kept.
+
+A route can also show **Idle**, **Converging**, or **Error**.
 
 Admins and Operators can enable or disable a route from the list and from the route page. Disabling asks for confirmation.
 
@@ -251,6 +253,6 @@ Route, fleet, and storage issues appear in [System health](attention.md). Open i
 
 ![The System health panel with no active issues](../images/user-guide/system-health.jpg)
 
-Mark an issue as **Known** to move it to the **Known** tab. It then no longer counts as active. When no issue is active, the panel shows **All clear**.
+Select **Mark known** to move an issue to the **Known** tab. It then no longer counts as active. When no issue is active, the panel shows **All clear**.
 
 Each route issue links to the affected route.

@@ -1,11 +1,11 @@
 {
-  "generator": "74c8ad41de109b37ac631266457f78a2864c4f447f18f0e4117503967267dd7d",
+  "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
-    "docs/src/getting-started/monitoring.md": "8459e57f0d677c6b3c2be0e868ed54b140fbba5302dc5de4189ffa07806ba53b",
+    "docs/src/getting-started/monitoring.md": "2c1d200ee949d635d3431fd3a5d2ec95ad98131d8c636a849d746b911f9696ab",
     "docs/src/getting-started/troubleshooting.md": "9f9463f0bc1467464fbc86d5baadd7a3e805f676f76cae44dc1511bd0773677e",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-    "docs/src/user-guide/attention.md": "a9fefd1796b36b0612747217d93570b9bba61720e66435b9c82eec5c78873f17",
+    "docs/src/user-guide/attention.md": "ccb26abc7ce99f1a67ccb346453a9bb9f263d65d3f179cea7bdc46da886b5654",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {
@@ -15,7 +15,7 @@
       "Prerequisites": "Access to System health or the affected host.",
       "Purpose": "Find the cause of an alert",
       "Recovery": "If the issue persists, report the failed check and affected resource. Marking it Known only acknowledges it.",
-      "Verify": "Refresh readiness and check whether the original alert persists."
+      "Verify": "Open Go-live readiness and check whether the original alert persists."
     },
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
     "sections": [
@@ -64,7 +64,7 @@
 - **Prerequisites** — Access to System health or the affected host.
 - **Inspect** — Identify the target and review Critical alerts first.
 - **Actions** — Check service state, node contact and file readiness for the affected route.
-- **Verify** — Refresh readiness and check whether the original alert persists.
+- **Verify** — Open Go-live readiness and check whether the original alert persists.
 - **Recovery** — If the issue persists, report the failed check and affected resource. Marking it Known only acknowledges it.
 
 Source: docs/src/getting-started/troubleshooting.md
@@ -154,7 +154,7 @@ The **Active** tab lists the issues that need action:
 
 Start with the critical issues, then open the linked route, node, or artifact library to investigate.
 
-Failed background artifact jobs are listed as information. They do not count as active issues.
+Failed background artifact jobs are listed as information. They do not raise the count on the sidebar button.
 
 When no active issue exists, the panel shows **All clear**.
 
@@ -185,6 +185,6 @@ Source: docs/src/user-guide/attention.md
 
 ## Mark an alert as known
 
-Use **Known** when an issue is understood and is being handled elsewhere. The issue moves to the **Known** tab and no longer counts as active.
+Use **Mark known** when an issue is understood and is being handled elsewhere. The issue moves to the **Known** tab and no longer counts as active.
 
 Marking an issue as known does not repair the cause. Use **Restore** on the **Known** tab to return it to the active issues when it needs action again.

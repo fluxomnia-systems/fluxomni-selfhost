@@ -40,7 +40,7 @@ The Control Surface has a sidebar on the left and the current page on the right.
 
 - **Theme** — switches between light and dark mode. The label shows the mode it switches to.
 - **Settings** — settings available to your role. Manage general defaults, artifact imports, media profiles, session security, users, and **Export / Import** of route configurations.
-- **System health** — shows **System healthy** or the number of issues. Select it to review active and known issues and, for administrators, **Updates**.
+- **System health** — shows **System healthy**, or the state and the number of issues. Select it to review active and known issues and, for administrators, **Updates**.
 
 Select the name in a page heading to switch to another route, Fleet node, saved rundown, or Settings section.
 

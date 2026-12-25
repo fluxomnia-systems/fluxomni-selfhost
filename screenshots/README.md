@@ -126,7 +126,7 @@ These stay out of the suite because the UI action is unsafe, depends on lab stat
 - Slideshow render. Composition stops before **Create video**, which publishes an MP4 to object storage.
 - Recording preserve, FLV preview, and retention. Those shots run only when a `RECORDING` file is already in the Library. The suite does not create one.
 - Enrollment issuance. The Add Node form is opened and **Generate join command** is not clicked. Commands, one-time codes, private keys, and Tailscale hosts are masked before the still.
-- Capacity ceiling edits. The form is shown and **Save limits** is not clicked.
+- Capacity ceiling edits. The **Edit node** dialog is shown and **Save** is not clicked.
 - Preparation jobs. The prepare control and Fleet preparation panel are shown. No preparation job is submitted.
 - Apply rundown against an existing lab route. Apply runs only on the idle `docs-v264` route created for the capture, and only when that route has no schedule.
 

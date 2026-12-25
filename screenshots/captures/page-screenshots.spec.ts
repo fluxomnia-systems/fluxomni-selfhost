@@ -31,7 +31,7 @@ import {
  *   artifacts.jpg           — Artifacts library             (user-guide/artifacts.md)
  *   artifacts-add-files.jpg — Artifacts Add files menu      (user-guide/artifacts.md)
  *   artifacts-storage.jpg   — Artifacts storage panel       (user-guide/artifacts.md)
- *   system-health.jpg       — System health panel           (user-guide/system-health.md)
+ *   system-health.jpg       — System health panel           (user-guide/attention.md)
  *   fleet.jpg               — Fleet page                   (user-guide/fleet.md)
  *   settings.jpg            — Settings page                (user-guide/settings.md)
  *   settings-artifacts.jpg  — Settings Artifacts section   (user-guide/settings.md)
@@ -194,7 +194,7 @@ test('artifacts-storage.jpg — Artifacts storage panel', async ({ page }) => {
 test('system-health.jpg — System health panel', async ({ page }) => {
   await page.goto('/routes');
   await waitForAppReady(page);
-  await page.getByRole('button', { name: /^System / }).click();
+  await page.getByRole('button', { name: /^(System |Health )/ }).click();
   await page.waitForTimeout(800);
 
   await page.screenshot({

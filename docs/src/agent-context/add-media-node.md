@@ -88,7 +88,7 @@ Source: docs/src/getting-started/private-nodes.md
 
 | Function | On a private node |
 | -------- | ----------------- |
-| File and playlist routes | Yes. Pin the route to the node in **Advanced routing**. |
+| File and playlist routes | Yes. Pin the route to the node under **Execution placement** in the route dialog. |
 | Pulling a source from a URL | Yes, when the node can reach the source. |
 | Custom outputs, such as RTMP to a platform | Yes. The node sends them directly. |
 | Live publishing from OBS or another encoder | No. Publishers cannot reach the node. Use a public node. |

@@ -16,13 +16,13 @@ The **Active** tab lists the issues that need action:
 
 Start with the critical issues, then open the linked route, node, or artifact library to investigate.
 
-Failed background artifact jobs are listed as information. They do not count as active issues.
+Failed background artifact jobs are listed as information. They do not raise the count on the sidebar button.
 
 When no active issue exists, the panel shows **All clear**.
 
 ## Mark an alert as known
 
-Use **Known** when an issue is understood and is being handled elsewhere. The issue moves to the **Known** tab and no longer counts as active.
+Use **Mark known** when an issue is understood and is being handled elsewhere. The issue moves to the **Known** tab and no longer counts as active.
 
 Marking an issue as known does not repair the cause. Use **Restore** on the **Known** tab to return it to the active issues when it needs action again.
 

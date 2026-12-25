@@ -12,7 +12,7 @@ Scope: checkout docs; verify running installation version before applying change
 - **Prerequisites** — Access to System health or the affected host.
 - **Inspect** — Identify the target and review Critical alerts first.
 - **Actions** — Check service state, node contact and file readiness for the affected route.
-- **Verify** — Refresh readiness and check whether the original alert persists.
+- **Verify** — Open Go-live readiness and check whether the original alert persists.
 - **Recovery** — If the issue persists, report the failed check and affected resource. Marking it Known only acknowledges it.
 
 Source: docs/src/getting-started/troubleshooting.md
@@ -102,7 +102,7 @@ The **Active** tab lists the issues that need action:
 
 Start with the critical issues, then open the linked route, node, or artifact library to investigate.
 
-Failed background artifact jobs are listed as information. They do not count as active issues.
+Failed background artifact jobs are listed as information. They do not raise the count on the sidebar button.
 
 When no active issue exists, the panel shows **All clear**.
 
@@ -133,6 +133,6 @@ Source: docs/src/user-guide/attention.md
 
 ## Mark an alert as known
 
-Use **Known** when an issue is understood and is being handled elsewhere. The issue moves to the **Known** tab and no longer counts as active.
+Use **Mark known** when an issue is understood and is being handled elsewhere. The issue moves to the **Known** tab and no longer counts as active.
 
 Marking an issue as known does not repair the cause. Use **Restore** on the **Known** tab to return it to the active issues when it needs action again.

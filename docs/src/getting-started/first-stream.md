@@ -33,7 +33,7 @@ After Fluxomni assigns the route to its media node, open the route page. In **So
 
 For RTMP, you can use [OBS Desk](../user-guide/obs-desk.md#stream-to-a-route) to apply the Route to your OBS profile and monitor the incoming stream. To enter the settings manually, follow the steps below.
 
-Open the route workspace and copy the publish URL from **Sources → Live Sources**. For SRT or WebRTC, create the route with that protocol instead of RTMP. Use the copied URL, including any nonstandard port; an unavailable URL means the route or media node is not ready to accept that protocol.
+Open the route page and copy the publish URL from **Sources → Live Sources**. For SRT or WebRTC, create the route with that protocol instead of RTMP. Use the copied URL, including any nonstandard port; an unavailable URL means the route or media node is not ready to accept that protocol.
 
 ### RTMP
 

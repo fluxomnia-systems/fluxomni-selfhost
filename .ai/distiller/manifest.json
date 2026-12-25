@@ -114,7 +114,7 @@
         "Prerequisites": "Access to System health or the affected host.",
         "Inspect": "Identify the target and review Critical alerts first.",
         "Actions": "Check service state, node contact and file readiness for the affected route.",
-        "Verify": "Refresh readiness and check whether the original alert persists.",
+        "Verify": "Open Go-live readiness and check whether the original alert persists.",
         "Recovery": "If the issue persists, report the failed check and affected resource. Marking it Known only acknowledges it."
       }
     },
