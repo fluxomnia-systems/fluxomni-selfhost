@@ -1,5 +1,7 @@
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 
+import { createServer } from 'node:net';
+
 import type { APIRequestContext } from '@playwright/test';
 
 import { requestGraphql } from './graphql';
@@ -92,7 +94,11 @@ export async function startSignalScenario(
   const container = process.env.FLUXOMNI_CAPTURE_MEDIA_NODE_CONTAINER?.trim();
   const routesPlan = plan(prefix);
   const hosts = [...new Set(routesPlan.flatMap((route) => route.outputs.map((output) => output.host)))];
-  const receiverAddress = container ? pointHostsAtThisMachine(container, hosts) : undefined;
+  let receiverAddress = container ? pointHostsAtThisMachine(container, hosts) : undefined;
+  if (receiverAddress && !(await canListenOn(receiverAddress, FIRST_RECEIVER_PORT))) {
+    console.warn(`Outputs stay disabled: this machine cannot listen on ${receiverAddress}.`);
+    receiverAddress = undefined;
+  }
   let outputsLive = Boolean(receiverAddress);
 
   const routes: SeededRoute[] = [];
@@ -192,12 +198,18 @@ function track(child: ChildProcess): ChildProcess {
   return child;
 }
 
-// A hook timeout or Ctrl+C skips `stop()`. Do not leave receivers on their ports.
+// A hook timeout skips `stop()`. Do not leave receivers on their ports.
 process.once('exit', () => {
   for (const child of running) stopChild(child);
 });
-for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-  process.once(signal, () => process.exit(1));
+
+/** True when this machine can listen on the address. On Docker Desktop the gateway is not a local address. */
+function canListenOn(address: string, port: number): Promise<boolean> {
+  return new Promise((resolveProbe) => {
+    const server = createServer();
+    server.once('error', () => resolveProbe(false));
+    server.listen(port, address, () => server.close(() => resolveProbe(true)));
+  });
 }
 
 /** One local receiver. It takes the stream and drops it. It listens again after a disconnect. */
