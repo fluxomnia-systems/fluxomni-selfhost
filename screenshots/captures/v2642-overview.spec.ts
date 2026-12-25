@@ -117,31 +117,35 @@ test('v2642-overview.webm — new design, System health, Signal and Color themes
     const liveRow = page.getByText(/Main Broadc/).first();
     await holdCallout(page, liveRow, 'A live route shows its picture', 'bottom', 2200);
 
-    // Signal layout of one route.
+    // Signal layout of one route. A title card covers the page while it loads.
     await page.goto(`/routes/${routeId}`);
+    await showTitleCard(page, 'Signal on a route page', 'Sources, Monitor and outputs in one picture');
     await waitForAppReady(page);
     const layout = page.getByRole('group', { name: 'Workspace layout' });
-    await smoothClick(page, layout.getByRole('button', { name: 'Signal' }));
+    await layout.getByRole('button', { name: 'Signal' }).click();
     await waitForMonitorPlaying(page);
+    await page.waitForTimeout(1200);
+    await hideTitleCard(page);
     await holdCallout(page, page.getByRole('heading', { name: 'Monitor' }), 'Sources, Monitor, outputs', 'top', 2600);
     await page.waitForTimeout(1500);
-    await smoothClick(page, layout.getByRole('button', { name: 'Split layout' }));
-    await page.goto('/routes');
-    await waitForAppReady(page);
-    await smoothClick(page, viewMode.getByRole('button', { name: 'Compact' }));
 
     // Signal look: Routes and every route page open in Signal.
     await page.goto('/routes');
+    await showTitleCard(page, 'Signal look', 'One switch puts Signal on Routes and on every route page');
     await waitForAppReady(page);
-    await smoothClick(page, viewMode.getByRole('button', { name: 'Compact' }));
-    await titleCard(page, 'Signal look', 'One switch puts Signal on every page', 2200);
+    await viewMode.getByRole('button', { name: 'Compact' }).click();
+    await page.waitForTimeout(1600);
+    await hideTitleCard(page);
     const lookSwitch = page.getByRole('switch', { name: 'Signal look' });
     await holdCallout(page, lookSwitch, 'Signal look', 'right', 1300);
     await smoothClick(page, lookSwitch);
     await page.locator('[aria-checked="true"][aria-label="Signal look"]').waitFor();
     await page.waitForTimeout(3000);
     await page.goto(`/routes/${routeId}`);
+    await showTitleCard(page, 'Signal look', 'A route page opens in Signal too');
     await waitForMonitorPlaying(page);
+    await page.waitForTimeout(800);
+    await hideTitleCard(page);
     await page.waitForTimeout(3500);
     await page.goto('/routes');
     await page.waitForTimeout(1200);
@@ -162,27 +166,40 @@ test('v2642-overview.webm — new design, System health, Signal and Color themes
     await page.keyboard.press('Escape');
     await page.waitForTimeout(2500);
 
-    // Return to the plain light theme, so later captures keep the default colors.
+    // End the video on the plain light theme.
     await smoothClick(page, themesButton);
     await smoothClick(page, themes.getByText('Light', { exact: true }));
     await page.keyboard.press('Escape');
 
     await titleCard(page, 'Fluxomni 26.4.2', 'Back up before you upgrade. The database upgrade goes one way.', 3200);
-  } finally {
-    await saveRecordedVideo(page, context, resolve(VIDEOS_DIR, 'v2642-overview.webm'), {
-      trimStartSeconds: 1,
+  } catch (error) {
+    // Keep the last good video. A failed run saves its part beside the test results.
+    await saveRecordedVideo(page, context, test.info().outputPath('failed-overview.webm'), {
+      trimStartSeconds: 0,
     });
+    throw error;
   }
+  await saveRecordedVideo(page, context, resolve(VIDEOS_DIR, 'v2642-overview.webm'), {
+    trimStartSeconds: 1,
+  });
 });
 
 /** Shows a full-page title card for some time, then removes it. */
 async function titleCard(page: Page, title: string, subtitle: string, durationMs: number) {
+  await showTitleCard(page, title, subtitle);
+  await page.waitForTimeout(durationMs);
+  await hideTitleCard(page);
+}
+
+/** Draws a full-page title card over the app. It stays until `hideTitleCard`. */
+async function showTitleCard(page: Page, title: string, subtitle: string) {
+  await page.waitForLoadState('domcontentloaded');
   await page.evaluate(
     ({ title, subtitle }) => {
       const card = document.createElement('div');
       card.className = 'docs-title-card';
       card.style.cssText =
-        'position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;' +
+        'position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;pointer-events:none;' +
         'align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;' +
         'background:linear-gradient(135deg,#092733,#0075a8);' +
         'font-family:Inter,ui-sans-serif,system-ui,sans-serif;';
@@ -197,7 +214,9 @@ async function titleCard(page: Page, title: string, subtitle: string, durationMs
     },
     { title, subtitle },
   );
-  await page.waitForTimeout(durationMs);
+}
+
+async function hideTitleCard(page: Page) {
   await page.evaluate(() => {
     document.querySelectorAll('.docs-title-card').forEach((node) => node.remove());
   });
