@@ -39,6 +39,7 @@ The Control Surface has a sidebar on the left and the current page on the right.
 ### Bottom of the sidebar
 
 - **Theme** — switches between light and dark mode. The label shows the mode it switches to.
+- **Color themes** — opens a list of four ready color themes. Your choice stays in this browser, and other people keep their own. An administrator can also make a theme from two colors and save it for everyone. A failed output stays red and a backup source stays amber in every theme.
 - **Settings** — settings available to your role. Manage general defaults, artifact imports, media profiles, session security, users, and **Export / Import** of route configurations.
 - **System health** — shows **System healthy**, or the state and the number of issues. Select it to review active and known issues and, for administrators, **Updates**.
 
