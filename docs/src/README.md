@@ -45,12 +45,16 @@ Choose a guide for your task:
 
 26.4.2 is the next release. Until it is out, the `edge` build has its changes, and the guides on this site describe them:
 
-- a new design with a side menu, **System health**, color themes and the **Signal** view of routes and of one route;
+- a new design with a side menu, **System health**, color themes and the **Signal** view of routes and of one route. The **Signal look** switch puts Signal on Routes and on every route page;
 - a **Route created** dialog with the publish address, and a new **Add output** dialog;
 - live Monitor video, output preview and recordings for routes on private nodes;
 - the **Private node** choice in Add Node, the node forwarding port and GPU encoding. See [Private Media Nodes](getting-started/private-nodes.md).
 
 26.4.2 upgrades the database one way. Read [Edge builds change the database](getting-started/quick-start.md#edge-builds-change-the-database) before you update.
+
+<video controls muted playsinline width="100%">
+  <source src="videos/user-guide/v2642-overview.webm" type="video/webm">
+</video>
 
 ## New in 26.4.1
 

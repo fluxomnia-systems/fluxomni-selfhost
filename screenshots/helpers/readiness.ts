@@ -96,6 +96,8 @@ export async function waitForThumbnails(page: Page, timeoutMs = 60_000) {
  */
 export async function waitForMonitorPlaying(page: Page, timeoutMs = 30_000) {
   const hls = page.locator('main').getByRole('button', { name: 'HLS', exact: true }).first();
+  // The page may still load. Wait a short time for the player controls.
+  await hls.waitFor({ state: 'visible', timeout: 10_000 }).catch(() => undefined);
   if (await hls.isVisible().catch(() => false)) await hls.click();
   const video = page.locator('main video:visible').first();
   const deadline = Date.now() + timeoutMs;

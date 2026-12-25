@@ -6,6 +6,12 @@ This guide covers daily use of the Control Surface after you install Fluxomni. F
 
 This guide describes Fluxomni 26.4.2. Until that release is out, the `edge` build has this interface.
 
+A short tour of the new design, System health, Signal and color themes:
+
+<video controls muted playsinline width="100%">
+  <source src="../videos/user-guide/v2642-overview.webm" type="video/webm">
+</video>
+
 ## Key Concepts
 
 **Route** — a named streaming configuration that connects sources to destinations. Open its workspace to manage sources, outputs, playlists, and playback. The active source can be live media, a playlist, or a file fallback.
@@ -55,7 +61,11 @@ A bar at the bottom opens **Routes**, **Artifacts**, **Rundowns**, and **Health*
 
 The side menu has a **Signal look** switch. On a desktop it replaces the side menu with a bar at the top and removes the boxes around the page. The current look stays the default, and the browser remembers the choice. The pictures in this guide show the default look.
 
-![The Routes page in the Signal look, with the Signal view](../images/user-guide/signal-look.jpg)
+With the Signal look on, the Routes list and every route page open in Signal. The **View** switch of the list and the layout switch of the route page are hidden. Expanded cards and the Split and Stacked layouts are not available in the look. Turn the look off to get the saved view of each page back.
+
+![The Routes page in the Signal look](../images/user-guide/signal-look.jpg)
+
+![A route page in the Signal look](../images/user-guide/signal-look-route.jpg)
 
 ## Next Steps
 
