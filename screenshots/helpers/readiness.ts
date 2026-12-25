@@ -79,10 +79,31 @@ export async function waitForStableLayout(page: Page) {
  * Waits until the library has made the thumbnails that are on the page.
  * A capture taken earlier shows loading spinners in place of pictures.
  */
-export async function waitForThumbnails(page: Page, timeoutMs = 20_000) {
-  const pending = page.locator('[data-thumbnail-status="PENDING"]');
+export async function waitForThumbnails(page: Page, timeoutMs = 60_000) {
+  const pending = page.locator(
+    '[data-thumbnail-status="PENDING"], [data-thumbnail-status="RUNNING"]',
+  );
   const deadline = Date.now() + timeoutMs;
   while ((await pending.count()) > 0 && Date.now() < deadline) {
     await page.waitForTimeout(1000);
+  }
+}
+
+/**
+ * Waits until the route Monitor plays the stream, so the capture shows a
+ * picture and not the starting state. Returns without an error when no
+ * stream arrives in time.
+ */
+export async function waitForMonitorPlaying(page: Page, timeoutMs = 30_000) {
+  const hls = page.locator('main').getByRole('button', { name: 'HLS', exact: true }).first();
+  if (await hls.isVisible().catch(() => false)) await hls.click();
+  const video = page.locator('main video:visible').first();
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const time = await video
+      .evaluate((node) => (node as HTMLVideoElement).currentTime)
+      .catch(() => 0);
+    if (time > 0.4) return;
+    await page.waitForTimeout(500);
   }
 }

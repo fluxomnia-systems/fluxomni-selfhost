@@ -1,13 +1,25 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import type { ChildProcessWithoutNullStreams } from 'node:child_process';
+
 import { test } from '@playwright/test';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 import { createAuthenticatedApi } from '../helpers/auth';
 import { captureUnavailableReason, gateCapture, skipIfCaptureUnavailable } from '../helpers/instance';
-import { waitForAppReady, waitForThumbnails } from '../helpers/readiness';
+import {
+  startRtmpPublisher,
+  stopPublisher,
+  waitForPublishUrlFromApi,
+  waitForRouteLive,
+} from '../helpers/publisher';
+import {
+  waitForAppReady,
+  waitForMonitorPlaying,
+  waitForThumbnails,
+} from '../helpers/readiness';
 import {
   cleanupSeededRoutes,
   seedRoutesListScenario,
@@ -45,6 +57,7 @@ const IMAGES_DIR = resolve(__dirname, '../../docs/src/images/user-guide');
 const SEED_PREFIX = 'docs-screenshot';
 
 let seededRoutes: SeededRoute[] = [];
+let publisher: ChildProcessWithoutNullStreams | undefined;
 
 gateCapture();
 
@@ -61,9 +74,22 @@ test.beforeAll(async () => {
   } finally {
     await api.dispose();
   }
+
+  // Send a test stream to the first route, so the pictures show a route on air.
+  // The outputs stay disabled. Nothing is sent to a platform.
+  const liveLabel = `Main Broadcast ${SEED_PREFIX}`;
+  try {
+    publisher = startRtmpPublisher(await waitForPublishUrlFromApi(liveLabel));
+    await waitForRouteLive(liveLabel);
+  } catch (error) {
+    stopPublisher(publisher);
+    publisher = undefined;
+    console.warn(`The route is not on air in these captures: ${String(error)}`);
+  }
 });
 
 test.afterAll(async () => {
+  stopPublisher(publisher);
   if (captureUnavailableReason()) return;
   const baseURL = process.env.FLUXOMNI_URL ?? 'http://localhost';
   const api = await createAuthenticatedApi(baseURL);
@@ -139,6 +165,7 @@ test('route-workspace.jpg — Route workspace', async ({ page }) => {
     await workspaceLink.click();
   }
   await waitForAppReady(page);
+  await waitForMonitorPlaying(page);
 
   await page.screenshot({
     path: resolve(IMAGES_DIR, 'route-workspace.jpg'),
@@ -291,6 +318,7 @@ test('route-signal.jpg — Route page in the Signal layout', async ({ page }) =>
   await waitForAppReady(page);
   const layout = page.getByRole('group', { name: 'Workspace layout' });
   await layout.getByRole('button', { name: 'Signal' }).click();
+  await waitForMonitorPlaying(page);
   await page.waitForTimeout(800);
 
   await page.screenshot({

@@ -1,12 +1,18 @@
-import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
+import type { ChildProcessWithoutNullStreams } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 
 import { createAuthenticatedApi } from '../helpers/auth';
-import { requestGraphql } from '../helpers/graphql';
 import { captureUnavailableReason, gateCapture, skipIfCaptureUnavailable } from '../helpers/instance';
+import {
+  startRtmpPublisher,
+  stopPublisher,
+  waitForPublishUrlFromApi,
+  waitForRouteId,
+  waitForRouteLive,
+} from '../helpers/publisher';
 import { waitForAppReady } from '../helpers/readiness';
 import { cleanupSeededRoutes } from '../helpers/seed';
 import { saveRecordedVideo } from '../helpers/video';
@@ -17,40 +23,6 @@ const VIDEOS_DIR = resolve(__dirname, '../../docs/src/videos/user-guide');
 const SEED_PREFIX = 'docs-overview-flow';
 const ROUTE_LABEL = `Live Overview ${SEED_PREFIX}`;
 const OUTPUT_LABEL = 'YouTube Live';
-
-const FIND_ROUTE_BY_LABEL = `
-  query FindRouteByLabel {
-    routes {
-      allRoutes {
-        id
-        label
-        presentation { phase label }
-        assignedMediaNode { publicHost rtmpPort }
-        publishCredentials { token }
-        routeSources {
-          sources {
-            id
-            presentation { phase label }
-          }
-        }
-      }
-    }
-  }
-`;
-
-type ListedRoute = {
-  id: string;
-  label: string | null;
-  presentation: { phase: string; label: string };
-  assignedMediaNode: { publicHost: string | null; rtmpPort: number | null } | null;
-  publishCredentials: Array<{ token: string | null }>;
-  routeSources: {
-    sources: Array<{
-      id: string;
-      presentation: { phase: string; label: string };
-    }>;
-  };
-};
 
 test.describe('Overview video', () => {
   test.describe.configure({ timeout: 180_000 });
@@ -197,128 +169,6 @@ async function warmAppInBrowser(browser: Browser) {
   await page.goto('/routes');
   await waitForAppReady(page);
   await context.close();
-}
-
-async function waitForRouteId(label: string): Promise<string> {
-  const api = await createAuthenticatedApi(process.env.FLUXOMNI_URL ?? 'http://localhost');
-  try {
-    const deadline = Date.now() + 20_000;
-    while (Date.now() < deadline) {
-      const route = await findRoute(api, label);
-      if (route) return route.id;
-      await new Promise((resolveWait) => setTimeout(resolveWait, 500));
-    }
-  } finally {
-    await api.dispose();
-  }
-  throw new Error(`Route "${label}" was not created`);
-}
-
-async function waitForRouteLive(label: string): Promise<void> {
-  const api = await createAuthenticatedApi(process.env.FLUXOMNI_URL ?? 'http://localhost');
-  try {
-    const deadline = Date.now() + 45_000;
-    while (Date.now() < deadline) {
-      const route = await findRoute(api, label);
-      const sourceLive = route?.routeSources.sources.some(
-        (source) => source.presentation.phase === 'LIVE',
-      );
-      if (route?.presentation.phase === 'RUNNING' || sourceLive) return;
-      await new Promise((resolveWait) => setTimeout(resolveWait, 1000));
-    }
-  } finally {
-    await api.dispose();
-  }
-  throw new Error(`Route "${label}" did not become live`);
-}
-
-async function findRoute(
-  api: Awaited<ReturnType<typeof createAuthenticatedApi>>,
-  label: string,
-): Promise<ListedRoute | undefined> {
-  const data = await requestGraphql<{ routes: { allRoutes: ListedRoute[] } }>(
-    api,
-    FIND_ROUTE_BY_LABEL,
-  );
-  return data.routes.allRoutes.find((route) => route.label === label);
-}
-
-async function waitForPublishUrlFromApi(label: string): Promise<string> {
-  const api = await createAuthenticatedApi(process.env.FLUXOMNI_URL ?? 'http://localhost');
-  try {
-    const deadline = Date.now() + 45_000;
-    while (Date.now() < deadline) {
-      const route = await findRoute(api, label);
-      const token = route?.publishCredentials.find((credential) => credential.token)?.token;
-      const host =
-        process.env.FLUXOMNI_PUBLISH_HOST ??
-        route?.assignedMediaNode?.publicHost ??
-        new URL(process.env.FLUXOMNI_URL ?? 'http://localhost').hostname;
-      const port = route?.assignedMediaNode?.rtmpPort ?? 1935;
-      if (token && host) {
-        return `rtmp://${host}:${port}/live/${token}`;
-      }
-      await new Promise((resolveWait) => setTimeout(resolveWait, 1000));
-    }
-  } finally {
-    await api.dispose();
-  }
-  throw new Error(`Could not build an RTMP publish URL for route "${label}"`);
-}
-
-function startRtmpPublisher(url: string): ChildProcessWithoutNullStreams {
-  const publisher = spawn('ffmpeg', [
-    '-hide_banner',
-    '-loglevel',
-    'error',
-    '-re',
-    '-f',
-    'lavfi',
-    '-i',
-    'testsrc2=size=1280x720:rate=30',
-    '-f',
-    'lavfi',
-    '-i',
-    'sine=frequency=880:sample_rate=48000',
-    '-c:v',
-    'libx264',
-    '-preset',
-    'veryfast',
-    '-pix_fmt',
-    'yuv420p',
-    '-g',
-    '60',
-    '-c:a',
-    'aac',
-    '-b:a',
-    '128k',
-    '-f',
-    'flv',
-    url,
-  ]);
-
-  let stopping = false;
-  let stderr = '';
-  publisher.stderr.on('data', (chunk: Buffer) => {
-    stderr += chunk.toString('utf8');
-  });
-  publisher.once('exit', (code, signal) => {
-    if (!stopping && code !== 0 && signal !== 'SIGTERM') {
-      console.error(
-        `Overview FFmpeg publisher exited with code ${code ?? signal}: ${stderr.trim()}`,
-      );
-    }
-  });
-  publisher.once('close', () => {
-    stopping = true;
-  });
-  return publisher;
-}
-
-function stopPublisher(publisher: ChildProcessWithoutNullStreams | undefined) {
-  if (!publisher || publisher.killed) return;
-  publisher.removeAllListeners('exit');
-  publisher.kill('SIGTERM');
 }
 
 function getCreateRouteButton(page: Page) {

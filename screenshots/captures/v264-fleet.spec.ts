@@ -98,7 +98,10 @@ test('fleet-enroll.jpg — private enrollment form with secrets redacted', async
   await page.getByTestId('fleet-add-node').click();
   const enrollUrl = page.locator('#fleet-onboarding-enrollment-url');
   await expect(enrollUrl).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByRole('button', { name: 'Generate join command' })).toBeVisible();
+  // The join command needs an HTTPS address. The capture stack serves HTTP,
+  // so show the form with a documentation address.
+  await enrollUrl.fill('https://control.example.com/api/node-enrollment/redeem');
+  await expect(page.getByRole('button', { name: 'Generate join command' })).toBeEnabled();
   await redactLabSecrets(page);
   const secret =
     /-----BEGIN [A-Z ]*PRIVATE KEY-----|pk_[A-Za-z0-9]{8,}|\b100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b|\.ts\.net\b/i;
