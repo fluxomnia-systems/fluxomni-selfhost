@@ -61,6 +61,8 @@ test('fleet-capacity.jpg — route and output ceilings, not saved', async ({ pag
   await page.getByRole('button', { name: 'Edit node' }).click();
   await expect(page.getByLabel('Route limit')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByLabel('Output limit')).toBeVisible();
+  // A click in the dialog closes the Actions menu behind it.
+  await page.getByRole('heading', { name: 'Edit node' }).click();
   await captureStill(page, 'fleet-capacity');
   await page.keyboard.press('Escape');
 });

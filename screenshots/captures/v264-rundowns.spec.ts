@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { createAuthenticatedApi } from '../helpers/auth';
 import { captureUnavailableReason, gateCapture, skipIfCaptureUnavailable } from '../helpers/instance';
 import { holdCallout, smoothClick, smoothFill } from '../helpers/pacing';
-import { waitForAppReady } from '../helpers/readiness';
+import { waitForAppReady, waitForThumbnails } from '../helpers/readiness';
 import { saveRecordedVideo } from '../helpers/video';
 import {
   captureStill,
@@ -67,6 +67,7 @@ test.afterAll(async () => {
 test('rundowns.jpg — saved rundown list and editor', async ({ page }) => {
   const data = requiredScenario();
   await editRundown(page, data);
+  await waitForThumbnails(page);
   await captureStill(page, 'rundowns');
 });
 

@@ -74,3 +74,15 @@ export async function waitForStableLayout(page: Page) {
     { timeout: 30_000 },
   );
 }
+
+/**
+ * Waits until the library has made the thumbnails that are on the page.
+ * A capture taken earlier shows loading spinners in place of pictures.
+ */
+export async function waitForThumbnails(page: Page, timeoutMs = 20_000) {
+  const pending = page.locator('[data-thumbnail-status="PENDING"]');
+  const deadline = Date.now() + timeoutMs;
+  while ((await pending.count()) > 0 && Date.now() < deadline) {
+    await page.waitForTimeout(1000);
+  }
+}

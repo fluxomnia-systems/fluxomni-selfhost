@@ -7,7 +7,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 import { createAuthenticatedApi } from '../helpers/auth';
 import { captureUnavailableReason, gateCapture, skipIfCaptureUnavailable } from '../helpers/instance';
-import { waitForAppReady } from '../helpers/readiness';
+import { waitForAppReady, waitForThumbnails } from '../helpers/readiness';
 import {
   cleanupSeededRoutes,
   seedRoutesListScenario,
@@ -153,10 +153,7 @@ test('artifacts.jpg — Artifacts library', async ({ page }) => {
   await page.getByText(`${SEED_PREFIX}-intro-bumper.mp4`).waitFor({
     timeout: 15_000,
   });
-  // Give the library time to make thumbnails for the new files.
-  await page.waitForTimeout(8_000);
-  await page.reload();
-  await waitForAppReady(page);
+  await waitForThumbnails(page);
 
   await page.screenshot({
     path: resolve(IMAGES_DIR, 'artifacts.jpg'),

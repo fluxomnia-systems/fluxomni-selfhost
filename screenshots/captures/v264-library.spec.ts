@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { createAuthenticatedApi } from '../helpers/auth';
 import { captureUnavailableReason, gateCapture, skipIfCaptureUnavailable } from '../helpers/instance';
-import { waitForAppReady } from '../helpers/readiness';
+import { waitForAppReady, waitForThumbnails } from '../helpers/readiness';
 import { captureStill } from '../helpers/v264-ui';
 import {
   cleanupV264,
@@ -90,12 +90,7 @@ test('artifacts-thumbnails.jpg — library thumbnail state for an uploaded video
   await expect(page.getByText(data.videoNames[0]).first()).toBeVisible({ timeout: 15_000 });
   const status = page.locator('[data-thumbnail-status]').first();
   await expect(status).toBeVisible({ timeout: 15_000 });
-  const deadline = Date.now() + 20_000;
-  let value = await status.getAttribute('data-thumbnail-status');
-  while (value === 'PENDING' && Date.now() < deadline) {
-    await page.waitForTimeout(1000);
-    value = await status.getAttribute('data-thumbnail-status');
-  }
+  await waitForThumbnails(page);
   await captureStill(page, 'artifacts-thumbnails');
 });
 
