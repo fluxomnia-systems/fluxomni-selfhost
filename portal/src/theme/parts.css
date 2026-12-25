@@ -1,0 +1,286 @@
+/*
+ * Page parts shared by the Fluxomni websites: spacing, buttons, the top bar and
+ * signal lines. Plain CSS on top of tokens.css, so it works with any site tool.
+ *
+ * - All classes start with "fx-". Do not style page tags or theme names here.
+ * - Sites with Tailwind import this file into its components layer. Then a
+ *   utility class on the element can still change one detail.
+ * - Breakpoints use em, so they also react to a larger browser font.
+ */
+:where(:root) {
+  --page-width: 88rem;
+  --page-gutter: 1.5rem;
+  --section-space: 5.5rem;
+}
+@media (max-width: 40em) {
+  :where(:root) {
+    --page-gutter: 1.25rem;
+    --section-space: 3.5rem;
+  }
+}
+
+/* Spacing: a centered column, and the space above and below a page section. */
+.fx-page {
+  width: 100%;
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+.fx-section {
+  padding-block: var(--section-space);
+}
+
+/* Buttons */
+.fx-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  padding: 0.625rem 1.125rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-field);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: center;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 120ms ease;
+}
+.fx-button:active {
+  transform: scale(0.98);
+}
+.fx-button-primary {
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+.fx-button-primary:hover {
+  background: color-mix(
+    in oklab,
+    var(--color-primary) 88%,
+    var(--color-base-content)
+  );
+}
+.fx-button-plain {
+  border-color: var(--surface-border-strong);
+  background: var(--color-base-100);
+  color: var(--text-strong);
+}
+.fx-button-plain:hover {
+  border-color: var(--color-primary);
+}
+.fx-icon-button {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-field);
+  color: var(--text-muted);
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
+}
+.fx-icon-button:hover {
+  background: var(--selected-fill);
+  color: var(--text-strong);
+}
+
+/* Text tab: the underline of the app navigation. */
+.fx-tab {
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 3px solid transparent;
+  color: var(--text-muted);
+  font-weight: 500;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease;
+}
+.fx-tab:hover {
+  color: var(--text-strong);
+}
+.fx-tab[aria-pressed="true"],
+.fx-tab[aria-current] {
+  border-bottom-color: var(--color-primary);
+  color: var(--text-strong);
+}
+
+/* The first link on a page. It shows only with keyboard focus. */
+.fx-skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 60;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-field);
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  font-weight: 500;
+}
+.fx-skip-link:not(:focus) {
+  transform: translateY(-200%);
+}
+
+/*
+ * Top bar. The site sets "position" (sticky or fixed) on .fx-top-bar.
+ * .fx-top-bar-links is one list with the popover attribute: a row on wide
+ * screens, and a menu that .fx-menu-button opens on narrow ones.
+ */
+.fx-top-bar {
+  inset: 0 0 auto;
+  z-index: 50;
+  border-bottom: 1px solid var(--surface-border);
+  background: var(--color-base-200);
+}
+.fx-top-bar-row {
+  display: flex;
+  min-height: 4.25rem;
+  align-items: center;
+  gap: 2.5rem;
+}
+.fx-top-bar-brand {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--text-strong);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.fx-top-bar-brand img {
+  width: 36px;
+  max-width: none;
+  height: 36px;
+  flex-shrink: 0;
+}
+.fx-top-bar-links .fx-tab {
+  display: flex;
+  align-items: center;
+}
+.fx-top-bar-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+.fx-top-bar-tools .fx-button {
+  margin-left: 0.5rem;
+  white-space: nowrap;
+}
+@media (min-width: 48em) {
+  .fx-top-bar-links {
+    position: static;
+    display: flex;
+    gap: 1.75rem;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: none;
+    color: inherit;
+  }
+  /* The same edge above and below keeps the text in the middle. */
+  .fx-top-bar-links .fx-tab {
+    border-top: 3px solid transparent;
+  }
+  .fx-menu-button {
+    display: none;
+  }
+}
+@media (max-width: 47.99em) {
+  .fx-top-bar-row {
+    min-height: 4rem;
+    gap: 1rem;
+  }
+  .fx-top-bar-links {
+    position: fixed;
+    inset: calc(4rem + 1px) 0 auto;
+    width: auto;
+    max-height: calc(100dvh - 4rem - 1px);
+    margin: 0;
+    padding: 0.5rem var(--page-gutter) 1rem;
+    border: 0;
+    border-bottom: 1px solid var(--surface-border);
+    overflow-y: auto;
+    background: var(--color-base-200);
+    color: inherit;
+    box-shadow: var(--elevation-overlay);
+  }
+  .fx-top-bar-links li + li {
+    border-top: 1px solid var(--surface-border);
+  }
+  .fx-top-bar-links .fx-tab {
+    min-height: 3rem;
+    padding-block: 0.75rem;
+    border: 0;
+    font-size: 1.0625rem;
+  }
+  .fx-top-bar-links .fx-tab[aria-current] {
+    padding-left: 1rem;
+    box-shadow: inset 6px 0 var(--color-primary);
+  }
+}
+/* Without popover support the list would always cover the page. */
+@supports not selector(:popover-open) {
+  @media (max-width: 47.99em) {
+    .fx-top-bar-links,
+    .fx-menu-button {
+      display: none;
+    }
+  }
+}
+
+/* Signal: a bar beside a name, and the lines between bars. */
+.fx-bar {
+  position: relative;
+  padding-left: 1rem;
+}
+.fx-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  border-radius: 2px;
+  background: var(--bar, var(--color-primary));
+}
+/* Put on an svg. A path with is-off carries no signal, is-dashed is not final. */
+.fx-lines {
+  display: block;
+  overflow: visible;
+}
+.fx-lines path {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.fx-lines .is-off {
+  stroke: oklch(from var(--color-base-content) l c h / 0.3);
+}
+.fx-lines .is-dashed {
+  stroke-dasharray: 10 8;
+}
+.fx-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-error);
+  color: var(--color-error-content);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.fx-live::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}

@@ -65,7 +65,7 @@ const tasks = [
   {path === "index.html" && (
     <div class="tasks">
       {tasks.map(([name, action, href]) => (
-        <a href={"/" + prefix + href.slice(1)}>
+        <a class="fx-bar" href={"/" + prefix + href.slice(1)}>
           <strong>{name}</strong>
           <span>{action}</span>
         </a>

@@ -1,4 +1,4 @@
-/* Colors, fonts and corners come from the app: src/theme/tokens.css. */
+/* Colors, fonts, corners and the signal bar come from the app: src/theme. */
 :root,
 :root[data-theme="light"] {
   --sl-font: "IBM Plex Sans";
@@ -113,20 +113,11 @@
   gap: 1rem 1.5rem;
 }
 .sl-markdown-content .tasks a {
-  position: relative;
   display: grid;
   gap: 0.15rem;
   margin: 0;
   padding: 0.35rem 0 0.35rem 1.1rem;
   text-decoration: none;
-}
-.tasks a::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 6px;
-  border-radius: 2px;
-  background: var(--color-primary);
 }
 .tasks strong {
   color: var(--text-strong);
