@@ -9,9 +9,14 @@ const appThemeNames = {
   enforce: "pre",
   transform(code, id) {
     if (!id.split("?")[0].endsWith("/src/theme/tokens.css")) return;
-    return code
-      .replaceAll('[data-theme="fluxomni"]', ':root[data-theme="light"]')
-      .replaceAll('[data-theme="fluxomni-dark"]', ':root[data-theme="dark"]');
+    const rename = (light, dark) =>
+      code
+        .replaceAll('[data-theme="fluxomni"]', light)
+        .replaceAll('[data-theme="fluxomni-dark"]', dark);
+    const screen = rename(':root[data-theme="light"]', ':root[data-theme="dark"]');
+    // Paper is always light, also when the reader uses the dark theme.
+    const print = rename(":root[data-theme]", ":not(*)");
+    return `${screen}\n@media print {\n${print}\n}`;
   },
 };
 
