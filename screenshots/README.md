@@ -37,8 +37,25 @@ npm run capture:v264:headed
 | `FLUXOMNI_ADMIN_USER` | `admin` | Admin username for login |
 | `FLUXOMNI_ADMIN_PASSWORD` | _(empty)_ | Admin password, required when auth is enabled |
 | `FLUXOMNI_VIDEO_OUTPUT_DIR` | suite default | Optional directory for guided and v26.4.0 WebMs |
+| `FLUXOMNI_CAPTURE_MEDIA_NODE_CONTAINER` | _(empty)_ | Name of the local media node container. When set, the Signal outputs go live |
 
 Regenerating images and videos requires a reachable Fluxomni instance. v26.4.0 stills and WebMs require a **v26.4.0** or newer instance. The current stills show the `edge` build of `main` in the default look, with the sidebar expanded. `login.jpg` is captured only when sign-in is enabled. Passwords, enrollment codes, stream keys, and Tailscale-only hosts stay in the environment or on the live page; they are not written into this repository. When `FLUXOMNI_URL` is unset, the suite tries `http://localhost`. If that instance is down or returns an error, the capture run skips instead of failing, so docs CI does not need a live stack.
+
+## Signal scenario with live outputs
+
+`helpers/signal-scenario.ts` creates three routes. The main route has nine outputs to YouTube, Twitch, Facebook, TikTok, Instagram and two custom servers. One Twitch output does not send, so the pictures also show a problem.
+
+Without extra setup the outputs stay off, and the Signal pictures show no bitrate. Set `FLUXOMNI_CAPTURE_MEDIA_NODE_CONTAINER` when the media node runs in Docker on the same machine as the capture run:
+
+```bash
+FLUXOMNI_CAPTURE_MEDIA_NODE_CONTAINER=fluxomni-media-node FLUXOMNI_URL=http://control.example.com npm run capture
+```
+
+The helper then adds the platform host names to `/etc/hosts` inside that container. They point at the Docker host. A local FFmpeg receiver takes every output. No stream leaves the machine. The helper needs `docker` and `ffmpeg` on the capture machine. Use it only with a test stack: the container cannot reach the real platforms until it is created again.
+
+## Callouts
+
+All captures draw callouts with `addCallout` from `helpers/pacing.ts`. A thin frame marks the target. The label stands outside the target, and the arrow stops at the frame, so a callout does not cover a small block. Inside an open dialog the callout is drawn in the dialog.
 
 ## What the suite captures
 

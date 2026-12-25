@@ -1,8 +1,6 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { ChildProcessWithoutNullStreams } from 'node:child_process';
-
 import { test } from '@playwright/test';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -10,23 +8,17 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 import { createAuthenticatedApi } from '../helpers/auth';
 import { captureUnavailableReason, gateCapture, skipIfCaptureUnavailable } from '../helpers/instance';
 import {
-  startRtmpPublisher,
-  stopPublisher,
-  waitForPublishUrlFromApi,
-  waitForRouteLive,
-} from '../helpers/publisher';
-import {
   waitForAppReady,
   waitForMonitorPlaying,
   waitForThumbnails,
 } from '../helpers/readiness';
 import {
   cleanupSeededRoutes,
-  seedRoutesListScenario,
   cleanupSeededLibraryFiles,
   seedArtifactLibraryScenario,
   type SeededRoute,
 } from '../helpers/seed';
+import { startSignalScenario, type SignalScenario } from '../helpers/signal-scenario';
 
 /**
  * Captures page-level screenshots used in the selfhost user-guide
@@ -59,12 +51,12 @@ const IMAGES_DIR = resolve(__dirname, '../../docs/src/images/user-guide');
 const SEED_PREFIX = 'docs-screenshot';
 
 let seededRoutes: SeededRoute[] = [];
-let publisher: ChildProcessWithoutNullStreams | undefined;
+let scenario: SignalScenario | undefined;
 
 gateCapture();
 
 test.beforeAll(async () => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   skipIfCaptureUnavailable();
   const baseURL = process.env.FLUXOMNI_URL ?? 'http://localhost';
   const api = await createAuthenticatedApi(baseURL);
@@ -72,27 +64,18 @@ test.beforeAll(async () => {
   try {
     await cleanupSeededRoutes(api, SEED_PREFIX);
     await cleanupSeededLibraryFiles(api, SEED_PREFIX);
-    seededRoutes = await seedRoutesListScenario(api, SEED_PREFIX);
+    // Two routes receive a test stream, so the pictures show routes on air.
+    // Their outputs send only when the suite can use local receivers.
+    scenario = await startSignalScenario(api, SEED_PREFIX);
+    seededRoutes = scenario.routes;
     await seedArtifactLibraryScenario(api, SEED_PREFIX);
   } finally {
     await api.dispose();
   }
-
-  // Send a test stream to the first route, so the pictures show a route on air.
-  // The outputs stay disabled. Nothing is sent to a platform.
-  const liveLabel = `Main Broadcast ${SEED_PREFIX}`;
-  try {
-    publisher = startRtmpPublisher(await waitForPublishUrlFromApi(liveLabel));
-    await waitForRouteLive(liveLabel);
-  } catch (error) {
-    stopPublisher(publisher);
-    publisher = undefined;
-    console.warn(`The route is not on air in these captures: ${String(error)}`);
-  }
 });
 
 test.afterAll(async () => {
-  stopPublisher(publisher);
+  scenario?.stop();
   if (captureUnavailableReason()) return;
   const baseURL = process.env.FLUXOMNI_URL ?? 'http://localhost';
   const api = await createAuthenticatedApi(baseURL);

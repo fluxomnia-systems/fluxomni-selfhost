@@ -10,6 +10,15 @@ export async function clearCallouts(page: Page) {
   });
 }
 
+/**
+ * Marks one element for a guide picture or video: a thin frame around the
+ * element and a small label beside it.
+ *
+ * The label and the arrow stay outside the element, so they never cover what
+ * the element shows. The arrow ends at the frame. When the preferred side has
+ * no room, the label moves to another side. When the label sits close to the
+ * frame, no arrow is drawn.
+ */
 export async function addCallout(
   page: Page,
   target: Locator,
@@ -24,80 +33,106 @@ export async function addCallout(
     ({ box, label, side }) => {
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
-      const targetX = box.x + box.width / 2;
-      const targetY = box.y + box.height / 2;
-      const bubbleWidth = 220;
-      const bubbleHeight = 54;
-      const margin = 24;
-      let bubbleX = targetX - bubbleWidth / 2;
-      let bubbleY = targetY - bubbleHeight / 2;
-
-      if (side === 'left') {
-        bubbleX =
-          box.x - bubbleWidth - 28 >= margin
-            ? box.x - bubbleWidth - 28
-            : box.x + box.width + 28;
-      } else if (side === 'right') {
-        bubbleX =
-          box.x + box.width + 28 + bubbleWidth <= viewportWidth - margin
-            ? box.x + box.width + 28
-            : box.x - bubbleWidth - 28;
-      } else if (side === 'top') {
-        bubbleY = box.y - bubbleHeight - 28;
-      } else {
-        bubbleY = box.y + box.height + 28;
-      }
-
-      bubbleX = Math.max(margin, Math.min(viewportWidth - bubbleWidth - margin, bubbleX));
-      bubbleY = Math.max(
-        margin,
-        Math.min(viewportHeight - bubbleHeight - margin, bubbleY),
-      );
-
-      const startX =
-        bubbleX +
-        (bubbleX < box.x ? bubbleWidth : bubbleX > box.x + box.width ? 0 : bubbleWidth / 2);
-      const startY =
-        bubbleY +
-        (side === 'top' ? bubbleHeight : side === 'bottom' ? 0 : bubbleHeight / 2);
+      const framePad = 4;
+      const gap = 34;
+      const margin = 12;
+      const frame = {
+        left: box.x - framePad,
+        top: box.y - framePad,
+        right: box.x + box.width + framePad,
+        bottom: box.y + box.height + framePad,
+      };
 
       const layer = document.createElement('div');
       layer.className = 'docs-callout-layer';
-      layer.style.position = 'fixed';
-      layer.style.inset = '0';
-      layer.style.zIndex = '2147483647';
-      layer.style.pointerEvents = 'none';
-      layer.style.fontFamily =
-        'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      layer.style.cssText =
+        'position:fixed;inset:0;z-index:2147483647;pointer-events:none;' +
+        'font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;';
 
-      layer.innerHTML = `
+      const bubble = document.createElement('div');
+      bubble.textContent = label;
+      bubble.style.cssText =
+        'position:absolute;left:0;top:0;max-width:220px;box-sizing:border-box;padding:7px 12px;' +
+        'border-radius:10px;color:#fff;background:#b91c1c;' +
+        'box-shadow:0 8px 22px rgba(15,23,42,0.22);font-size:14px;font-weight:700;line-height:1.2;';
+      layer.appendChild(bubble);
+      // A modal dialog is drawn above the page. Put the layer inside it, so the label stays visible.
+      const dialogs = document.querySelectorAll('dialog[open]');
+      (dialogs[dialogs.length - 1] ?? document.body).appendChild(layer);
+      const bubbleWidth = bubble.offsetWidth;
+      const bubbleHeight = bubble.offsetHeight;
+
+      const centerX = (frame.left + frame.right) / 2;
+      const centerY = (frame.top + frame.bottom) / 2;
+      const clampX = (x: number) =>
+        Math.max(margin, Math.min(viewportWidth - bubbleWidth - margin, x));
+      const clampY = (y: number) =>
+        Math.max(margin, Math.min(viewportHeight - bubbleHeight - margin, y));
+
+      type Side = 'left' | 'right' | 'top' | 'bottom';
+      const place = (where: Side) => {
+        if (where === 'left') {
+          return { x: frame.left - gap - bubbleWidth, y: clampY(centerY - bubbleHeight / 2) };
+        }
+        if (where === 'right') {
+          return { x: frame.right + gap, y: clampY(centerY - bubbleHeight / 2) };
+        }
+        if (where === 'top') {
+          return { x: clampX(centerX - bubbleWidth / 2), y: frame.top - gap - bubbleHeight };
+        }
+        return { x: clampX(centerX - bubbleWidth / 2), y: frame.bottom + gap };
+      };
+      const fits = (spot: { x: number; y: number }) =>
+        spot.x >= margin &&
+        spot.y >= margin &&
+        spot.x + bubbleWidth <= viewportWidth - margin &&
+        spot.y + bubbleHeight <= viewportHeight - margin;
+
+      const opposite: Record<Side, Side> = {
+        left: 'right',
+        right: 'left',
+        top: 'bottom',
+        bottom: 'top',
+      };
+      const order: Side[] = [side, opposite[side], 'top', 'bottom', 'left', 'right'];
+      const chosen = order.find((where) => fits(place(where)));
+
+      let arrow = '';
+      let spot: { x: number; y: number };
+      if (chosen) {
+        spot = place(chosen);
+        // The arrow goes from the label edge to the frame edge and stops there.
+        const midX = Math.max(frame.left + 8, Math.min(frame.right - 8, spot.x + bubbleWidth / 2));
+        const midY = Math.max(frame.top + 8, Math.min(frame.bottom - 8, spot.y + bubbleHeight / 2));
+        const line =
+          chosen === 'left'
+            ? [spot.x + bubbleWidth, midY, frame.left - 3, midY]
+            : chosen === 'right'
+              ? [spot.x, midY, frame.right + 3, midY]
+              : chosen === 'top'
+                ? [midX, spot.y + bubbleHeight, midX, frame.top - 3]
+                : [midX, spot.y, midX, frame.bottom + 3];
+        arrow = `<line x1="${line[0]}" y1="${line[1]}" x2="${line[2]}" y2="${line[3]}" stroke="#dc2626" stroke-width="2.5" marker-end="url(#docs-callout-arrow)" />`;
+      } else {
+        // The element fills the page. Put the label on its top edge, without an arrow.
+        spot = { x: clampX(centerX - bubbleWidth / 2), y: clampY(frame.top - bubbleHeight / 2) };
+      }
+
+      bubble.style.left = `${spot.x}px`;
+      bubble.style.top = `${spot.y}px`;
+
+      const svg = document.createElement('div');
+      svg.innerHTML = `
         <svg width="100%" height="100%" style="position:absolute;inset:0;overflow:visible">
           <defs>
-            <marker id="docs-callout-arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
-              <path d="M 0 0 L 12 6 L 0 12 z" fill="#dc2626"></path>
+            <marker id="docs-callout-arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+              <path d="M 0 0 L 9 4.5 L 0 9 z" fill="#dc2626"></path>
             </marker>
           </defs>
-          <line x1="${startX}" y1="${startY}" x2="${targetX}" y2="${targetY}" stroke="#dc2626" stroke-width="4" marker-end="url(#docs-callout-arrow)" />
-          <rect x="${box.x - 4}" y="${box.y - 4}" width="${box.width + 8}" height="${box.height + 8}" rx="10" fill="none" stroke="#dc2626" stroke-width="3" />
-        </svg>
-        <div style="
-          position:absolute;
-          left:${bubbleX}px;
-          top:${bubbleY}px;
-          width:${bubbleWidth}px;
-          min-height:${bubbleHeight}px;
-          box-sizing:border-box;
-          padding:10px 14px;
-          border-radius:14px;
-          color:white;
-          background:#b91c1c;
-          box-shadow:0 14px 34px rgba(15, 23, 42, 0.26);
-          font-size:15px;
-          font-weight:800;
-          line-height:1.15;
-        ">${label}</div>
-      `;
-      document.body.appendChild(layer);
+          ${arrow}
+          <rect x="${frame.left}" y="${frame.top}" width="${frame.right - frame.left}" height="${frame.bottom - frame.top}" rx="8" fill="none" stroke="#dc2626" stroke-width="2.5" />
+        </svg>`;
+      layer.insertBefore(svg.firstElementChild as Element, bubble);
     },
     { box, label, side },
   );
