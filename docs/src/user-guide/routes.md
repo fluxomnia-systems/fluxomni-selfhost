@@ -115,7 +115,7 @@ Add live backups and a file fallback later on the route page, in the **Sources**
 
    ![The Create Route dialog with route identity filled in](../images/user-guide/flows/create-route-3-identity.jpg)
 
-4. Read the **Route created** dialog. It shows the **Publish address** and the **Stream key** for your encoder, each with a copy button. The key stays hidden until you select **Show key**. Select **Done** to close it.
+4. Read the **Route created** dialog. For an RTMP route it shows the **Publish address** and the **Stream key** for your encoder, each with a copy button. The key stays hidden until you select **Show key**. For SRT and WebRTC, the address is one full URL with the key hidden inside it. If the route has no media node yet, the dialog says that the address is not ready. Select **Done** to close it.
 
    ![The Route created dialog with the publish address and the hidden stream key](../images/user-guide/flows/create-route-4-connection.jpg)
 

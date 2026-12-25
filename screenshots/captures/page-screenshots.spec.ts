@@ -62,6 +62,7 @@ let publisher: ChildProcessWithoutNullStreams | undefined;
 gateCapture();
 
 test.beforeAll(async () => {
+  test.setTimeout(180_000);
   skipIfCaptureUnavailable();
   const baseURL = process.env.FLUXOMNI_URL ?? 'http://localhost';
   const api = await createAuthenticatedApi(baseURL);

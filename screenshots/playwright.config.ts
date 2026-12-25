@@ -15,6 +15,8 @@ export default defineConfig({
   forbidOnly: true,
   retries: 0,
   workers: 1,
+  // Some captures wait for thumbnails or a live stream.
+  timeout: 120_000,
   reporter: [['list']],
   use: {
     baseURL: process.env.FLUXOMNI_URL ?? 'http://localhost',

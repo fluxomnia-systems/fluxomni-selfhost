@@ -137,6 +137,11 @@ export function startRtmpPublisher(url: string): ChildProcessWithoutNullStreams 
     url,
   ]);
 
+  // Without this listener a missing ffmpeg stops the whole run.
+  publisher.once('error', (error) => {
+    console.error(`FFmpeg publisher did not start: ${error.message}`);
+  });
+
   let stopping = false;
   let stderr = '';
   publisher.stderr.on('data', (chunk: Buffer) => {

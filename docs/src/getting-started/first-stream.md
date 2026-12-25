@@ -27,7 +27,7 @@ The first saved user becomes an Admin and enables named-user sign-in. Keep the c
 
 ![The Create Route dialog](../images/user-guide/create-route.jpg)
 
-Fluxomni then shows the **Route created** dialog with the **Publish address** and the **Stream key**. The key stays hidden until you select **Show key**. Use **Copy address** and **Copy key** to take the values to your encoder, then select **Done**.
+Fluxomni then shows the **Route created** dialog with the **Publish address** and the **Stream key**. The key stays hidden until you select **Show key**. Use **Copy address** and **Copy key**, paste the values into your encoder, then select **Done**. If the dialog says that the address is not ready, the route has no media node yet. Copy the values later from the route page.
 
 ![The Route created dialog](../images/user-guide/flows/create-route-4-connection.jpg)
 

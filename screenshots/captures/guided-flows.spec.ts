@@ -417,6 +417,9 @@ test.describe('Create Route flow', () => {
     }
     // Step 4: the "Route created" dialog, on builds that have it.
     if (await routeCreatedDialogShown(page)) {
+      await expect(page.getByTestId('route-connection-address')).toBeVisible({
+        timeout: 20_000,
+      });
       // No callout here: the dialog is in the top layer and would cover it.
       await capture(page, 'create-route-4-connection');
       await closeRouteCreatedDialog(page);
