@@ -24,7 +24,9 @@ Distillation strips video embeds, screenshots and video-introduction sentences w
 
 ## Published links
 
-Every readable flow is registered in the book summary. Static plain-text flows convert local Markdown links to published HTML paths and preserve anchors. Their catalog hashes cover the resulting plain text. A link to a heading on the same source page points to that source guide, because the excerpt does not contain the heading.
+Every readable flow is registered in the book summary. Static plain-text flows convert local Markdown links to published HTML paths and preserve anchors. Their catalog hashes cover the resulting plain text.
+
+A link to a heading on the same source page points to that source guide, because the excerpt does not contain the heading.
 
 ## Agent onboarding
 
