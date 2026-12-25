@@ -1,0 +1,167 @@
+/*
+ * A theme sets only its source colors, edge strength and shadows.
+ * The shared block below derives surfaces, selection and edges from them.
+ * webapp/src/lib/utils/theme-contrast.test.ts checks text contrast in each theme.
+ */
+[data-theme="fluxomni"] {
+  /* Light theme colors */
+  --color-base-100: oklch(100% 0 0);
+  --color-base-200: oklch(98% 0.002 247);
+  --color-base-300: oklch(95% 0.004 247);
+  --color-base-content: oklch(30% 0.02 265);
+  --color-muted-content: oklch(48% 0.018 265);
+  --color-soft-content: oklch(53% 0.016 265);
+  --text-strong: var(--color-base-content);
+  --text-body: oklch(38% 0.018 265);
+  --text-muted: oklch(50% 0.016 265);
+  --text-subtle: oklch(53% 0.014 265);
+
+  --color-primary: oklch(54% 0.13 232);
+  --color-primary-ink: oklch(48% 0.12 232);
+  --color-primary-content: oklch(100% 0 0);
+
+  --color-secondary: oklch(65% 0.15 280);
+  --color-secondary-content: oklch(100% 0 0);
+
+  --color-accent: oklch(70% 0.2 200);
+  --color-accent-content: oklch(100% 0 0);
+
+  --color-neutral: oklch(50% 0.02 265);
+  --color-neutral-content: oklch(100% 0 0);
+
+  --color-success: oklch(70% 0.18 155);
+  --color-success-content: oklch(20% 0.04 155);
+  --color-success-ink: oklch(45% 0.12 155);
+
+  --color-warning: oklch(75% 0.18 75);
+  --color-warning-content: oklch(20% 0.02 75);
+  --color-warning-ink: oklch(42% 0.14 75);
+
+  --color-error: oklch(55% 0.21 25);
+  --color-error-content: oklch(100% 0 0);
+
+  --color-info: var(--color-primary);
+  --color-info-content: var(--color-primary-content);
+
+  --selected-alpha: 0.12;
+  --edge-alpha: 0.1;
+  --edge-strong-alpha: 0.18;
+  --surface-nested: var(--color-base-200);
+  --elevation-shadow-sm: 0 1px 2px oklch(20% 0.03 265 / 0.05);
+  --elevation-shadow: 0 1px 3px oklch(20% 0.03 265 / 0.08);
+  --elevation-overlay: 0 16px 40px oklch(20% 0.03 265 / 0.16);
+}
+
+[data-theme="fluxomni"],
+[data-theme="fluxomni-dark"] {
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+
+  /* Corners: controls use --radius-field, panels use --radius-box. */
+  --radius-pill: 999px;
+
+  /* The one look of a selected tab, filter or view. */
+  --selected-fill: oklch(
+    from var(--color-primary) l c h /
+    var(--selected-alpha)
+  );
+  --selected-text: var(--color-primary-ink);
+
+  --surface-border: oklch(
+    from var(--color-base-content) l c h /
+    var(--edge-alpha)
+  );
+  --surface-border-strong: oklch(
+    from var(--color-base-content) l c h /
+    var(--edge-strong-alpha)
+  );
+  --panel-border: var(--surface-border);
+  --panel-border-strong: var(--surface-border-strong);
+}
+
+[data-theme="fluxomni-dark"] {
+  /*
+   * Dark elevation ladder (lightness):
+   * - base-200: page/canvas (deepest)
+   * - base-100: raised cards/panels
+   * - base-300: hairlines + secondary fills (LIGHTER than cards so edges read)
+   * Nested dark-on-dark borders must not use darker-than-surface colors.
+   */
+  --color-base-100: oklch(24% 0.018 265);
+  --color-base-200: oklch(14% 0.014 265);
+  --color-base-300: oklch(34% 0.02 265);
+  --color-base-content: oklch(94% 0.01 265);
+  --color-muted-content: oklch(78% 0.012 265);
+  --color-soft-content: oklch(72% 0.012 265);
+  --text-strong: var(--color-base-content);
+  --text-body: oklch(88% 0.01 265);
+  --text-muted: oklch(76% 0.012 265);
+  --text-subtle: oklch(68% 0.012 265);
+
+  --color-primary: oklch(74% 0.13 232);
+  --color-primary-ink: oklch(80% 0.11 232);
+  --color-primary-content: oklch(12% 0.02 230);
+
+  --color-secondary: oklch(74% 0.14 280);
+  --color-secondary-content: oklch(16% 0.03 280);
+
+  --color-accent: oklch(78% 0.16 200);
+  --color-accent-content: oklch(16% 0.02 200);
+
+  --color-neutral: oklch(42% 0.02 265);
+  --color-neutral-content: oklch(92% 0.01 265);
+
+  --color-success: oklch(74% 0.16 155);
+  --color-success-content: oklch(16% 0.03 155);
+  --color-success-ink: oklch(82% 0.14 155);
+
+  --color-warning: oklch(80% 0.16 75);
+  --color-warning-content: oklch(18% 0.02 75);
+  --color-warning-ink: oklch(88% 0.14 75);
+
+  --color-error: oklch(69% 0.19 25);
+  --color-error-content: oklch(16% 0.03 25);
+
+  --color-info: var(--color-primary);
+  --color-info-content: var(--color-primary-content);
+
+  --selected-alpha: 0.2;
+  --edge-alpha: 0.16;
+  --edge-strong-alpha: 0.28;
+  --surface-nested: oklch(18.5% 0.016 265);
+  --elevation-shadow-sm: none;
+  --elevation-shadow: 0 1px 3px oklch(0% 0 0 / 0.3);
+  --elevation-overlay: 0 18px 44px oklch(0% 0 0 / 0.5);
+}
+
+/* Shared typography and native control colors. */
+[data-theme="fluxomni"],
+[data-theme="fluxomni-dark"] {
+  --font-sans:
+    "IBM Plex Sans", "Avenir Next", "Segoe UI Variable Text", "Segoe UI",
+    sans-serif;
+  --font-size-caption: 0.6875rem;
+  --font-size-small: 0.75rem;
+  --font-size-body: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-heading: 1.125rem;
+  --font-size-title: 1.25rem;
+  --font-size-page-title: clamp(1.25rem, 1rem + 0.5vw, 1.5rem);
+  --font-size-display: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+}
+[data-theme="fluxomni"] {
+  color-scheme: light;
+}
+[data-theme="fluxomni-dark"] {
+  color-scheme: dark;
+}
