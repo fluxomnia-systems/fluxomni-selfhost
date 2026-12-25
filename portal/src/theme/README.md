@@ -1,5 +1,9 @@
 # Fluxomni theme assets
 
-Copied without changes from `packages/ui/theme` in `fluxomnia-systems/fluxomni`. Do not edit these files here. Change the app first, then copy the files again.
+This is a copy of `packages/ui/theme` from `fluxomnia-systems/fluxomni`. Do not edit these files here: the next update replaces them.
 
-`astro.config.mjs` renames the two theme selectors at build time, because Starlight names its themes `light` and `dark`.
+Change the style in the `fluxomni` repository. After the merge, a workflow there opens a pull request here with the new files.
+
+- `tokens.css`: colors, corners and text sizes for the light and dark themes
+- `fonts.css` and `fonts/`: IBM Plex Sans, under the license in `FONT-LICENSE.txt`
+- `parts.css`: page spacing, buttons, the top bar and signal lines, as classes that start with `fx-`

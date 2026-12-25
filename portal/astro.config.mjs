@@ -36,6 +36,7 @@ export default defineConfig({
       customCss: [
         "./src/theme/fonts.css",
         "./src/theme/tokens.css",
+        "./src/theme/parts.css",
         "./src/theme.css",
       ],
       components: {
