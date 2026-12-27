@@ -186,6 +186,42 @@ elif name == "docker":
         assert args[args.index("--mount") + 1].endswith(",target=/volume,volume-nocopy")
         assert "--privileged" not in args and not any("docker.sock" in a for a in args)
     elif args[:2] == ["compose", "run"] and "--entrypoint" in args:
+        if "/usr/local/bin/fluxomni-primary" in args:
+            assert args[:8] == ["compose", "run", "--rm", "--no-deps", "-T", "--entrypoint",
+                                "/usr/local/bin/fluxomni-primary", "control-plane"]
+            capability = os.getenv("TEST_AUTH", "legacy")
+            if args[8:] == ["--help"]:
+                if capability == "failed":
+                    sys.exit(1)
+                print("Usage: fluxomni-control-plane [OPTIONS]")
+                if capability != "legacy":
+                    print("  auth  Manage access")
+            elif args[8:] == ["auth", "--help"]:
+                assert capability != "legacy"
+                print("Usage: fluxomni-control-plane auth <COMMAND>\n  bootstrap-admin")
+                if capability != "old-edge":
+                    print("  bootstrap-password  Create password")
+            else:
+                assert capability == "supported"
+                assert args[8:10] == ["auth", "bootstrap-password"]
+                db = Path("data/state.db")
+                assert db.exists() and not Path("started.json").exists()
+                if args[10:] == ["--check"]:
+                    if not db.stat().st_size:
+                        with sqlite3.connect(db) as connection:
+                            connection.execute("CREATE TABLE users(hash TEXT)")
+                    sys.exit(int(os.getenv("TEST_CHECK", "20")))
+                assert args[10:] == ["--password-stdin"]
+                data = sys.stdin.buffer.read()
+                assert data not in os.environb.values() or not data
+                if data:
+                    print(data.decode(), file=sys.stderr)  # Simulate noisy Docker diagnostics.
+                if len(data.strip()) < 6 or len(data) > 4098:
+                    sys.exit(12)
+                if os.getenv("TEST_CREATE"):
+                    sys.exit(int(os.environ["TEST_CREATE"]))
+                with sqlite3.connect(db) as connection:
+                    connection.execute("INSERT INTO users VALUES(?)", (hashlib.sha256(data).hexdigest(),))
         sys.exit(0)
     elif args[:4] == ["compose", "run", "--rm", "--no-deps"] and args[4:] in (["control-init"], ["garage-init"]):
         if args[-1] == "garage-init" and not json.loads(Path("states.json").read_text()).get("garage"):
@@ -296,7 +332,7 @@ else:
         "WITH_FIREWALLD": "0",
     }
 
-    def run(target, overrides=None, arguments=None, downloaded_runtime=False):
+    def run(target, overrides=None, arguments=None, downloaded_runtime=False, password=None, piped=False):
         if arguments is None:
             arguments = []
             if (destination / ".env").exists():
@@ -305,7 +341,9 @@ else:
         if downloaded_runtime:
             entrypoint = tmp_path / "downloaded-runtime.sh"
             shutil.copyfile(ROOT / "scripts/install-runtime.sh", entrypoint)
-        return subprocess.run(["bash", str(entrypoint), target, *arguments], cwd=tmp_path, env={**env, **(overrides or {})}, text=True, capture_output=True, timeout=30)
+        command = ["bash", "-s", "--"] if piped else ["bash", str(entrypoint)]
+        return subprocess.run([*command, target, *arguments], cwd=tmp_path, env={**env, **(overrides or {})},
+                              input=entrypoint.read_text() if piped else password, text=True, capture_output=True, timeout=30)
 
     return assets, destination, run
 
@@ -1438,3 +1476,93 @@ def test_discovery_rolls_back_if_compose_rejects_gateway(installation):
     assert override.exists()
     assert not (destination / "gateway.json").exists()
     assert not (destination / "compose.installer-connect.yml").exists()
+
+
+@pytest.mark.parametrize("source", ["stdin", "file"])
+def test_offline_admin_before_first_listener_and_unchanged_upgrade(installation, source):
+    import hashlib
+
+    assets, destination, run = installation
+    secret = "  pässword $ !  \r\n"
+    settings = {"TEST_AUTH": "supported", "FLUXOMNI_VERSION": "edge", "FLUXOMNI_REPO_RAW": ""}
+    args = ["--admin-password-" + source]
+    if source == "file":
+        path = assets.parent / "private"
+        path.write_text(secret)
+        path.chmod(0o600)
+        args.append(str(path))
+    result = run("full", settings, args, password=secret if source == "stdin" else None, piped=source == "file")
+    assert result.returncode == 0, result.stdout + result.stderr
+    log = assets.parent / "docker.jsonl"
+    events = [json.loads(line) for line in log.read_text().splitlines()]
+    check, create = [i for i, event in enumerate(events) if "bootstrap-password" in event]
+    assert events[check][-1] == "--check" and events[create][-1] == "--password-stdin"
+    assert max(i for i, event in enumerate(events) if "--mount" in event) < check < create
+    assert create < min(i for i, event in enumerate(events) if event[:2] == ["compose", "up"])
+    assert "pässword" not in result.stdout + result.stderr + log.read_text()
+    assert all("pässword".encode() not in file.read_bytes() for file in destination.rglob("*") if file.is_file())
+    log.write_text("")
+    repeat = run("full", settings)
+    assert repeat.returncode == 0, repeat.stdout + repeat.stderr
+    assert "bootstrap-password" not in log.read_text()
+    with sqlite3.connect(destination / "data/state.db") as db:
+        assert db.execute("SELECT hash FROM users").fetchall() == [(hashlib.sha256(secret.encode()).hexdigest(),)]
+
+
+@pytest.mark.parametrize("case", ["missing", "short", "public", "check", "legacy", "bad-create", "failed"])
+def test_offline_admin_fails_closed(installation, case):
+    assets, destination, run = installation
+    settings = {"TEST_AUTH": "supported", "FLUXOMNI_VERSION": "edge"}
+    args = ["--admin-password-stdin"]
+    if case == "missing":
+        args = []
+    elif case == "public":
+        file = assets.parent / "public"
+        file.write_text("invalid-permissions")
+        file.chmod(0o644)
+        args = ["--admin-password-file", str(file)]
+    elif case in ("check", "legacy"):
+        settings["TEST_CHECK"] = "0" if case == "check" else "11"
+    elif case == "bad-create":
+        settings["TEST_CREATE"] = "11"
+    elif case == "failed":
+        settings["TEST_AUTH"] = "failed"
+        args = []
+    result = run("full", settings, args, password="tiny" if case == "short" else "my-secret")
+    assert result.returncode != 0
+    assert "my-secret" not in result.stdout + result.stderr
+    assert not (destination / "started.json").exists()
+    assert '["compose", "up"' not in (assets.parent / "docker.jsonl").read_text()
+    if case == "missing":
+        retry = run("full", settings, ["--admin-password-stdin"], password="my-secret")
+        assert retry.returncode == 0, retry.stdout + retry.stderr
+
+
+@pytest.mark.parametrize("mode", ["legacy", "old-edge", "existing", "oidc"])
+def test_offline_admin_selection(installation, mode):
+    assets, destination, run = installation
+    settings = {"TEST_AUTH": "supported", "FLUXOMNI_VERSION": "edge"}
+    if mode == "oidc":
+        destination.mkdir()
+        (destination / "docker-compose.override.yml").write_text(
+            "services:\n  control-plane:\n    environment:\n      FLUXOMNI_OIDC_CONFIG: /issuer.json\n")
+    elif mode == "existing":
+        settings["TEST_CHECK"] = "10"
+    else:
+        settings["TEST_AUTH"] = mode
+    result = run("full", settings)
+    assert result.returncode == 0, result.stdout + result.stderr
+    log = (assets.parent / "docker.jsonl").read_text()
+    assert ("bootstrap-password" in log) == (mode == "existing")
+    assert "--password-stdin" not in log
+
+
+def test_offline_admin_retry_after_start_failure(installation):
+    assets, destination, run = installation
+    settings = {"TEST_AUTH": "supported", "FLUXOMNI_VERSION": "edge"}
+    result = run("full", {**settings, "TEST_START_FAIL": "1"}, ["--admin-password-stdin"], password="my-secret")
+    assert result.returncode != 0 and (destination / ".admin-pending").exists()
+    retry = run("full", {**settings, "TEST_CHECK": "10"}, arguments=[])
+    assert retry.returncode == 0, retry.stdout + retry.stderr
+    assert (assets.parent / "docker.jsonl").read_text().count("--password-stdin") == 1
+    assert not (destination / ".admin-pending").exists()

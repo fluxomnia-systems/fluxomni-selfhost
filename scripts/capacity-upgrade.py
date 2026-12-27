@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
 """Verify and execute an explicit local capacity-ledger maintenance window.
 
-SQLite is read through its normal WAL-aware connection, never edited. External
+Maintenance reads SQLite through its normal WAL-aware connection.
+On a fresh install only, Core can initialize SQLite and create the first Admin. External
 execution shutdown is an operator assertion, not inferred from liveness.
 """
 
 import argparse
+import getpass
 import json
 import os
 import sqlite3
+import stat
 import subprocess
 import sys
 import tempfile
 import time
 import unicodedata
+import warnings
 from contextlib import closing
 from pathlib import Path, PurePosixPath
 
@@ -165,7 +169,7 @@ class Docker:
             result = subprocess.run(
                 [*self.prefix, *args], stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT if include_stderr else subprocess.PIPE,
-                text=True, errors="replace", timeout=timeout, check=False,
+                text=True, errors="replace", timeout=timeout, check=False, stdin=subprocess.DEVNULL,
             )
         except (OSError, subprocess.TimeoutExpired) as error:
             raise UpgradeError("Docker maintenance operation unavailable or timed out") from error
@@ -445,15 +449,128 @@ def fresh_preflight(docker, target):
     required = ["media-node"] if target == "media-node" else ["control-plane", "media-node"]
     for name in required:
         path = database_path(services.get(name, {}))
+        if (target == "full" and ADMIN_PENDING.is_file() and not ADMIN_PENDING.is_symlink()
+                and path == database_path(services["control-plane"]) and ADMIN_PENDING.read_text() == database_stamp(path)):
+            continue
         if (path.exists() and (not path.is_file() or path.stat().st_size)) or any(
             Path(str(path) + suffix).exists() or Path(str(path) + suffix).is_symlink() for suffix in ("-wal", "-shm")
         ):
             raise UpgradeError("Fresh retry has durable state; use maintenance or manual recovery")
 
 
+# @lat: [[installation#Incomplete fresh installation retries]]
+ADMIN_PENDING = Path(".admin-pending")
+
+
+def database_stamp(path):
+    """Only allow retry against the unchanged files left by the offline check."""
+    files = {}
+    for suffix in ("", "-wal", "-shm"):
+        file = Path(str(path) + suffix)
+        if file.is_symlink():
+            raise UpgradeError("Unsafe bootstrap storage")
+        if file.exists():
+            info = file.stat()
+            files[str(file)] = [info.st_dev, info.st_ino, info.st_size, info.st_ctime_ns]
+    return json.dumps(files, sort_keys=True)
+
+
+def remember_bootstrap(path):
+    with tempfile.NamedTemporaryFile(mode="w", dir=".", delete=False) as marker:
+        marker.write(database_stamp(path))
+    os.replace(marker.name, ADMIN_PENDING)
+
+
+def admin_password(source):
+    if source == "prompt":
+        if not sys.stderr.isatty():
+            raise UpgradeError("Supply --admin-password-file or --admin-password-stdin")
+        # Never allow getpass to fall back to an echoed read.
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", getpass.GetPassWarning)
+            try:
+                first = getpass.getpass("New password for admin: ")
+                if first != getpass.getpass("Confirm password: "):
+                    raise UpgradeError("Passwords do not match")
+                return first.encode("utf-8")
+            except (getpass.GetPassWarning, EOFError, UnicodeError) as error:
+                raise UpgradeError("Cannot read a private password") from error
+    if source == "stdin":
+        fd = os.dup(0)
+    else:
+        fd = os.open(source, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        info = os.fstat(fd)
+        if source == "stdin" and stat.S_ISFIFO(info.st_mode):
+            pass
+        elif (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid()
+              or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) != 0o600):
+            raise UpgradeError("Use a private pipe or an owned 0600 regular file")
+        # Core validates UTF-8, length, controls and optional LF/CRLF. Include
+        # one extra byte so an oversized input cannot become a valid prefix.
+        return stream.read(4099)
+
+
+def first_admin(docker, source):
+    service = docker.config()["services"]["control-plane"]
+    env = service["environment"]
+    if env.get("FLUXOMNI_OIDC_CONFIG"):
+        if source != "prompt" or ADMIN_PENDING.exists():
+            raise UpgradeError("Do not combine OIDC and password setup")
+        return  # Core validates the issuer configuration before serving.
+    command = [*docker.prefix, "compose", "run", "--rm", "--no-deps", "-T",
+               "--entrypoint", "/usr/local/bin/fluxomni-primary", "control-plane"]
+
+    def invoke(*args, data=b""):
+        try:
+            return subprocess.run([*command, *args], input=data, capture_output=True, timeout=120, check=False)
+        except subprocess.TimeoutExpired as error:
+            raise UpgradeError("Offline administrator setup timed out") from error
+
+    def advertises(name, *args):
+        result = invoke(*args, "--help")
+        lines = [line.split() for line in result.stdout.splitlines() if line.strip()]
+        if result.returncode or not any(line[0] == b"Usage:" for line in lines):
+            raise UpgradeError("Cannot determine control-plane capabilities")
+        return any(line[0] == name for line in lines)
+
+    # Edge is mutable. Only invoke subcommands the pulled binary advertises.
+    if not advertises(b"auth") or not advertises(b"bootstrap-password", "auth"):
+        if source != "prompt" or ADMIN_PENDING.exists():
+            raise UpgradeError("This image lacks offline password setup")
+        print("Offline password setup unavailable. Keep the UI private until Admin sign-in is verified.")
+        return
+    path = database_path(service)
+    if docker.compose("ps", "--all", "--quiet").strip():
+        raise UpgradeError("Existing containers require maintenance")
+    if ADMIN_PENDING.exists() and ADMIN_PENDING.read_text() != database_stamp(path):
+        raise UpgradeError("Bootstrap storage changed")
+    action = ("auth", "bootstrap-password")
+    status = invoke(*action, "--check").returncode
+    if status == 20:
+        # The check may have initialized SQLite before a missing or bad input.
+        remember_bootstrap(path)
+        status = invoke(*action, "--password-stdin", data=admin_password(source)).returncode
+        if status == 0:
+            print("Created administrator. Sign in as admin.")
+            remember_bootstrap(path)
+            return
+    if status == 10:
+        print("Existing administrator unchanged. No supplied password was verified.")
+        if ADMIN_PENDING.exists():
+            remember_bootstrap(path)
+        return
+    if status == 11:
+        raise UpgradeError("Existing users or legacy credentials require operator review")
+    if status == 12:
+        raise UpgradeError("Missing or invalid administrator password")
+    raise UpgradeError("Offline administrator setup failed")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["preflight", "run", "fresh-preflight", "check-garage"])
+    parser.add_argument("action", choices=["first-admin", "preflight", "run", "fresh-preflight", "check-garage"])
+    parser.add_argument("--source", default="prompt")
     parser.add_argument("--mode", choices=["initial", "drained"])
     parser.add_argument("--target", choices=["full", "media-node"])
     parser.add_argument("--database")
@@ -465,7 +582,9 @@ def main():
     prefix = args.docker
     docker = Docker(prefix or ["docker"], args.timeout)
     try:
-        if args.action == "check-garage":
+        if args.action == "first-admin":
+            first_admin(docker, args.source)
+        elif args.action == "check-garage":
             require_unused_garage(Path(args.database or ""))
         elif args.action == "fresh-preflight":
             if not args.target:
@@ -480,6 +599,10 @@ def main():
                 parser.error("run requires --database")
             maintenance(docker, args.mode, args.database)
     except (UpgradeError, KeyError, TypeError, ValueError, OSError) as error:
+        if args.action == "first-admin":
+            message = str(error) if isinstance(error, UpgradeError) else "Cannot complete offline administrator setup"
+            print(f"Error: {message}. Services were not started.", file=sys.stderr)
+            return 1
         message = str(error) if isinstance(error, UpgradeError) else "Invalid maintenance evidence"
         print("Error: " + message + ". Execution is not automatically restored; retain data and follow the upgrade guide.", file=sys.stderr)
         return 1

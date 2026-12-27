@@ -433,3 +433,17 @@ def test_invalid_external_nodes_requests_stop_before_an_installer_starts(launch,
     result = run(args, values)
     assert result.returncode != 0
     assert "|" not in result.stdout
+
+
+def test_stable_rejects_unsupported_password_input_before_install(launch):
+    routes, destination, _, run = launch
+    routes[f"{RAW}/v26.4.1/scripts/install-runtime.sh"] = child_script()
+    result = run(["full", "--admin-password-stdin"])
+    assert result.returncode != 0 and "does not support offline password" in result.stderr
+    assert not destination.exists()
+
+
+def test_piped_launcher_never_treats_script_as_password():
+    result = subprocess.run(["bash", "-s", "--", "full", "--admin-password-stdin"],
+                            input=(ROOT / "install.sh").read_text(), capture_output=True, text=True)
+    assert result.returncode != 0 and "download install.sh" in result.stderr
