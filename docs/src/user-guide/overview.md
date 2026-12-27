@@ -55,6 +55,16 @@ Select the name in a page heading to switch to another route, Fleet node, saved 
 
 A phone and a tablet have the same bar in two rows. The first row has the logo, **System health** and the tools. The second row has the pages. There is no bar at the bottom and no **More** menu.
 
+### When the connection drops
+
+The page stays open with its last data when the browser loses the server. Most breaks end in a moment, so nothing changes for the first 5 seconds.
+
+- After 5 seconds the page turns gray and a banner says **Not current**. The data on the page is old. Do not read it as the state on air.
+- After 30 seconds the banner says **Connection lost** and has a **Reload** button.
+- The page gets its color back by itself when the server answers again.
+
+Buttons still take clicks while the page is gray, but an action needs the server to take effect. A full **Connection lost** page shows only when the browser cannot reach the server at the first load.
+
 ### Classic look
 
 The Classic look has a menu on the left side, boxes around the parts of a page, and more than one view of each page. Turn off the **Signal look** switch in the top bar to get it. The same switch in the side menu brings Signal back. The browser remembers the choice. A browser that already used Fluxomni before 26.4.2 stays in Classic until you switch.
