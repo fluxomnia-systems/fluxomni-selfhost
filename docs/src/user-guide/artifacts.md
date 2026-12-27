@@ -34,7 +34,7 @@ Uploads and imports share the same transfer drawer. The drawer shows queued file
 
 The **Add files** menu also includes **Video from photos**. That opens a composer for PNG and JPEG images already in the Library. Order the photos, set **Video name**, and keep or edit **Seconds per image**. The default is five seconds. **Create video** renders an MP4 and publishes it to configured object storage.
 
-![The slideshow composer with photo order and five-second timing, before render](../images/user-guide/v264/artifacts-slideshow.jpg)
+![The slideshow composer before photos are chosen, with the five-second timing](../images/user-guide/v264/artifacts-slideshow.jpg)
 
 Uploaded videos and preserved recordings can show a small thumbnail in the Library and in the shared file picker. A row may be preparing a thumbnail, showing one, or offering **Retry thumbnail** when one is unavailable. Playback, selection, and paging stay available in those states.
 

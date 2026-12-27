@@ -75,8 +75,14 @@ export async function waitForStableLayout(page: Page) {
  */
 export async function waitForThumbnails(page: Page, timeoutMs = 60_000) {
   const pending = page.locator(
-    '[data-thumbnail-status="PENDING"], [data-thumbnail-status="RUNNING"]',
+    '[data-thumbnail-status="PENDING"], [data-thumbnail-status="QUEUED"], [data-thumbnail-status="RUNNING"], [aria-label="Preparing thumbnail"]',
   );
+  // The list can render after the caller's own waits; give it a moment.
+  await page
+    .locator('[data-thumbnail-status]')
+    .first()
+    .waitFor({ state: 'attached', timeout: 5_000 })
+    .catch(() => {});
   const deadline = Date.now() + timeoutMs;
   while ((await pending.count()) > 0 && Date.now() < deadline) {
     await page.waitForTimeout(1000);

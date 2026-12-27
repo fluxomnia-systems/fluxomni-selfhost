@@ -310,7 +310,7 @@ Each mix-in can define:
 
 Route, fleet, and storage issues appear in [System health](attention.md). Open it from the top bar.
 
-![The System health panel with no active issues](../images/user-guide/system-health.jpg)
+![The System health panel with one active issue](../images/user-guide/system-health.jpg)
 
 Select **Mark known** to move an issue to the **Known** tab. It then no longer counts as active. When no issue is active, the panel shows **All clear**.
 

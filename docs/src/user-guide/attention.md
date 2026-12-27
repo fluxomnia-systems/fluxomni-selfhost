@@ -4,7 +4,7 @@ Use **System health** to review active route, fleet, and storage issues in one p
 
 Open it from the **System health** button in the top bar, also on a phone. The button shows **System healthy** when nothing needs action. In the Classic look the button is at the bottom of the side menu, and a phone has **Health** in the bottom bar.
 
-![The System health panel with no active issues](../images/user-guide/system-health.jpg)
+![The System health panel with one active issue](../images/user-guide/system-health.jpg)
 
 ## Review active alerts
 

@@ -77,6 +77,7 @@ test('rundown-duplicate.jpg — duplicated saved revision', async ({ page }) => 
   await page.getByRole('button', { name: 'Duplicate', exact: true }).click();
   await expect(page.getByText(/independent copy created/i)).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText(`${V264_RUNDOWN_NAME} copy`).first()).toBeVisible();
+  await waitForThumbnails(page);
   await captureStill(page, 'rundown-duplicate');
 });
 

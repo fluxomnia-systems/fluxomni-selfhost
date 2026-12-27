@@ -69,6 +69,13 @@ test('playlist-timing.jpg — planned durations and total', async ({ page }) => 
   await openPlaylistWorkspace(page, data.programRoute.id);
   await expandPlaylistSettings(page);
   await expect(page.getByTestId('playlist-item-timing').first()).toBeVisible({ timeout: 15_000 });
+  // Show the rows together with the total under them.
+  const total = page.getByText(/Planned program/i).first();
+  if (await total.isVisible().catch(() => false)) {
+    await total.evaluate((node) => node.scrollIntoView({ block: 'end' }));
+    await page.mouse.wheel(0, 80);
+    await page.waitForTimeout(400);
+  }
   await captureStill(page, 'playlist-timing');
 });
 
@@ -140,6 +147,8 @@ test('playlist-cue.jpg — timestamp editor when playback cueing is enabled', as
   const editor = page.getByRole('form', { name: 'Edit playback time' });
   await expect(editor).toBeVisible();
   await editor.getByLabel('Playback timestamp').fill('00:01.000');
+  await editor.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(400);
   await captureStill(page, 'playlist-cue');
   await page.getByRole('button', { name: 'Cancel time edit' }).click();
 });

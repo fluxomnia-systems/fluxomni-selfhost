@@ -33,7 +33,7 @@ The lower summary cards show the current interface settings:
 
 The **Artifacts** settings section is admin-only and controls ingest defaults for the shared media library. Use the separate [Artifacts page](artifacts.md) for day-to-day uploads, imports, tags, storage review, and playlist reuse.
 
-![The Artifacts settings section showing Google Drive ingest settings and artifact workflow defaults](../images/user-guide/settings-artifacts.jpg)
+![The Artifacts settings section with the defaults for file operations](../images/user-guide/settings-artifacts.jpg)
 
 ### Google Drive
 
@@ -96,7 +96,7 @@ Use this section when a route, playlist item, or artifact row shows a **Compatib
 
 The **Security** section shows authentication settings for the current browser session.
 
-![The Security settings section showing session access and password change controls](../images/user-guide/settings-security.jpg)
+![The Security settings section of an installation that has no administrator account yet](../images/user-guide/settings-security.jpg)
 
 ### Access posture
 
