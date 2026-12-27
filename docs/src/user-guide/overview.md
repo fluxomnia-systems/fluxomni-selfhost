@@ -42,7 +42,7 @@ The Control Surface has a bar at the top and the current page below it. This loo
 - **Fleet** — all media nodes. Check node health, assignments, heartbeat age, reachability, capabilities, and cached files.
 - **Settings** — settings available to your role. Manage general defaults, artifact imports, media profiles, session security, users, and **Export / Import** of route configurations.
 - **System health** — shows **System healthy**, or the state and the number of issues. Select it to review active and known issues and, for administrators, **Updates**.
-- **Theme** — switches between light and dark mode.
+- **Theme** — switches between light and dark mode. It does not throw your color theme away: the switch back returns it.
 - **Color themes** — opens a list of ready color themes. Your choice stays in this browser, and other people keep their own. An administrator can also make a theme from two colors and save it for everyone. A failed output stays red and a backup source stays amber in every theme.
 - **Signal look** — switches to the Classic look. See [Classic look](#classic-look).
 - **Sign out** — shown when sign-in is on.

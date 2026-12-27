@@ -12,48 +12,47 @@ This video shows how to create an RTMP route, copy its publish URL into an encod
 
 ## Routes List
 
-Open **Routes** in the sidebar (or visit `/routes`) to see all configured routes.
+Open **Routes** in the menu (or visit `/routes`) to see all configured routes.
 
-![The Routes page in the Compact view](../images/user-guide/routes-list.jpg)
+![The Routes page](../images/user-guide/routes-signal.jpg)
 
-The page header shows the route count, a **Guide** link and **+ New Route**. The toolbar below it has these controls:
+Every route is one lane. Lines go from its sources, through the route, to its outputs, so you see what is on air and where delivery stops.
+
+### Counts and controls
+
+Three counts are the headline of the page: all routes, routes on air, and routes that need attention. Select a count to show only those routes. Select it again to show all routes.
 
 - **Search** — find routes by route label, input label, or output label.
-- **Sort & filter** — sort the list and filter it by state. It is available in the Compact and Signal views.
+- **Sort & filter** — sort the list and filter it by state.
 - **Select** — pick several routes, or all shown routes, and delete them with one confirmation. A route that could not be deleted stays selected with the reason.
-- **View** — choose **Compact**, **Expanded**, or **Signal**. The browser remembers the choice. Compact is the default.
+- **Lane size** — **Expanded** shows every lane in full and is the default. **Compact** gives every lane one short row with the number of live outputs, the number of failed or unstable outputs, and the sum of the bitrate. On a phone this switch is in **Sort & filter**.
+- **+ New Route** opens the route form. A **Guide** link opens this page.
 
-### Compact view
+### A lane
 
-Compact shows one row per route with its status, **Active source** and **Delivery**. Select a row to see route details beside the list. The details show the active source, delivery counts, and reported output problems. When a preview is available, the details open a muted monitor. This does not change delivery. On a phone, the details open in a bottom sheet.
-
-Each row also has **+** to add an output and a menu with the other route actions.
-
-### Expanded view
-
-Expanded shows a card per route with its inputs and outputs. Use **Scope** to choose whether search looks at **Inputs**, **Outputs**, or both. On each card:
-
-- **Open workspace →** opens the route page.
-- **Add output** opens the output dialog.
-- The input switch enables or disables that input.
-- The card menu holds the other route actions.
-
-### Signal view
-
-Signal draws every route as a line from its sources, through the route, to its outputs. Use it to see what is on air and where delivery stops.
-
-![The Routes page in the Signal view](../images/user-guide/routes-signal.jpg)
-
-- A red line stops before its destination. That output failed.
-- An amber source line means the route runs on its backup.
-- A route with many outputs groups them by platform and names the failed ones.
-- A live route shows a small picture of its stream beside the name. The picture changes about every 10 seconds. A route without a signal shows an empty black box.
+- Select the name of a route, or a free part of its lane, to open the route page.
+- **+** adds an output. The menu beside it holds the other route actions.
+- A blue line carries media. A dashed blue line is starting. A gray line is off or on standby.
+- A red line stops before its destination. That output failed, or the primary source is lost.
+- An amber line is an unstable output, or a route that runs on its backup.
+- A route with up to 6 outputs shows one row for each. A larger route groups them by platform and names the failed ones.
+- A failed output can show a short reason, such as "connection refused". The lane never shows an address or the error text of the worker, because they can hold a stream key.
+- A live route shows a small picture of its stream beside the name. The picture changes about every 10 seconds. A route without a signal shows an empty dark box.
 - The picture has a small sound level bar. Beside the route status, **No sound** means that the stream has no sound data. **Silent** means that the sound was silent in two measurements, about 10 seconds apart.
 - Each live output shows its measured bitrate, and a group of outputs shows the sum. When a destination stops taking data, the number goes down.
+- Beside the status, the lane shows how long the source runs without a break.
 
 Media nodes make the pictures, so update the media nodes together with the control plane. An older node gives no pictures.
 
-Signal also works on a phone.
+### Views of the Classic look
+
+In the Classic look a **View** switch chooses **Compact**, **Expanded**, or **Signal**. The browser remembers the choice. Compact is the default there.
+
+- **Compact** shows one row per route with its status, **Active source** and **Delivery**. Select a row to see route details beside the list, with a muted monitor when a preview is available. On a phone, the details open in a bottom sheet.
+- **Expanded** shows a card per route with its inputs and outputs. **Scope** chooses whether search looks at **Inputs**, **Outputs**, or both. **Open workspace →** opens the route page, and the input switch enables or disables that input.
+- **Signal** shows the lanes described above, always in full size.
+
+![The Routes page in the Compact view of the Classic look](../images/user-guide/routes-list.jpg)
 
 ### Route status
 
