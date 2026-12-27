@@ -447,3 +447,13 @@ def test_piped_launcher_never_treats_script_as_password():
     result = subprocess.run(["bash", "-s", "--", "full", "--admin-password-stdin"],
                             input=(ROOT / "install.sh").read_text(), capture_output=True, text=True)
     assert result.returncode != 0 and "download install.sh" in result.stderr
+
+
+def test_personal_mode_cannot_claim_unmarked_existing_install(launch):
+    _, destination, requests, run = launch
+    destination.mkdir()
+    (destination / ".env").write_text("FLUXOMNI_VERSION=edge\n")
+    (destination / ".install-pending").write_text("v1:full\n")
+    result = run(["full"], {"FLUXOMNI_INSTALL_MODE": "personal"})
+    assert result.returncode != 0 and "no saved mode" in result.stderr
+    assert not requests.exists() and not (destination / ".install-mode").exists()

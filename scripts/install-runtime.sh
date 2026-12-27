@@ -2549,6 +2549,13 @@ verify_gpu_access || exit 1
 # Once containers may touch SQLite, never restore predecessor assets/data.
 INSTALL_CONFIG_COMMITTED=1
 
+# Preserve the chosen mode on an interrupted first install. The launcher
+# must still refuse to assign a mode to any pre-existing .env.
+if [ "${FLUXOMNI_INSTALL_MODE:-}" = personal ] && [ -z "$CAPACITY_UPGRADE_MODE" ] &&
+   [ "$FRESH_RETRY" = 0 ] && [ ! -f "$INSTALL_BACKUP/.env" ] && [ ! -e .install-mode ]; then
+  (set -C; umask 077; printf '%s\n' personal > .install-mode)
+fi
+
 echo "Pulling images and starting containers..."
 "${DOCKER_CMD[@]}" compose pull
 prepare_runtime_volumes

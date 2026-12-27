@@ -193,14 +193,26 @@ elif name == "docker":
             if args[8:] == ["--help"]:
                 if capability == "failed":
                     sys.exit(1)
-                print("Usage: fluxomni-control-plane [OPTIONS]")
+                print("Usage: fluxomni-primary [OPTIONS] [COMMAND]\n\nCommands:")
+                print("  config  Configure" if capability == "unknown" else "  auth  Manage access")
                 if capability != "legacy":
-                    print("  auth  Manage access")
+                    print("  deployment-check  Check deployment")
+                print("  help  Print help\n\nOptions:\n  -h, --help  Print help")
             elif args[8:] == ["auth", "--help"]:
-                assert capability != "legacy"
-                print("Usage: fluxomni-control-plane auth <COMMAND>\n  bootstrap-admin")
-                if capability != "old-edge":
-                    print("  bootstrap-password  Create password")
+                assert capability != "unknown"
+                print("Usage: fluxomni-primary auth <COMMAND>\n\nCommands:")
+                if capability == "unknown-auth":
+                    print("  config  Configure")
+                else:
+                    if capability == "supported":
+                        print("  bootstrap-password  Create password")
+                    print("  bootstrap-admin  Create admin")
+                    if capability != "incomplete":
+                        print("  recover-admin  Recover admin")
+                if capability == "truncated":
+                    print("  help  Print help\n\nOptions:")
+                    sys.exit(0)
+                print("  help  Print help\n\nOptions:\n  -h, --help  Print help")
             else:
                 assert capability == "supported"
                 assert args[8:10] == ["auth", "bootstrap-password"]
@@ -332,7 +344,7 @@ else:
         "WITH_FIREWALLD": "0",
     }
 
-    def run(target, overrides=None, arguments=None, downloaded_runtime=False, password=None, piped=False):
+    def run(target, overrides=None, arguments=None, downloaded_runtime=False, password=None, piped=False, stdin=None):
         if arguments is None:
             arguments = []
             if (destination / ".env").exists():
@@ -343,7 +355,7 @@ else:
             shutil.copyfile(ROOT / "scripts/install-runtime.sh", entrypoint)
         command = ["bash", "-s", "--"] if piped else ["bash", str(entrypoint)]
         return subprocess.run([*command, target, *arguments], cwd=tmp_path, env={**env, **(overrides or {})},
-                              input=entrypoint.read_text() if piped else password, text=True, capture_output=True, timeout=30)
+                              stdin=stdin, input=entrypoint.read_text() if piped else password, text=True, capture_output=True, timeout=30)
 
     return assets, destination, run
 
@@ -1514,6 +1526,8 @@ def test_offline_admin_fails_closed(installation, case):
     assets, destination, run = installation
     settings = {"TEST_AUTH": "supported", "FLUXOMNI_VERSION": "edge"}
     args = ["--admin-password-stdin"]
+    if case in ("missing", "short"):
+        settings["FLUXOMNI_INSTALL_MODE"] = "personal"
     if case == "missing":
         args = []
     elif case == "public":
@@ -1533,7 +1547,8 @@ def test_offline_admin_fails_closed(installation, case):
     assert "my-secret" not in result.stdout + result.stderr
     assert not (destination / "started.json").exists()
     assert '["compose", "up"' not in (assets.parent / "docker.jsonl").read_text()
-    if case == "missing":
+    if case in ("missing", "short"):
+        assert (destination / ".install-mode").read_text().strip() == "personal"
         retry = run("full", settings, ["--admin-password-stdin"], password="my-secret")
         assert retry.returncode == 0, retry.stdout + retry.stderr
 
@@ -1566,3 +1581,29 @@ def test_offline_admin_retry_after_start_failure(installation):
     assert retry.returncode == 0, retry.stdout + retry.stderr
     assert (assets.parent / "docker.jsonl").read_text().count("--password-stdin") == 1
     assert not (destination / ".admin-pending").exists()
+
+
+@pytest.mark.parametrize("interface", ["unknown", "unknown-auth", "incomplete", "truncated"])
+def test_offline_admin_unknown_interface_never_starts(installation, interface):
+    assets, destination, run = installation
+    result = run("full", {"TEST_AUTH": interface, "FLUXOMNI_VERSION": "edge"})
+    assert result.returncode != 0 and ("Unknown" in result.stderr or "Incomplete" in result.stderr)
+    log = (assets.parent / "docker.jsonl").read_text()
+    assert "bootstrap-password" not in log and '["compose", "up"' not in log
+    assert not (destination / "started.json").exists()
+
+
+def test_offline_admin_rejects_public_fifo_before_reading(installation):
+    assets, destination, run = installation
+    fifo = assets.parent / "public.fifo"
+    os.mkfifo(fifo)
+    fifo.chmod(0o666)
+    data = os.urandom(16).hex().encode()
+    with open(fifo, "r+b", buffering=0) as pipe:
+        pipe.write(data)
+        result = run("full", {"TEST_AUTH": "supported"}, ["--admin-password-stdin"], stdin=pipe)
+        assert result.returncode != 0 and "owned private pipe" in result.stderr
+        os.set_blocking(pipe.fileno(), False)
+        assert pipe.read(len(data)) == data
+    assert not (destination / "started.json").exists()
+    assert "--password-stdin" not in (assets.parent / "docker.jsonl").read_text()

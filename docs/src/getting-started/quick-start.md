@@ -37,11 +37,11 @@ The web UI is included in the default install. The public launcher selects the s
 
 ## First Admin on supported builds
 
-Stable v26.4.1 and older builds use the [private first-login procedure](first-stream.md#create-the-first-operator-account). Keep access restricted. Edge changes over time. On a new full install the current installer checks the pulled control-plane image for offline password setup.
+Stable v26.4.1 and older builds use the [private first-login procedure](first-stream.md#create-the-first-operator-account). Keep access restricted. Edge changes over time. On a new full install the current installer checks the pulled control-plane image for offline password setup. If the installer cannot recognize the command list, it stops before startup.
 
 When supported, the installer asks twice for a hidden password before starting services. Save it in your password manager and sign in as `admin`. Use a strong password of at least six characters and at most 4096 UTF-8 bytes. Control characters and all-whitespace passwords are invalid. A single final LF or CRLF in the input is optional.
 
-For unattended setup on a supported build, download the launcher first. Supply a regular file owned by the installing user with mode `0600` outside the installation directory. Use an absolute path. Alternatively, pipe your secret manager's output to the downloaded script with `--admin-password-stdin`. Never put the password in arguments, environment variables, logs or `.env`.
+For unattended setup on a supported build, download the launcher first. Supply a regular file owned by the installing user with mode `0600` outside the installation directory. Use an absolute path. Alternatively, run the secret manager and installer as the same user. Pipe the secret manager's output through a private pipe to the downloaded script with `--admin-password-stdin`. Never put the password in arguments, environment variables, logs or `.env`.
 
 ```bash
 curl -fsSL https://install.fluxomni.io -o install.sh

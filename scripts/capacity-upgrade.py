@@ -502,7 +502,9 @@ def admin_password(source):
     with os.fdopen(fd, "rb") as stream:
         info = os.fstat(fd)
         if source == "stdin" and stat.S_ISFIFO(info.st_mode):
-            pass
+            # fstat also sees named FIFOs when redirected onto stdin.
+            if info.st_uid != os.geteuid() or info.st_mode & 0o077:
+                raise UpgradeError("Use an owned private pipe")
         elif (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid()
               or info.st_nlink != 1 or stat.S_IMODE(info.st_mode) != 0o600):
             raise UpgradeError("Use a private pipe or an owned 0600 regular file")
@@ -527,19 +529,37 @@ def first_admin(docker, source):
         except subprocess.TimeoutExpired as error:
             raise UpgradeError("Offline administrator setup timed out") from error
 
-    def advertises(name, *args):
+    def commands(*args):
         result = invoke(*args, "--help")
-        lines = [line.split() for line in result.stdout.splitlines() if line.strip()]
-        if result.returncode or not any(line[0] == b"Usage:" for line in lines):
+        lines = result.stdout.splitlines()
+        # Parse only the Clap command table, never descriptions or option values.
+        usage = [line for line in lines if line.startswith(b"Usage: ")]
+        suffix = b" auth <COMMAND>" if args else b" [COMMAND]"
+        if (result.returncode or len(usage) != 1 or not usage[0].endswith(suffix)
+                or lines.count(b"Commands:") != 1 or lines.count(b"Options:") != 1):
             raise UpgradeError("Cannot determine control-plane capabilities")
-        return any(line[0] == name for line in lines)
+        start, end = lines.index(b"Commands:"), lines.index(b"Options:")
+        if not any(b"--help" in line.split() for line in lines[end + 1:]):
+            raise UpgradeError("Incomplete control-plane help")
+        # Clap indents commands by two spaces and wrapped descriptions further.
+        return {line.split()[0] for line in lines[start + 1:end] if line.strip() and not line.startswith(b"   ")}
 
-    # Edge is mutable. Only invoke subcommands the pulled binary advertises.
-    if not advertises(b"auth") or not advertises(b"bootstrap-password", "auth"):
+    # Stable v26.4.1 and early Edge have only auth. Later Edge added
+    # deployment-check. Missing or unfamiliar commands never imply legacy.
+    root = commands()
+    stable = {b"auth", b"help"}
+    edge = stable | {b"deployment-check"}
+    if root not in (stable, edge):
+        raise UpgradeError("Unknown control-plane commands")
+    auth = commands("auth")
+    recovery = {b"bootstrap-admin", b"recover-admin", b"help"}
+    if auth == recovery:
         if source != "prompt" or ADMIN_PENDING.exists():
             raise UpgradeError("This image lacks offline password setup")
         print("Offline password setup unavailable. Keep the UI private until Admin sign-in is verified.")
         return
+    if root != edge or auth != recovery | {b"bootstrap-password"}:
+        raise UpgradeError("Unknown administrator commands")
     path = database_path(service)
     if docker.compose("ps", "--all", "--quiet").strip():
         raise UpgradeError("Existing containers require maintenance")
