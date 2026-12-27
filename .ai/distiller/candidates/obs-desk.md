@@ -3,7 +3,7 @@
   "scope": "edge documentation only; OBS runtime contracts unavailable in self-host",
   "sources": {
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-    "docs/src/user-guide/obs-desk.md": "96fd10ee2c6f86f504337cae1d487ad7e284c3ad40ee79784f97c22167ede563",
+    "docs/src/user-guide/obs-desk.md": "8d67367320d4dfa16475a967a7129c8c7b4ff957b84d9aeb777bf5175e2effcc",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {
@@ -55,7 +55,7 @@ Source: docs/src/user-guide/obs-desk.md
 
 ## Add the dock to OBS
 
-On current Edge builds, sign in to Fluxomni and open **Settings → Integrations**. In the **OBS Desk** card, select **Copy** to copy the dock URL. **Open OBS Desk** opens the same URL in a browser tab; it does not add the dock to OBS.
+On current Edge builds, sign in to Fluxomni and open **Settings → Connected apps**. In the **OBS Desk** card, select **Copy** to copy the dock URL. **Open OBS Desk** opens the same URL in a browser tab; it does not add the dock to OBS.
 
 If your build supports OBS Desk but does not show the card, add `/obs-desk` to your Fluxomni web address, for example `https://stream.example.com/obs-desk`. Use HTTPS for a remote server. If Fluxomni runs on the OBS computer, you can also use HTTP on `localhost` or `127.0.0.1` with the frontend port.
 

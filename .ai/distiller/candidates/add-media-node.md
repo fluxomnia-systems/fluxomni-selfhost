@@ -3,7 +3,7 @@
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
     "docs/src/getting-started/private-nodes.md": "5c3f420e8d613ac091643b08a122d0e08b79830cf27c19335fd040db1b536e81",
-    "docs/src/getting-started/quick-start.md": "3cc01673dd788c68ce1b4a32ad83f7dd3acedd68cda1b0099e807750448b52ea",
+    "docs/src/getting-started/quick-start.md": "194854ac08efcc917681aa561d9ddcc0640691332d577158c8791d736b60e5c3",
     "docs/src/getting-started/troubleshooting.md": "7df7a6e9b44ca66ebaf6b2163eeb6d2b0664264496a51987e7e9806dc20fed0f",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"

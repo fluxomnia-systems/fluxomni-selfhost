@@ -13,6 +13,8 @@ If Docker is already installed, the installer uses it. Installer deployments req
 
 ## One-line Install
 
+Before installing, restrict access to the web UI and API to your own device. Use a private network or restrict the published ports at your cloud firewall. Keep public access blocked until you create the first Admin and verify sign-in.
+
 ```bash
 curl -fsSL https://install.fluxomni.io | bash
 ```
@@ -26,7 +28,7 @@ The edge installer runs all Compose services under the selected account’s nume
 
 For a full install, Docker runs a temporary root helper for each project volume. It has no network or Docker socket and mounts only that volume. It assigns empty root-owned volumes to the runtime user and refuses to take over populated volumes owned by another user. Docker removes the helper when it exits. Docker Desktop can prepare volumes inside its VM, but preparation limits require a supported Linux host.
 
-For a root-owned v26.4.1 server, follow the cold migration steps in Capacity Ledger Upgrades. Take a server snapshot before starting.
+Before switching to Edge or updating Edge, [take a cold backup](#edge-builds-change-the-database). For a root-owned v26.4.1 server, follow the [cold migration procedure](capacity-upgrades.md#cold-migration-from-a-root-owned-v2641-server).
 
 The launcher saves the mode in `.install-mode`. Repeat the command as the same user. Existing installations without a marker keep their path and ownership. If you have multiple installations or use a custom path, set `FLUXOMNI_DIR`. Changing modes requires a separate migration.
 
@@ -115,7 +117,7 @@ If redemption loses its response, the installer keeps the same credential and co
 
 ## Access the Operator UI
 
-After Fluxomni starts, open `http://<your-server-ip>`.
+After Fluxomni starts, open the UI locally or over a private connection. [Create and verify the first Admin](first-stream.md#create-the-first-operator-account) before allowing network access.
 Current releases use these main pages:
 
 - `/routes` for the route list
@@ -179,15 +181,13 @@ docker compose --profile auto-update stop watchtower
 
 ## Edge builds change the database
 
-26.4.2 upgrades the database of a v26.4.1 installation from schema 37 to schema 38 when it starts. This upgrade goes one way. After it, the v26.4.1 images and older edge builds do not open the database. Until 26.4.2 is released, this applies to the `edge` build.
+On first startup, the Edge control plane migrates the v26.4.1 database from schema 37 to 38. This is a **one-way upgrade**. Edge can also update earlier schema 38 databases. Never point an older build at migrated data, even if the schema number matches.
 
-Before you upgrade a v26.4.1 installation to 26.4.2 or switch it to `edge`, or update an existing edge installation:
+1. Before switching to Edge or updating Edge, stop automatic updates. Record enabled routes, disable them and wait for zero reservations in Fleet while the old nodes are running.
+2. Record the current image digests and keep the matching images and installer assets. Stop the stack and take a [cold backup](backup.md#create-a-backup), including credentials, volumes and external storage. Keep your original v26.4.1 backup separate.
+3. Follow [Capacity Ledger Upgrades](capacity-upgrades.md) for your installation. A root-owned v26.4.1 server needs the [full server snapshot and restart checks](capacity-upgrades.md#cold-migration-from-a-root-owned-v2641-server).
 
-1. Stop the stack.
-2. Back up the installation as described in [Backup & Restore](backup.md).
-3. Start the new build.
-
-To return to v26.4.1, restore that backup. Changes made after the backup are lost.
+To return to v26.4.1, [restore a backup taken while still on v26.4.1](backup.md#restore-from-backup) with its matching images. A backup from an earlier Edge build is for that build only. Restoring loses changes made after the backup.
 
 ## Legacy shared-token nodes
 

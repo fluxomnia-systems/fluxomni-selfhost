@@ -18,7 +18,7 @@ help you install Fluxomni on Ubuntu or investigate a route with no video.
 
 ## Install in one command
 
-Install Fluxomni:
+Before installing, restrict access to the web UI and API to your own device. Use a private network or restrict the published ports at your cloud firewall. Keep public access blocked until you create the first Admin and verify sign-in. See [First Stream](getting-started/first-stream.md#create-the-first-operator-account).
 
 ```bash
 curl -fsSL https://install.fluxomni.io | bash

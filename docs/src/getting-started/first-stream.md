@@ -4,23 +4,23 @@ Use this tutorial after [installing Fluxomni](quick-start.md) to create a protec
 
 ## Before you begin
 
-You need a running single-host installation and an encoder that can publish RTMP, such as OBS or FFmpeg. Open `http://<your-server-ip>/routes` in a browser.
+You need a running single-host installation and an encoder that can publish RTMP, such as OBS or FFmpeg. Open `/routes` locally or through a private connection.
 
 This tutorial uses the default single-host media node. If you are deploying behind a domain or reverse proxy, configure the public host values first so generated ingest and playback URLs are usable. See [Configuration](configuration.md) and [Reverse Proxy & TLS](reverse-proxy.md).
 
 ## Create the first operator account
 
-A new installation can initially open as an **Open shell**. Create a named account before using the instance for production:
+On a new installation with local sign-in, an **Open shell** gives anyone who can reach the UI Admin access. Keep the UI and API private. If you already see a sign-in screen, use your existing account. Otherwise:
 
-1. In the menu, open **Settings**, then **Users**.
+1. Open **Settings → Users**. On a narrow Edge screen, tap **Menu**, open **Settings**, then tap the current section title (**Switch section**) and choose **Users**.
 2. Enter a username, optional display name, and a strong password.
 3. Select **Create user**.
 
-The first saved user becomes an Admin and enables named-user sign-in. Keep the credentials in your password manager. For details about accounts and roles, see [Settings](../user-guide/settings.md#users).
+The first saved user becomes an Admin and enables named-user sign-in. Save the credentials in your password manager. In a private browser window, check that opening `/routes` requires sign-in and that you can sign in as Admin. Only then allow other devices to connect over HTTPS. For details about accounts and roles, see [Settings](../user-guide/settings.md#users).
 
 ## Create an RTMP route
 
-1. In the menu, open **Routes** and select **+ New Route**.
+1. Open **Routes** and select **+ New Route**. On a narrow screen, tap **+** (**Create route**). If the list is empty, you can also select **Create Route** under **Create your first route**.
 2. Enter a name, such as `Main broadcast`.
 3. Under **Video comes by**, keep **RTMP**.
 4. Keep **Switch to a backup when the signal is lost** on if you have a second encoder. Clear it for a single encoder.
@@ -32,17 +32,17 @@ Fluxomni then shows the **Route created** dialog with the **Publish address** an
 
 ![The Route created dialog](../images/user-guide/flows/create-route-4-connection.jpg)
 
-To copy the values later, open the route page. In **Sources**, use the copy control beside the primary source.
+To copy the full publish URL later, open the route page. Under **Sources**, select the primary source name, then select **Copy** beside its URL. On the route card in **Routes**, you can also use **Route actions → Copy Primary publish URL**. You can copy it while the key is hidden.
 
 ## Publish from OBS
 
 For RTMP, you can use [OBS Desk](../user-guide/obs-desk.md#stream-to-a-route) to apply the Route to your OBS profile and monitor the incoming stream. To enter the settings manually, follow the steps below.
 
-Open the route page and copy the publish URL from **Sources → Live Sources**. For SRT or WebRTC, create the route with that protocol instead of RTMP. Use the copied URL, including any nonstandard port; an unavailable URL means the route or media node is not ready to accept that protocol.
+For SRT or WebRTC, create the route with that protocol and copy the full primary publish URL as described above. Keep any nonstandard port. If the URL is unavailable, check the media node assignment.
 
 ### RTMP
 
-In OBS, open **Settings → Stream** and select **Service: Custom**. Split the copied URL at the final `/`:
+In OBS, open **Settings → Stream** and select **Service: Custom**. From the **Route created** dialog, paste the **Publish address** into **Server** and the **Stream key** into **Stream Key**. If you copied the full RTMP URL instead, split it at the final `/`:
 
 - Copied URL: `rtmp://media.example.com:1935/live/pk_example`
 - **Server**: `rtmp://media.example.com:1935/live`

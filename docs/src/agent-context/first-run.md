@@ -30,6 +30,8 @@ Source: docs/src/getting-started/quick-start.md
 
 ## One-line Install
 
+Before installing, restrict access to the web UI and API to your own device. Use a private network or restrict the published ports at your cloud firewall. Keep public access blocked until you create the first Admin and verify sign-in.
+
 ```bash
 curl -fsSL https://install.fluxomni.io | bash
 ```
@@ -43,7 +45,7 @@ The edge installer runs all Compose services under the selected account’s nume
 
 For a full install, Docker runs a temporary root helper for each project volume. It has no network or Docker socket and mounts only that volume. It assigns empty root-owned volumes to the runtime user and refuses to take over populated volumes owned by another user. Docker removes the helper when it exits. Docker Desktop can prepare volumes inside its VM, but preparation limits require a supported Linux host.
 
-For a root-owned v26.4.1 server, follow the cold migration steps in Capacity Ledger Upgrades. Take a server snapshot before starting.
+Before switching to Edge or updating Edge, [take a cold backup](../getting-started/quick-start.md#edge-builds-change-the-database). For a root-owned v26.4.1 server, follow the [cold migration procedure](../getting-started/capacity-upgrades.md#cold-migration-from-a-root-owned-v2641-server).
 
 The launcher saves the mode in `.install-mode`. Repeat the command as the same user. Existing installations without a marker keep their path and ownership. If you have multiple installations or use a custom path, set `FLUXOMNI_DIR`. Changing modes requires a separate migration.
 
@@ -54,10 +56,10 @@ Source: docs/src/getting-started/first-stream.md
 
 ## Create the first operator account
 
-A new installation can initially open as an **Open shell**. Create a named account before using the instance for production:
+On a new installation with local sign-in, an **Open shell** gives anyone who can reach the UI Admin access. Keep the UI and API private. If you already see a sign-in screen, use your existing account. Otherwise:
 
-1. In the menu, open **Settings**, then **Users**.
+1. Open **Settings → Users**. On a narrow Edge screen, tap **Menu**, open **Settings**, then tap the current section title (**Switch section**) and choose **Users**.
 2. Enter a username, optional display name, and a strong password.
 3. Select **Create user**.
 
-The first saved user becomes an Admin and enables named-user sign-in. Keep the credentials in your password manager. For details about accounts and roles, see [Settings](../user-guide/settings.md#users).
+The first saved user becomes an Admin and enables named-user sign-in. Save the credentials in your password manager. In a private browser window, check that opening `/routes` requires sign-in and that you can sign in as Admin. Only then allow other devices to connect over HTTPS. For details about accounts and roles, see [Settings](../user-guide/settings.md#users).
