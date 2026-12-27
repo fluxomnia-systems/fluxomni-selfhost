@@ -42,6 +42,9 @@ export async function openPlaylistWorkspace(page: Page, routeId: string) {
     await expect(playlistOption).toBeVisible({ timeout: 10_000 });
     await playlistOption.click();
   }
+  // The Signal look has the views as words in the route header.
+  const playlistView = page.getByRole('group', { name: 'Show' }).getByRole('button', { name: 'Playlist', exact: true });
+  if (await playlistView.isVisible().catch(() => false)) await playlistView.click();
   await expect(page.locator('#playlist-panel')).toBeVisible({ timeout: 20_000 });
   await redactLabSecrets(page);
 }

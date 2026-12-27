@@ -7,22 +7,23 @@ import { expect, type Page } from '@playwright/test';
  * the sidebar, branding, primary nav, main area, fonts, and stable layout so
  * captures do not start from a blank or half-hydrated page.
  */
+/** The main menu of the app in either look. */
+const MENU = '[aria-label="Main navigation"], [data-testid="sidebar"], aside';
+
 export async function waitForAppReady(page: Page) {
   await page.waitForLoadState('domcontentloaded');
-  const sidebar = page.locator('[data-testid="sidebar"], aside').first();
-  await sidebar.waitFor({ state: 'visible', timeout: 30_000 });
-  // The sidebar opens collapsed on a first visit. Guides show it expanded.
-  const expandSidebar = sidebar.getByRole('button', { name: 'Expand sidebar' });
+  // The Signal look has a bar at the top. The Classic look has a side menu.
+  const menu = page.locator(MENU).first();
+  await menu.waitFor({ state: 'visible', timeout: 30_000 });
+  // The side menu opens collapsed on a first visit. Guides show it expanded.
+  const expandSidebar = menu.getByRole('button', { name: 'Expand sidebar' });
   if (await expandSidebar.isVisible()) {
     await expandSidebar.click();
   }
-  await expect(sidebar.getByText(/Fluxomni(?: Studio)?/i).first()).toBeVisible({
+  await expect(menu.getByRole('link', { name: /routes/i }).first()).toBeVisible({
     timeout: 30_000,
   });
-  await expect(sidebar.getByRole('link', { name: /routes/i }).first()).toBeVisible({
-    timeout: 30_000,
-  });
-  await expect(sidebar.getByRole('link', { name: /artifacts/i }).first()).toBeVisible({
+  await expect(menu.getByRole('link', { name: /artifacts/i }).first()).toBeVisible({
     timeout: 30_000,
   });
   await expect(page.locator('main')).toBeVisible({ timeout: 30_000 });
@@ -49,28 +50,21 @@ export async function waitForRouteWorkspaceReady(page: Page) {
 
 export async function waitForStableLayout(page: Page) {
   await page.waitForFunction(
-    () => {
-      const sidebar = document.querySelector<HTMLElement>(
-        '[data-testid="sidebar"], aside',
-      );
+    (menuSelector) => {
+      const menu = document.querySelector<HTMLElement>(menuSelector);
       const main = document.querySelector<HTMLElement>('main');
-      const logo = document.querySelector<HTMLElement>(
-        'img[alt="FLUXOMNI Logo"], img[alt="Fluxomni Logo"]',
-      );
-      if (!sidebar || !main) return false;
-      const sidebarBox = sidebar.getBoundingClientRect();
+      if (!menu || !main) return false;
+      const menuBox = menu.getBoundingClientRect();
       const mainBox = main.getBoundingClientRect();
-      const logoReady = !logo || logo.getBoundingClientRect().width >= 24;
       return (
-        sidebarBox.width >= 240 &&
-        sidebarBox.height >= 600 &&
+        menuBox.width >= 40 &&
+        menuBox.height >= 20 &&
         mainBox.width >= 800 &&
-        mainBox.height >= 600 &&
-        logoReady &&
+        mainBox.height >= 400 &&
         document.fonts?.status !== 'loading'
       );
     },
-    undefined,
+    MENU,
     { timeout: 30_000 },
   );
 }

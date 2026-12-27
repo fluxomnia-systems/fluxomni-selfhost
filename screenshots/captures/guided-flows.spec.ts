@@ -313,7 +313,7 @@ test.describe('Create Route flow', () => {
       page,
       'create-route-5-created',
       routeCard,
-      'Created route in Expanded view',
+      'The new route',
       'right',
     );
   });

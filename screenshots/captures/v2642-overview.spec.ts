@@ -58,7 +58,7 @@ test.afterAll(async () => {
   }
 });
 
-test('v2642-overview.webm — Signal, Signal look, System health and Color themes', async ({
+test('v2642-overview.webm — Signal, System health, Color themes and the Classic look', async ({
   browser,
 }) => {
   test.setTimeout(300_000);
@@ -80,17 +80,16 @@ test('v2642-overview.webm — Signal, Signal look, System health and Color theme
   const main = page.locator('main');
 
   try {
-    // Signal view of Routes. The page gets ready under the first title card.
+    // Routes. The page gets ready under the first title card.
     await page.goto('/routes');
     await showTitleCard(page, 'Fluxomni 26.4.2', 'See every stream, from the source to every output');
     await waitForAppReady(page);
-    const viewMode = page.getByRole('group', { name: 'Home view mode' });
-    await viewMode.getByRole('button', { name: 'Signal' }).click();
     // The small picture of a live route comes with the next measurement.
     await page.waitForTimeout(12_000);
     await hideTitleCard(page);
     await page.waitForTimeout(1800);
 
+    await holdCallout(page, main.getByRole('button', { name: /on air/ }).first(), 'Counts filter the list', 'bottom', 2200);
     await holdCallout(page, main.getByRole('heading', { name: /^Main Broadcast/ }).first(), 'A live route shows its picture', 'bottom', 2400);
     if (outputsLive) {
       await holdCallout(page, main.getByText('YouTube', { exact: true }).first(), 'One line for each platform', 'right', 2400);
@@ -100,18 +99,19 @@ test('v2642-overview.webm — Signal, Signal look, System health and Color theme
     await holdCallout(page, main.getByText(/output not sending/).first(), 'This route waits for its source', 'bottom', 2200);
     await page.waitForTimeout(1200);
 
-    // Signal layout of one route. A title card covers the page while it loads.
+    // One route. A title card covers the page while it loads.
     await page.goto(`/routes/${routeId}`);
     await showTitleCard(page, 'One route, every output', 'Sources, the Program picture and all outputs');
     await waitForAppReady(page);
-    const layout = page.getByRole('group', { name: 'Workspace layout' });
-    await layout.getByRole('button', { name: 'Signal' }).click();
     await waitForMonitorPlaying(page);
-    await page.waitForTimeout(1200);
+    // The sound words under the picture need one measurement.
+    await page.waitForTimeout(9000);
     await hideTitleCard(page);
     await page.waitForTimeout(1800);
+    await holdCallout(page, main.getByText('Backup', { exact: true }).first(), 'One list of sources', 'right', 2400);
     if (outputsLive) {
-      await holdCallout(page, main.getByText(/of 9 live/).last(), 'Live outputs and the total bitrate', 'top', 2600);
+      await holdCallout(page, main.getByText(/outputs live/).first(), 'Live outputs and the time on air', 'bottom', 2600);
+      await holdCallout(page, main.getByText('Sound OK').first(), 'Sound and picture in words', 'bottom', 2600);
       await holdCallout(page, main.getByText(/1 of 2 live/).last(), 'Each platform has its own sum', 'top', 2600);
       await holdCallout(page, main.getByText('Events', { exact: true }).first(), 'This output does not send', 'bottom', 2800);
     } else {
@@ -119,58 +119,44 @@ test('v2642-overview.webm — Signal, Signal look, System health and Color theme
     }
     await page.waitForTimeout(1500);
 
-    // Signal look: Routes and every route page open in Signal.
+    // System health.
     await page.goto('/routes');
-    await showTitleCard(page, 'Signal look', 'One switch puts Signal on Routes and on every route page');
+    await showTitleCard(page, 'System health', 'Route, node and storage problems in one place');
     await waitForAppReady(page);
-    await viewMode.getByRole('button', { name: 'Compact' }).click();
     await page.waitForTimeout(1600);
     await hideTitleCard(page);
-    const lookSwitch = page.getByRole('switch', { name: 'Signal look' });
-    await holdCallout(page, lookSwitch, 'Signal look', 'right', 1500);
-    await smoothClick(page, lookSwitch);
-    await page.locator('[aria-checked="true"][aria-label="Signal look"]').waitFor();
-    await page.waitForTimeout(3500);
-    await page.goto(`/routes/${routeId}`);
-    await showTitleCard(page, 'Signal look', 'A route page opens in Signal too');
-    await waitForMonitorPlaying(page);
-    await page.waitForTimeout(800);
-    await hideTitleCard(page);
-    await page.waitForTimeout(3500);
-    await page.goto('/routes');
-    await page.waitForTimeout(1200);
-    await smoothClick(page, lookSwitch);
-    await waitForAppReady(page);
-
-    // System health.
-    await titleCard(page, 'System health', 'Route, node and storage problems in one place', 2200);
-    const healthButton = page.locator('aside').getByRole('button').last();
-    await holdCallout(page, healthButton, 'System health', 'right', 1300);
+    const healthButton = page.getByRole('button', { name: /^(System |\d+ )/ }).first();
+    await holdCallout(page, healthButton, 'System health', 'bottom', 1300);
     await smoothClick(page, healthButton);
     await page.waitForTimeout(3000);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(500);
 
     // Color themes.
-    await titleCard(page, 'Color themes', 'Four ready themes, or make your own', 2200);
-    await smoothClick(page, viewMode.getByRole('button', { name: 'Signal' }));
+    await titleCard(page, 'Color themes', 'Ready themes, or make your own', 2200);
     const themesButton = page.getByRole('button', { name: 'Color themes' }).first();
     await smoothClick(page, themesButton);
     const themes = page.getByTestId('color-themes');
     await expect(themes).toBeVisible({ timeout: 10_000 });
     await page.waitForTimeout(1200);
-    for (const name of ['Petrol', 'Plum']) {
+    // The video ends on Plum, the theme a new browser starts with.
+    for (const name of ['Petrol', 'Light', 'Plum']) {
       await smoothClick(page, themes.getByText(name, { exact: true }));
       await page.waitForTimeout(1200);
       await page.keyboard.press('Escape');
       // Failed outputs stay red and live lines stay readable in every theme.
       await page.waitForTimeout(2600);
-      await smoothClick(page, themesButton);
+      if (name !== 'Plum') await smoothClick(page, themesButton);
     }
-    // End the video on the plain light theme.
-    await smoothClick(page, themes.getByText('Light', { exact: true }));
-    await page.keyboard.press('Escape');
-    await page.waitForTimeout(800);
+
+    // Classic look: the side menu and the old views are one switch away.
+    await titleCard(page, 'Classic look', 'One switch brings the side menu back', 2200);
+    const lookSwitch = page.getByRole('switch', { name: 'Signal look' }).first();
+    await holdCallout(page, lookSwitch, 'Signal look', 'bottom', 1500);
+    await smoothClick(page, lookSwitch);
+    await page.waitForTimeout(3500);
+    await smoothClick(page, page.getByRole('switch', { name: 'Signal look' }).first());
+    await page.waitForTimeout(2000);
 
     await titleCard(page, 'Fluxomni 26.4.2', 'Back up before you upgrade. The database upgrade goes one way.', 3200);
   } catch (error) {

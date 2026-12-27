@@ -220,6 +220,9 @@ function requiredScenario(): V264Scenario {
 }
 
 async function openReadinessChecklist(page: Page) {
+  // In the Signal look the checklist opens from a link under the picture.
+  const link = page.getByRole('button', { name: 'Ready to go live?' }).first();
+  if (await link.isVisible().catch(() => false)) await link.click();
   const details = page.locator('details.readiness-panel').first();
   await expect(details).toBeVisible({ timeout: 15_000 });
   await details.scrollIntoViewIfNeeded();
