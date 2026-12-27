@@ -1,12 +1,11 @@
 # Monitoring
 
-Fluxomni provides built-in system metrics in the Control Surface sidebar
+Fluxomni shows built-in system metrics on the Fleet page
 and supports exporting traces via OpenTelemetry (OTLP).
 
 ## Built-in metrics
 
-The bottom of the Control Surface sidebar shows real-time gauges for the
-control-plane host:
+Open a media node on the [Fleet](../user-guide/fleet.md) page to see its load:
 
 - **CPU** — current CPU usage percentage.
 - **MEM** — current memory usage percentage.
@@ -29,7 +28,7 @@ The [Fleet](../user-guide/fleet.md) page shows per-node telemetry:
 
 ## System health
 
-**System health** at the bottom of the sidebar shows issues from all routes,
+**System health** in the top bar shows issues from all routes,
 fleet nodes, and artifact storage. It replaces the Attention page of earlier
 releases. See [System health](../user-guide/attention.md).
 

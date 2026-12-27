@@ -2,7 +2,7 @@
 
 Use **System health** to review active route, fleet, and storage issues in one place before they interrupt your work. It replaces the separate Attention page of earlier releases.
 
-Open it from the button at the bottom of the sidebar. The button shows **System healthy** when nothing needs action. On a phone, select **Health** in the bottom bar.
+Open it from the **System health** button in the top bar, also on a phone. The button shows **System healthy** when nothing needs action. In the Classic look the button is at the bottom of the side menu, and a phone has **Health** in the bottom bar.
 
 ![The System health panel with no active issues](../images/user-guide/system-health.jpg)
 
@@ -16,7 +16,7 @@ The **Active** tab lists the issues that need action:
 
 Start with the critical issues, then open the linked route, node, or artifact library to investigate.
 
-Failed background artifact jobs are listed as information. They do not raise the count on the sidebar button.
+Failed background artifact jobs are listed as information. They do not raise the count on the button.
 
 When no active issue exists, the panel shows **All clear**.
 

@@ -2,10 +2,10 @@
   "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
-    "docs/src/getting-started/monitoring.md": "2c1d200ee949d635d3431fd3a5d2ec95ad98131d8c636a849d746b911f9696ab",
+    "docs/src/getting-started/monitoring.md": "8f595a0dfcf9d3326cca3fb9de2936bfb67f820e973b8160eaa39accce206bf4",
     "docs/src/getting-started/troubleshooting.md": "7df7a6e9b44ca66ebaf6b2163eeb6d2b0664264496a51987e7e9806dc20fed0f",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-    "docs/src/user-guide/attention.md": "ccb26abc7ce99f1a67ccb346453a9bb9f263d65d3f179cea7bdc46da886b5654",
+    "docs/src/user-guide/attention.md": "52cfb5ac3dbc282bc93c8bb439e7016a2d3082925de46c3f5f70b259a28a7bc1",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {
@@ -154,7 +154,7 @@ The **Active** tab lists the issues that need action:
 
 Start with the critical issues, then open the linked route, node, or artifact library to investigate.
 
-Failed background artifact jobs are listed as information. They do not raise the count on the sidebar button.
+Failed background artifact jobs are listed as information. They do not raise the count on the button.
 
 When no active issue exists, the panel shows **All clear**.
 

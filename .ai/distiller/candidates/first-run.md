@@ -2,7 +2,7 @@
   "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "latest stable launcher; installer default verified locally",
   "sources": {
-    "docs/src/getting-started/first-stream.md": "17a2ce739368f8bd3844dad3bcde3dd6fc910e7fe386a378b6f2fdcb55ef9e9a",
+    "docs/src/getting-started/first-stream.md": "fbff51e72247e15a6cfd6593acc55ad488dffe53f02c26d59d8f3f56034affa6",
     "docs/src/getting-started/quick-start.md": "3cc01673dd788c68ce1b4a32ad83f7dd3acedd68cda1b0099e807750448b52ea",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
     "install.sh": "36149030e0356917d98146df12311e12770b846bbb14c7e2d0bcf203ac0405e1",
@@ -92,7 +92,7 @@ Source: docs/src/getting-started/first-stream.md
 
 A new installation can initially open as an **Open shell**. Create a named account before using the instance for production:
 
-1. In the sidebar, open **Settings**, then **Users**.
+1. In the menu, open **Settings**, then **Users**.
 2. Enter a username, optional display name, and a strong password.
 3. Select **Create user**.
 

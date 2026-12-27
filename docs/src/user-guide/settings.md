@@ -1,6 +1,6 @@
 # Settings
 
-Use Settings (`/settings`) to manage server defaults, artifact imports, media profiles, your account, and local users. Open **Settings** in the sidebar.
+Use Settings (`/settings`) to manage server defaults, artifact imports, media profiles, your account, and local users. Open **Settings** in the menu.
 
 ![The General settings section with the section list, summary card, and admin controls](../images/user-guide/settings.jpg)
 
@@ -169,4 +169,4 @@ Fluxomni has three built-in roles:
 
 ## Export / Import
 
-Use the **Export / Import** action in the sidebar to open the route-definition transfer modal. See [Export & Import](export-import.md) for export scope, preview, replace-mode, owner mapping, and safe-apply guidance.
+Open **Settings**, then **Export / Import**, to open the route-definition transfer modal. See [Export & Import](export-import.md) for export scope, preview, replace-mode, owner mapping, and safe-apply guidance.

@@ -70,41 +70,34 @@ Admins and Operators can enable or disable a route from the list and from the ro
 
 ## Creating a Route
 
-Click **+ New Route** on the routes list page (or the empty-state create prompt) to open the route setup dialog.
+Click **+ New Route** on the Routes page (or the empty-state create prompt) to open the route form.
 
-![The Create Route dialog with identity, owner, source, and advanced routing options](../images/user-guide/create-route.jpg)
+![The New route form](../images/user-guide/create-route.jpg)
 
-The dialog has four parts.
+The form is short:
 
-### 1. Route identity
+- **Name** — a human-readable name for the route, such as `Main broadcast`.
+- **Video comes by** — how the source reaches the route:
+  - **RTMP** — the usual choice for OBS, FFmpeg, and most hardware encoders.
+  - **SRT** — useful for contribution over less stable networks.
+  - **WebRTC** — low-latency browser publishing.
+  - **Pull from URL** — the route takes the stream from an RTMP address that you enter.
+- **Switch to a backup when the signal is lost** — on for a new route. The route then gets a second address for a backup encoder. Clear the checkbox when you do not need a backup.
 
-- **Route label** — a human-readable name for the route, such as `Main broadcast`.
-- **Owner** — for admins, choose whether the route stays **Shared** or is assigned to a named user. Shared routes are visible to every signed-in user. Owned routes are visible only to their assigned user and admins.
+Fluxomni generates the publish key when the route is saved. The publish address is not in the form. You get it in the **Route created** dialog and later under **Sources** on the route page.
 
-Fluxomni generates the publish key when the route is saved.
+### More settings
 
-### 2. Route protocol
+Keep **More settings** closed for a basic setup. It holds:
 
-Choose the ingest protocol for the route:
+- **Runs on** — keep **Auto**, or pin the route to one media node. A pinned route waits when its node is not available.
+- **When the source changes** — **Smooth** reduces interruptions when the source changes and uses more CPU. **Light** uses less CPU for a steady live feed. **As the node is set** takes the mode of the media node.
+- **Return to primary after**, **Stay on a source at least** and **Skip a failed source for** — the switching times in seconds. An empty **Return to primary after** means 10 seconds, and 0 returns at once.
+- **Owner** — for admins. A **Shared** route is visible to every signed-in user. An owned route is visible only to its user and admins.
 
-- **RTMP** — the usual choice for OBS, FFmpeg, and most hardware encoders.
-- **SRT** — useful for contribution over less stable networks.
-- **WebRTC** — low-latency browser publishing.
+Add a file fallback later on the route page, under **Sources**.
 
-**Generated publish address** appears after the route is saved and assigned to a media node.
-
-### 3. Execution placement
-
-Keep **Media node** on **Auto**, or pin the route to one media node.
-
-### 4. Advanced routing
-
-Keep **Advanced routing** collapsed for a basic setup. Select **Show** to change these settings:
-
-- **Switching mode** — **Node default**, **Standard (FFmpeg)**, or **Smooth switching (Libav)**. Standard uses less CPU for a steady live feed. Smooth switching reduces interruptions when the source changes and uses more CPU.
-- **Failover policy** — keep the system defaults or change how long the route stays on a backup before it returns to the primary source.
-
-Add live backups and a file fallback later on the route page, in the **Sources** panel.
+In the Classic look the same settings are in four sections: Route identity, Route protocol, Execution placement and Advanced routing.
 
 ### Step-by-step: create a route
 
@@ -112,56 +105,103 @@ Add live backups and a file fallback later on the route page, in the **Sources**
 
    ![The Routes page before opening the Create Route dialog](../images/user-guide/flows/create-route-1-open.jpg)
 
-2. Name the route and choose the protocol.
+2. Name the route and choose how the video comes.
 
-   ![The empty Create Route dialog](../images/user-guide/flows/create-route-2-dialog.jpg)
+   ![The empty New route form](../images/user-guide/flows/create-route-2-dialog.jpg)
 
 3. Submit the form with **Create route**.
 
-   ![The Create Route dialog with route identity filled in](../images/user-guide/flows/create-route-3-identity.jpg)
+   ![The New route form with the name filled in](../images/user-guide/flows/create-route-3-identity.jpg)
 
-4. Read the **Route created** dialog. For an RTMP route it shows the **Publish address** and the **Stream key** for your encoder, each with a copy button. The key stays hidden until you select **Show key**. For SRT and WebRTC, the address is one full URL with the key hidden inside it. If the route has no media node yet, the dialog says that the address is not ready. Select **Done** to close it.
+4. Read the **Route created** dialog. For an RTMP route it shows the **Publish address** and the **Stream key** for your encoder, each with a copy button. The key stays hidden until you select **Show key**. For SRT and WebRTC, the address is one full URL with the key hidden inside it. If the route has no media node yet, the dialog says that the address is not ready. When the route has a backup, the dialog says that it also has a backup address. Select **Done** to close it.
 
    ![The Route created dialog with the publish address and the hidden stream key](../images/user-guide/flows/create-route-4-connection.jpg)
 
-5. Confirm that the created route appears. The picture shows it in the **Expanded** view.
+5. Confirm that the created route appears.
 
    ![The newly created route after the Create Route flow completes](../images/user-guide/flows/create-route-5-created.jpg)
 
-You can copy the same values later from the route actions or from the **Sources** panel of the route page.
+You can copy the same values later from the route actions or under **Sources** on the route page.
 
-## Route Workspace
+## Route Page
 
-Select **Open workspace →** on a route card, or the arrow beside the status in the Compact view, to open the route page.
+Select a route on the Routes page to open its page.
 
-![The route page in the Split layout](../images/user-guide/route-workspace.jpg)
+![The route page](../images/user-guide/route-signal.jpg)
 
-The header shows the route name, its status, the number of sources and outputs, and the baseline. Select the route name to switch to another route. The header also has the workspace view selector (**Auto**, **Live Ingest**, **Playlist Playout**, or **Relay**), **Edit route**, **Export route**, and a menu with the other route actions.
+The page is one picture of the route. Lines go from the sources to the Monitor and on to every output, so you see where delivery stops.
 
-Below the header:
+### Header
 
-- **Go-live readiness** — a checklist for the flow you plan to run. See [Playlist programming](#playlist-programming).
-- **Baseline** — the video and audio format the route expects. **Auto** takes it from the source.
-- **Sources** — the live inputs, with copy and show controls for the publish address, **Add backup**, and the **File fallback**.
-- **Playlist** — the file queue, when the workspace view includes it.
-- **Outputs** — every destination with its state, a filter, a switch for all outputs, and **Add output**. A failed or degraded output shows the reason in its row. A route with more than 10 outputs shows the first 8 and a button to show all. Failed outputs always stay visible.
-- **Monitor** — the browser preview of Program, over **WebRTC** or **HLS**.
+The header shows the route name and its status, how many outputs are live, for example "3 of 4 outputs live", and how long the source runs without a break. Select the route name to switch to another route.
 
-### Layouts
+- **Edit route** opens the route form with the current values.
+- **Stop all outputs** turns off every output after a confirmation. The route keeps running. The button is shown while an output is on.
+- **Route actions** holds **Export route** and **Disable route**.
 
-The layout buttons beside the section links change how the page is arranged. The browser remembers the choice.
+The running time starts from zero when the route changes to another source or moves to another node, and after a stop longer than 15 seconds. It is not shown for about two minutes after the control plane starts.
 
-- **Split** — panels on the left and the Monitor on the right. This is the default.
+### Views
+
+The words under the header choose what the page shows. The browser remembers the choice for each route.
+
+- **Everything** — sources, the Monitor, outputs, and the playlist below the Monitor.
+- **Live** — no playlist.
+- **Playlist** — the playlist above the Monitor.
+- **Relay** — the playback links panel above the Monitor, no playlist.
+
+### Sources
+
+**Sources** is one list with fixed rows: **Primary**, **Backup**, **File fallback** and **Playlist**. Every row says its state in words.
+
+- Select a row to open the panel of that one source. It has the publish address and key with copy and show controls, and the switches of the source.
+- A missing backup says **Not set up** with **Add**. A missing file fallback says **No file yet** with **Choose file**.
+- In the panel of a backup you can change it between receiving a stream and pulling one. The change asks first, because the old address and key stop working. It is offered when the primary source is RTMP.
+- Removing a backup asks first, because its address and key stop working.
+
+### Monitor and the facts under it
+
+The Monitor plays Program in the browser. See [Monitor](#monitor). Under it the page shows two facts:
+
+- the sound in words: **Sound OK**, **Very quiet** or **No sound**;
+- the picture as one value, such as "1080p30".
+
+The sound is measured on the server, so the mute button of the player does not change it.
+
+Under the facts, these details open one at a time:
+
+- **Output format** — the video and audio format the route expects. **Auto** takes it from the source. The Classic look names it **Baseline**.
+- **Playback links** — addresses for players and the list of viewers. The Classic look names it **Relay**.
+- **Ready to go live?** — a checklist for the flow you plan to run. See [Playlist programming](#playlist-programming). The Classic look names it **Go-live readiness**.
+- **Diagnostics** — while it is open, the page also shows all measured numbers: **Coming in**, **Picture**, **Frame rate**, **Sound** and **Going out**, and the node that runs the route.
+- **Translation** — shown when the route has it.
+
+### Outputs
+
+- A route with up to 6 outputs shows one full row for each. A larger route shows short tiles grouped by platform. Select a tile to open the full row.
+- A failed, unstable or disabled output has a word beside its name. A failed output can also show a short reason, such as "connection refused" or "timed out". The page never shows the address or the error text of the worker, because they can hold a stream key.
+- The heading and each group show the sum of the measured output bitrates.
+- **Add output** is always visible. **Add** in a group opens the same dialog with that platform selected.
+- **Enable all** and **Disable all** are in the menu of the Outputs heading. Both ask for confirmation.
+- Search appears when the route has more than 12 outputs. It finds an output by name, platform, or state.
+
+On a narrow screen the Monitor comes first, then the sources, the outputs and the playlist.
+
+### Layouts of the Classic look
+
+In the Classic look, layout buttons change how the route page is arranged:
+
+- **Split** — panels on the left and the Monitor on the right. This is the default there.
 - **Stacked** — all panels in one column.
-- **Signal** — one picture of the route. Lines go from the sources to the Monitor and on to every output.
+- **Signal** — the page described above, without **Stop all outputs**.
 
-![The route page in the Signal layout](../images/user-guide/route-signal.jpg)
+![The route page in the Split layout of the Classic look](../images/user-guide/route-workspace.jpg)
 
-In the Signal layout, outputs of a large route are short tiles grouped by platform. A failed output is red with the word "failed". Each platform and the total show the sum of the output bitrates. Search finds an output by name, platform, or state. To put outputs in another order, use Split or Stacked.
+Split and Stacked show the first 8 outputs of a route with more than 10 and a button to show all. To put outputs in another order by drag and drop, use Split or Stacked.
 
 ### Step-by-step: add an output
 
-1. Open the route page and find the **Outputs** panel.
+1. Open the route page and find **Outputs**.
 
    ![The route page with no outputs yet](../images/user-guide/flows/add-output-1-workspace.jpg)
 
@@ -175,7 +215,7 @@ In the Signal layout, outputs of a large route are short tiles grouped by platfo
 
 4. Select **Add destination**. The output is added and starts disabled. Turn on its switch when you are ready to send.
 
-   ![The Outputs panel after a new destination has been added](../images/user-guide/flows/add-output-4-added.jpg)
+   ![Outputs after a new destination has been added](../images/user-guide/flows/add-output-4-added.jpg)
 
 The output dialog also supports:
 
@@ -183,17 +223,17 @@ The output dialog also supports:
 - **Video framing** — **Original** sends Program video as it is. **Portrait Fit** sends a vertical 720×1280 copy. New Instagram and TikTok destinations start in Portrait Fit.
 - **Video & audio** — an optional step to change the audio or add mix-ins.
 
-### Editing advanced routing
+### Editing a route
 
-Click **Edit route** in the workspace header to reopen the route modal with the current route values.
+Select **Edit route** in the header to open the route form with the current values.
 
-![The Edit Route dialog with advanced routing expanded](../images/user-guide/route-edit-advanced.jpg)
+![The Edit route form with More settings open](../images/user-guide/route-edit-advanced.jpg)
 
-Admins and operators can change the placement, switching mode, and failover policy here after the route starts.
+Admins and operators can change the node, the switching mode, and the switching times here after the route starts. Clearing the backup checkbox turns a saved backup off and keeps its address and key. When you change how the video comes, the form warns that the current encoder address and key stop working after **Save**.
 
 ### Playlist
 
-Switch the route workspace to **Playlist Playout** to manage file-based playout:
+Choose the **Playlist** or **Everything** view of the route page to manage file-based playout:
 
 - **Now playing** — current file, codec summary, progress, and transport controls.
 - **Queue status** — readiness, local-file count, mismatch warnings, and stream errors.
@@ -224,11 +264,11 @@ When playback is confirmed, **Edit playback time** opens the timestamp editor on
 
 ![Playlist progress, including the timestamp editor when cueing is enabled](../images/user-guide/v264/playlist-cue.jpg)
 
-**Add** opens the Library picker. **Playback preparation** can prepare the selected videos, and the current queue, for this route baseline. Checking **Prepare selected videos for this baseline**, or choosing **Normalize files**, starts preparation.
+**Add** opens the Library picker. **Playback preparation** can prepare the selected videos, and the current queue, for the output format of the route. Checking **Prepare selected videos for the output format**, or choosing **Normalize files**, starts preparation. When a prepared playlist refuses a new video, the dialog says why and turns preparation on. Select **Add** again.
 
 ![The playlist picker with preparation available and left unchecked](../images/user-guide/v264/playlist-prepare.jpg)
 
-Open **Go-live readiness** to see the findings for the selected flow. Choose **Playlist**, **Live source**, or **Relay** under **Flow**. Each line shows **Ready**, **Waiting**, or **Context**, and **Open** jumps to the panel that controls it. The checklist previews placement and capacity rules. It does not start streams.
+Open **Ready to go live?** (**Go-live readiness** in the Classic look) to see the findings for the selected flow. Choose **Playlist**, **Live source**, or **Relay** under **Flow**. Each line shows **Ready**, **Waiting**, or **Context**, and **Open** jumps to the panel that controls it. The checklist previews placement and capacity rules. It does not start streams.
 
 ![The route readiness checklist for the playlist flow](../images/user-guide/v264/route-readiness.jpg)
 
@@ -236,7 +276,7 @@ Saved program order lives on the [Rundowns](rundowns.md) page. Apply one saved r
 
 ### Monitor
 
-The **Monitor** panel plays Program for the route in the browser. Choose **WebRTC** or **HLS**, open it full screen, or open the player in a separate page. Before a source arrives it shows **Waiting for stream**.
+The **Monitor** plays Program for the route in the browser. Choose **WebRTC** or **HLS**, open it full screen, or open the player in a separate page. Before a source arrives it shows **Waiting for stream**.
 
 When the route runs on a [private node](../getting-started/private-nodes.md), the control plane gets the video from the node. While the video plays, the Monitor shows **Via server**. When the video cannot be shown, the Monitor says why:
 
@@ -269,7 +309,7 @@ Each mix-in can define:
 
 ## Alerts
 
-Route, fleet, and storage issues appear in [System health](attention.md). Open it from the bottom of the sidebar.
+Route, fleet, and storage issues appear in [System health](attention.md). Open it from the top bar.
 
 ![The System health panel with no active issues](../images/user-guide/system-health.jpg)
 

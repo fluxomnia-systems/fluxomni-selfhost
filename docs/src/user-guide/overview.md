@@ -6,7 +6,7 @@ This guide covers daily use of the Control Surface after you install Fluxomni. F
 
 This guide describes Fluxomni 26.4.2. Until that release is out, the `edge` build has this interface.
 
-A short tour of the new design, System health, Signal and color themes:
+A short tour of Signal, System health and color themes:
 
 <video controls muted playsinline width="100%">
   <source src="../videos/user-guide/v2642-overview.webm" type="video/webm">
@@ -30,42 +30,45 @@ A short tour of the new design, System health, Signal and color themes:
 
 ## Control Surface Layout
 
-![Routes list with the navigation menu visible](../images/user-guide/routes-list.jpg)
+![The Routes page with the menu at the top](../images/user-guide/signal-look.jpg)
 
-The Control Surface has a sidebar on the left and the current page on the right. The sidebar opens with icons only. Expand it to see the labels, the Fluxomni name, and the version. The browser remembers your choice.
+The Control Surface has a bar at the top and the current page below it. This look is named **Signal**. It is the default from 26.4.2.
 
-### Operate
+### The top bar
 
-- **Routes** — the main page for streams. It includes search, three views, route status, and output actions.
+- **Routes** — the main page for streams. It shows what is on air and where delivery stops.
 - **Artifacts** — the shared source-file library. Upload files, import from Drive, add tags, check storage limits, and reuse files in playlists.
 - **Rundowns** — saved program order. Edit and duplicate a rundown, then apply one revision to an idle route.
-
-### Fleet
-
-- **Fleet** — a list of all media nodes. Check node health, assignments, heartbeat age, reachability, capabilities, and cached files.
-
-### Bottom of the sidebar
-
-- **Theme** — switches between light and dark mode. The label shows the mode it switches to.
-- **Color themes** — opens a list of four ready color themes. Your choice stays in this browser, and other people keep their own. An administrator can also make a theme from two colors and save it for everyone. A failed output stays red and a backup source stays amber in every theme.
+- **Fleet** — all media nodes. Check node health, assignments, heartbeat age, reachability, capabilities, and cached files.
 - **Settings** — settings available to your role. Manage general defaults, artifact imports, media profiles, session security, users, and **Export / Import** of route configurations.
 - **System health** — shows **System healthy**, or the state and the number of issues. Select it to review active and known issues and, for administrators, **Updates**.
+- **Theme** — switches between light and dark mode.
+- **Color themes** — opens a list of ready color themes. Your choice stays in this browser, and other people keep their own. An administrator can also make a theme from two colors and save it for everyone. A failed output stays red and a backup source stays amber in every theme.
+- **Signal look** — switches to the Classic look. See [Classic look](#classic-look).
+- **Sign out** — shown when sign-in is on.
+
+Point at the Fluxomni logo to see the version.
 
 Select the name in a page heading to switch to another route, Fleet node, saved rundown, or Settings section.
 
 ### On a phone
 
-A bar at the bottom opens **Routes**, **Artifacts**, **Rundowns**, and **Health**. **More** opens Fleet, Settings, the theme, and sign out.
+A phone and a tablet have the same bar in two rows. The first row has the logo, **System health** and the tools. The second row has the pages. There is no bar at the bottom and no **More** menu.
 
-### Signal look
+### Classic look
 
-The side menu has a **Signal look** switch. On a desktop it replaces the side menu with a bar at the top and removes the boxes around the page. The current look stays the default, and the browser remembers the choice. The pictures in this guide show the default look.
+The Classic look has a menu on the left side, boxes around the parts of a page, and more than one view of each page. Turn off the **Signal look** switch in the top bar to get it. The same switch in the side menu brings Signal back. The browser remembers the choice. A browser that already used Fluxomni before 26.4.2 stays in Classic until you switch.
 
-With the Signal look on, the Routes list and every route page open in Signal. The **View** switch of the list and the layout switch of the route page are hidden. Expanded cards and the Split and Stacked layouts are not available in the look. Turn the look off to get the saved view of each page back.
+In Classic:
 
-![The Routes page in the Signal look](../images/user-guide/signal-look.jpg)
+- The side menu opens with icons only. Expand it to see the labels and the version. **Theme** in it switches between light and dark mode.
+- On a phone, a bar at the bottom opens **Routes**, **Artifacts**, **Rundowns**, and **Health**. **More** opens Fleet, Settings, the theme, and sign out.
+- The Routes list has the **Compact**, **Expanded** and **Signal** views. The route page has the **Split**, **Stacked** and **Signal** layouts.
+- New route and Edit route show all settings in sections.
 
-![A route page in the Signal look](../images/user-guide/signal-look-route.jpg)
+![The Routes page in the Classic look](../images/user-guide/routes-list.jpg)
+
+Both looks have the same functions. This guide describes Signal and says where Classic is different.
 
 ## Next Steps
 
