@@ -14,7 +14,7 @@ A short tour of Signal, System health and color themes:
 
 ## Key Concepts
 
-**Route** — a named streaming configuration that connects sources to destinations. Open its workspace to manage sources, outputs, playlists, and playback. The active source can be live media, a playlist, or a file fallback.
+**Route** — a named streaming configuration that connects sources to destinations. Open its page to manage sources, outputs, playlists, and playback. The active source can be live media, a playlist, or a file fallback.
 
 **Input** — the endpoint that receives your source stream. Fluxomni generates a unique URL for each route depending on the chosen protocol (RTMP, SRT, or WebRTC). Point your encoder (OBS, FFmpeg, hardware encoder) at this URL.
 
@@ -42,8 +42,8 @@ The Control Surface has a bar at the top and the current page below it. This loo
 - **Fleet** — all media nodes. Check node health, assignments, heartbeat age, reachability, capabilities, and cached files.
 - **Settings** — settings available to your role. Manage general defaults, artifact imports, media profiles, session security, users, and **Export / Import** of route configurations.
 - **System health** — shows **System healthy**, or the state and the number of issues. Select it to review active and known issues and, for administrators, **Updates**.
-- **Theme** — switches between light and dark mode. It does not throw your color theme away: the switch back returns it.
-- **Color themes** — opens a list of ready color themes. Your choice stays in this browser, and other people keep their own. An administrator can also make a theme from two colors and save it for everyone. A failed output stays red and a backup source stays amber in every theme.
+- The sun or moon button switches between light and dark mode. It does not throw your color theme away: the switch back returns it.
+- **Color themes** — opens a list of ready color themes. Your choice stays in this browser, and other people keep their own. An administrator can also make a theme from two colors and save it for everyone. A failed output stays red in every theme.
 - **Signal look** — switches to the Classic look. See [Classic look](#classic-look).
 - **Sign out** — shown when sign-in is on.
 
@@ -67,7 +67,7 @@ Buttons still take clicks while the page is gray, but an action needs the server
 
 ### Classic look
 
-The Classic look has a menu on the left side, boxes around the parts of a page, and more than one view of each page. Turn off the **Signal look** switch in the top bar to get it. The same switch in the side menu brings Signal back. The browser remembers the choice. A browser that already used Fluxomni before 26.4.2 stays in Classic until you switch.
+The Classic look has a menu on the left side, boxes around the parts of a page, and more than one view of each page. Turn off the **Signal look** switch in the top bar to get it. The same switch in the side menu brings Signal back. The browser remembers the choice. A browser where you chose Classic stays in Classic until you switch.
 
 In Classic:
 

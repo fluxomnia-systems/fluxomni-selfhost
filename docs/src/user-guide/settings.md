@@ -90,7 +90,7 @@ Each row shows the fields Fluxomni compares:
 - audio sample rate
 - audio channel count
 
-Use this section when a route, playlist item, or artifact row shows a **Compatible**, **Incompatible**, or **Unknown** baseline status. Route workspaces and artifact pickers show a short status. Settings → Media profiles shows the exact properties used for these checks.
+Use this section when a route, playlist item, or artifact row shows a **Compatible**, **Incompatible**, or **Unknown** baseline status. Route pages and artifact pickers show a short status. Settings → Media profiles shows the exact properties used for these checks.
 
 ## Security
 

@@ -135,8 +135,8 @@ The page is one picture of the route. Lines go from the sources to the Monitor a
 The header shows the route name and its status, how many outputs are live, for example "3 of 4 outputs live", and how long the source runs without a break. Select the route name to switch to another route.
 
 - **Edit route** opens the route form with the current values.
-- **Stop all outputs** turns off every output after a confirmation. The route keeps running. The button is shown while an output is on.
-- **Route actions** holds **Export route** and **Disable route**.
+- **Stop all outputs** turns off every output. It asks for confirmation every time. The route keeps running. The button is shown while an output is on.
+- **Route actions** holds **Export route** and, while the route is enabled, **Disable route**.
 
 The running time starts from zero when the route changes to another source or moves to another node, and after a stop longer than 15 seconds. It is not shown for about two minutes after the control plane starts.
 
@@ -181,7 +181,7 @@ Under the facts, these details open one at a time:
 - A failed, unstable or disabled output has a word beside its name. A failed output can also show a short reason, such as "connection refused" or "timed out". The page never shows the address or the error text of the worker, because they can hold a stream key.
 - The heading and each group show the sum of the measured output bitrates.
 - **Add output** is always visible. **Add** in a group opens the same dialog with that platform selected.
-- **Enable all** and **Disable all** are in the menu of the Outputs heading. Both ask for confirmation.
+- **Enable all outputs** and **Disable all outputs** are in the menu of the Outputs heading.
 - Search appears when the route has more than 12 outputs. It finds an output by name, platform, or state.
 
 On a narrow screen the Monitor comes first, then the sources, the outputs and the playlist.

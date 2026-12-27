@@ -4,9 +4,9 @@
   "sources": {
     "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
     "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
-    "docs/src/getting-started/first-stream.md": "fbff51e72247e15a6cfd6593acc55ad488dffe53f02c26d59d8f3f56034affa6",
+    "docs/src/getting-started/first-stream.md": "c3a2e4017f6d74d693b480e355a35f314e0c7dab97ad386f6f20be53f0739a1b",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-    "docs/src/user-guide/routes.md": "03a26a7cfa169ece7a7895b1364764388830b18bc05f3633a386fade0b379716",
+    "docs/src/user-guide/routes.md": "48929d5cc424579a28e078201aa4316ef5bed1f652609e433a1c872fa81013c1",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {
@@ -125,4 +125,4 @@ Check the following before using the route in production:
 - The destination has received the expected stream.
 - [System health](../user-guide/attention.md) has no active critical issue for the route or its media node.
 
-The [Routes guide](../user-guide/routes.md) explains the workspace, output states, preview, playlists, and route-level alerts in more detail.
+The [Routes guide](../user-guide/routes.md) explains the route page, output states, preview, playlists, and route-level alerts in more detail.

@@ -97,7 +97,7 @@ Check the following before using the route in production:
 - The destination has received the expected stream.
 - [System health](../user-guide/attention.md) has no active critical issue for the route or its media node.
 
-The [Routes guide](../user-guide/routes.md) explains the workspace, output states, preview, playlists, and route-level alerts in more detail.
+The [Routes guide](../user-guide/routes.md) explains the route page, output states, preview, playlists, and route-level alerts in more detail.
 
 ## Protect your configuration
 
