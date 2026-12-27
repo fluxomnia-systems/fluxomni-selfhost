@@ -56,7 +56,7 @@ Source: docs/src/getting-started/first-stream.md
 
 A new installation can initially open as an **Open shell**. Create a named account before using the instance for production:
 
-1. In the sidebar, open **Settings**, then **Users**.
+1. In the menu, open **Settings**, then **Users**.
 2. Enter a username, optional display name, and a strong password.
 3. Select **Create user**.
 

@@ -1,6 +1,6 @@
 # Settings
 
-Use Settings (`/settings`) to manage server defaults, artifact imports, media profiles, your account, and local users. Open **Settings** in the sidebar.
+Use Settings (`/settings`) to manage server defaults, artifact imports, media profiles, your account, and local users. Open **Settings** in the menu.
 
 ![The General settings section with the section list, summary card, and admin controls](../images/user-guide/settings.jpg)
 
@@ -33,7 +33,7 @@ The lower summary cards show the current interface settings:
 
 The **Artifacts** settings section is admin-only and controls ingest defaults for the shared media library. Use the separate [Artifacts page](artifacts.md) for day-to-day uploads, imports, tags, storage review, and playlist reuse.
 
-![The Artifacts settings section showing Google Drive ingest settings and artifact workflow defaults](../images/user-guide/settings-artifacts.jpg)
+![The Artifacts settings section with the defaults for file operations](../images/user-guide/settings-artifacts.jpg)
 
 ### Google Drive
 
@@ -90,13 +90,13 @@ Each row shows the fields Fluxomni compares:
 - audio sample rate
 - audio channel count
 
-Use this section when a route, playlist item, or artifact row shows a **Compatible**, **Incompatible**, or **Unknown** baseline status. Route workspaces and artifact pickers show a short status. Settings → Media profiles shows the exact properties used for these checks.
+Use this section when a route, playlist item, or artifact row shows a **Compatible**, **Incompatible**, or **Unknown** baseline status. Route pages and artifact pickers show a short status. Settings → Media profiles shows the exact properties used for these checks.
 
 ## Security
 
 The **Security** section shows authentication settings for the current browser session.
 
-![The Security settings section showing session access and password change controls](../images/user-guide/settings-security.jpg)
+![The Security settings section of an installation that has no administrator account yet](../images/user-guide/settings-security.jpg)
 
 ### Access posture
 
@@ -169,4 +169,4 @@ Fluxomni has three built-in roles:
 
 ## Export / Import
 
-Use the **Export / Import** action in the sidebar to open the route-definition transfer modal. See [Export & Import](export-import.md) for export scope, preview, replace-mode, owner mapping, and safe-apply guidance.
+Open **Settings**, then **Export / Import**, to open the route-definition transfer modal. See [Export & Import](export-import.md) for export scope, preview, replace-mode, owner mapping, and safe-apply guidance.

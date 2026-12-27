@@ -21,21 +21,21 @@ Source: docs/src/user-guide/routes.md
 
 1. Start from the Routes page and use **+ New Route**.
 
-2. Name the route and choose the protocol.
+2. Name the route and choose how the video comes.
 
 3. Submit the form with **Create route**.
 
-4. Read the **Route created** dialog. For an RTMP route it shows the **Publish address** and the **Stream key** for your encoder, each with a copy button. The key stays hidden until you select **Show key**. For SRT and WebRTC, the address is one full URL with the key hidden inside it. If the route has no media node yet, the dialog says that the address is not ready. Select **Done** to close it.
+4. Read the **Route created** dialog. For an RTMP route it shows the **Publish address** and the **Stream key** for your encoder, each with a copy button. The key stays hidden until you select **Show key**. For SRT and WebRTC, the address is one full URL with the key hidden inside it. If the route has no media node yet, the dialog says that the address is not ready. When the route has a backup, the dialog says that it also has a backup address. Select **Done** to close it.
 
-5. Confirm that the created route appears. The picture shows it in the **Expanded** view.
+5. Confirm that the created route appears.
 
-You can copy the same values later from the route actions or from the **Sources** panel of the route page.
+You can copy the same values later from the route actions or under **Sources** on the route page.
 
 Source: docs/src/user-guide/routes.md
 
 ### Step-by-step: add an output
 
-1. Open the route page and find the **Outputs** panel.
+1. Open the route page and find **Outputs**.
 
 2. Select **+ Add output** and choose a destination: **YouTube**, **Facebook Live**, **Twitch**, **Kick**, **Instagram**, **TikTok**, **Custom**, **Local recording**, or **Another route**. **Import list or JSON** adds several destinations at once.
 
@@ -79,4 +79,4 @@ Check the following before using the route in production:
 - The destination has received the expected stream.
 - [System health](../user-guide/attention.html) has no active critical issue for the route or its media node.
 
-The [Routes guide](../user-guide/routes.html) explains the workspace, output states, preview, playlists, and route-level alerts in more detail.
+The [Routes guide](../user-guide/routes.html) explains the route page, output states, preview, playlists, and route-level alerts in more detail.

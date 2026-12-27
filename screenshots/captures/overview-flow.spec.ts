@@ -14,7 +14,7 @@ import {
   waitForRouteId,
   waitForRouteLive,
 } from '../helpers/publisher';
-import { closeRouteCreatedDialog, waitForAppReady } from '../helpers/readiness';
+import { closeRouteCreatedDialog, waitForAppReady, waitForMonitorPlaying } from '../helpers/readiness';
 import { cleanupSeededRoutes } from '../helpers/seed';
 import { saveRecordedVideo } from '../helpers/video';
 
@@ -66,52 +66,52 @@ test.describe('Overview video', () => {
       await holdCallout(page, newRouteButton, 'Create a route', 'left', 900);
       await smoothClick(page, newRouteButton);
 
-      const dialog = page.locator('dialog[open], .modal-open, [role="dialog"]').first();
+      const dialog = page.locator('dialog[open]').last();
       await expect(dialog).toBeVisible({ timeout: 10_000 });
-      const protocol = dialog.getByText('Route protocol', { exact: true }).locator('xpath=..');
-      await holdCallout(page, protocol, 'RTMP, SRT, or WebRTC ingest', 'right', 1100);
 
       const labelInput = page
         .getByTestId('add-input-modal:label-input')
-        .or(page.getByLabel(/route label/i))
-        .or(page.getByPlaceholder(/label|name/i))
+        .or(dialog.getByLabel('Name'))
         .first();
       await smoothFill(page, labelInput, ROUTE_LABEL);
+      await holdCallout(page, dialog.getByText('Pull from URL').first(), 'RTMP, SRT, WebRTC or a pull', 'bottom', 1300);
+      await holdCallout(
+        page,
+        dialog.getByText('Switch to a backup when the signal is lost').first(),
+        'A backup address from the start',
+        'bottom',
+        1300,
+      );
 
       const submitButton = getCreateRouteSubmit(dialog);
-      await holdCallout(page, submitButton, 'Save route', 'left', 700);
+      await holdCallout(page, submitButton, 'Create the route', 'left', 700);
       await smoothClick(page, submitButton);
-      await closeRouteCreatedDialog(page, 2_000);
+      await closeRouteCreatedDialog(page, 2_500);
       await expect(dialog).toBeHidden({ timeout: 10_000 });
 
       const routeId = await waitForRouteId(ROUTE_LABEL);
-      await selectExpandedView(page);
-      const routeCard = page.getByText(ROUTE_LABEL).first();
-      await expect(routeCard).toBeVisible({ timeout: 10_000 });
-      await holdCallout(page, routeCard, 'Route is armed', 'right', 900);
-      await openWorkspaceFromRouteCard(page, routeId);
+      const main = page.locator('main');
+      const routeName = main.getByRole('heading', { name: new RegExp(`^${ROUTE_LABEL.slice(0, 10)}`) }).first();
+      await holdCallout(page, routeName, 'The route waits for a source', 'bottom', 1100);
+      await smoothClick(page, routeName);
+      await page.waitForURL(new RegExp(`/routes/${routeId}`), { timeout: 10_000 });
 
       await waitForAppReady(page);
       const publishUrl = await waitForPublishUrlFromApi(ROUTE_LABEL);
-      // Publish URL is available via the API; the workspace shows it
-      // inside a dropdown, so highlight the source chip instead.
-      const sourceBanner = page.getByTestId('route-active-source-banner').first();
-      await holdCallout(page, sourceBanner, 'Awaiting publish', 'left', 900);
+      const primaryRow = main.getByText('Primary', { exact: true }).first();
+      await holdCallout(page, primaryRow, 'The publish address is here', 'right', 1300);
 
       publisher = startRtmpPublisher(publishUrl);
       await waitForRouteLive(ROUTE_LABEL);
-      await page.reload();
-      await waitForAppReady(page);
-      const liveStatus = page.locator('main').getByText(/^(live|running)$/i).first();
-      await expect(liveStatus).toBeVisible({ timeout: 20_000 });
-      await holdCallout(page, liveStatus, 'Live input detected', 'left', 1200);
-
-      const hlsToggle = page.locator('main').getByRole('button', { name: 'HLS', exact: true }).first();
-      if (await hlsToggle.isVisible().catch(() => false)) await hlsToggle.click();
-      const monitorVideo = page.locator('main video:visible').first();
-      await expect.poll(async () => monitorVideo.evaluate((el) => (el as HTMLVideoElement).currentTime).catch(() => 0), { timeout: 30_000 }).toBeGreaterThan(0.4).catch(() => undefined);
+      // A new stream has no HLS segments for some seconds. Load the page when they exist.
+      await page.waitForTimeout(8000);
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        await page.reload();
+        await waitForAppReady(page);
+        if (await monitorPlays(page, 12_000)) break;
+      }
       const monitorPanel = page.locator('main video:visible, main canvas:visible').first();
-      await holdCallout(page, monitorPanel, 'HLS preview', 'left', 1400);
+      await holdCallout(page, monitorPanel, 'The stream arrived', 'left', 1400);
 
       const addOutputButton = page.getByRole('button', { name: /add output/i }).first();
       await holdCallout(page, addOutputButton, 'Add destination', 'left', 800);
@@ -186,66 +186,33 @@ function getCreateRouteSubmit(dialog: Locator) {
     .first();
 }
 
-async function clickRoutingTab(page: Page) {
-  const routingLink = page.getByRole('link', { name: /^Routing$/ }).first();
-  if (await routingLink.isVisible().catch(() => false)) {
-    await smoothClick(page, routingLink);
-    await page.waitForTimeout(700);
-    return;
-  }
-
-  const routingTab = page.getByRole('tab', { name: /^Routing$/ }).first();
-  if (await routingTab.isVisible().catch(() => false)) {
-    await smoothClick(page, routingTab);
-    await page.waitForTimeout(700);
-  }
-}
-
-async function openWorkspaceFromRouteCard(page: Page, routeId: string) {
-  const routeLink = page
-    .locator(`a[href="/routes/${routeId}"], a[href$="/routes/${routeId}"]`)
-    .first();
-  if (await routeLink.isVisible().catch(() => false)) {
-    await holdCallout(page, routeLink, 'Open workspace', 'left', 700);
-    await smoothClick(page, routeLink);
-    return;
-  }
-
-  const workspaceLink = page
-    .getByRole('link', { name: /open workspace|workspace/i })
-    .or(page.getByRole('button', { name: /open workspace|workspace/i }))
-    .first();
-  await holdCallout(page, workspaceLink, 'Open workspace', 'left', 700);
-  await smoothClick(page, workspaceLink);
+/** Chooses HLS and says whether the Monitor video moves. */
+async function monitorPlays(page: Page, timeoutMs: number) {
+  await waitForMonitorPlaying(page, timeoutMs);
+  const time = await page
+    .locator('main video:visible')
+    .first()
+    .evaluate((node) => (node as HTMLVideoElement).currentTime)
+    .catch(() => 0);
+  return time > 0.4;
 }
 
 async function showPlaylistWorkspace(page: Page) {
-  const viewSelector = page.locator('button.workspace-mode-trigger').first();
-
-  await expect(viewSelector).toBeVisible({ timeout: 10_000 });
-
-  await holdCallout(page, viewSelector, 'Switch workspace view', 'right', 900);
-  await smoothClick(page, viewSelector);
-
-  const playlistOption = page
-    .locator('button.workspace-mode-option:has-text("Playlist Playout")')
-    .first();
-
-  await expect(playlistOption).toBeVisible({ timeout: 10_000 });
-  await holdCallout(page, playlistOption, 'Playlist workspace', 'right', 800);
-  await smoothClick(page, playlistOption);
+  // The views of the route page are words in its header.
+  const playlistView = page
+    .getByRole('group', { name: 'Show' })
+    .getByRole('button', { name: 'Playlist', exact: true });
+  await expect(playlistView).toBeVisible({ timeout: 10_000 });
+  await holdCallout(page, playlistView, 'Views of the route page', 'bottom', 900);
+  await smoothClick(page, playlistView);
   await page.waitForTimeout(700);
   await scrollPlaylistWorkspace(page);
 }
 
 async function scrollPlaylistWorkspace(page: Page) {
-  const playlistSurface = page
-    .locator('main')
-    .getByText(/playlist|queue|from library|import/i)
-    .first();
-
+  const playlistSurface = page.locator('#playlist-panel');
   await expect(playlistSurface).toBeVisible({ timeout: 10_000 });
-  await holdCallout(page, playlistSurface, 'Playlist queue', 'right', 900);
+  await holdCallout(page, playlistSurface.getByText(/playlist/i).first(), 'Playlist queue', 'right', 900);
 
   await page.mouse.move(960, 520, { steps: 24 });
   for (const delta of [180, 220, 220, -120]) {
@@ -253,14 +220,6 @@ async function scrollPlaylistWorkspace(page: Page) {
     await page.waitForTimeout(350);
   }
   await page.waitForTimeout(800);
-}
-
-async function selectExpandedView(page: Page) {
-  const expandedButton = page.getByRole('button', { name: /expanded/i }).first();
-  if (await expandedButton.isVisible().catch(() => false)) {
-    await smoothClick(page, expandedButton);
-    await page.waitForTimeout(500);
-  }
 }
 
 async function bringIntoView(target: Locator) {

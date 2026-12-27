@@ -12,6 +12,8 @@ The top of the Fleet page shows a summary bar with:
 - **Assigned routes** — how many routes are placed on nodes.
 - **Cached files** — total artifact files currently cached across the fleet.
 
+Each media node is one lane. Lines go from its routes, through the node, to its outputs. The colors mean the same as on the [Routes](routes.md#a-lane) page. CPU and RAM are bars. Select the name of a node, or a free part of its card, to open the node page. In the Classic look a node is a card in a list, and selecting it opens a **Node details** panel beside the list.
+
 Click **+ Add Node** to register a new media node (see the [Quick Start](../getting-started/quick-start.md#attach-another-media-node) guide for the installation command).
 
 ## Fleet Tabs

@@ -12,7 +12,7 @@ This tutorial uses the default single-host media node. If you are deploying behi
 
 A new installation can initially open as an **Open shell**. Create a named account before using the instance for production:
 
-1. In the sidebar, open **Settings**, then **Users**.
+1. In the menu, open **Settings**, then **Users**.
 2. Enter a username, optional display name, and a strong password.
 3. Select **Create user**.
 
@@ -20,12 +20,13 @@ The first saved user becomes an Admin and enables named-user sign-in. Keep the c
 
 ## Create an RTMP route
 
-1. In the sidebar, open **Routes** and select **+ New Route**.
-2. Enter a route label, such as `Main broadcast`.
-3. Under **Route protocol**, choose **RTMP**.
-4. Select **Create route**.
+1. In the menu, open **Routes** and select **+ New Route**.
+2. Enter a name, such as `Main broadcast`.
+3. Under **Video comes by**, keep **RTMP**.
+4. Keep **Switch to a backup when the signal is lost** on if you have a second encoder. Clear it for a single encoder.
+5. Select **Create route**.
 
-![The Create Route dialog](../images/user-guide/create-route.jpg)
+![The New route form](../images/user-guide/create-route.jpg)
 
 Fluxomni then shows the **Route created** dialog with the **Publish address** and the **Stream key**. The key stays hidden until you select **Show key**. Use **Copy address** and **Copy key**, paste the values into your encoder, then select **Done**. If the dialog says that the address is not ready, the route has no media node yet. Copy the values later from the route page.
 
@@ -83,7 +84,7 @@ The source should become live and the route monitor should show your media. If O
 
 A new output starts disabled. An enabled platform destination can begin receiving the stream as soon as the encoder publishes. Confirm the selected destination and its stream key before you enable it.
 
-![The route workspace after an output has been added](../images/user-guide/flows/add-output-4-added.jpg)
+![The route page after an output has been added](../images/user-guide/flows/add-output-4-added.jpg)
 
 Fluxomni supports RTMP/RTMPS, SRT, Icecast, and local recording destinations. Use an RTMP or RTMPS destination for a typical streaming platform.
 
@@ -96,7 +97,7 @@ Check the following before using the route in production:
 - The destination has received the expected stream.
 - [System health](../user-guide/attention.md) has no active critical issue for the route or its media node.
 
-The [Routes guide](../user-guide/routes.md) explains the workspace, output states, preview, playlists, and route-level alerts in more detail.
+The [Routes guide](../user-guide/routes.md) explains the route page, output states, preview, playlists, and route-level alerts in more detail.
 
 ## Protect your configuration
 

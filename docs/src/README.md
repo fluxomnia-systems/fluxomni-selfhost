@@ -45,7 +45,9 @@ Choose a guide for your task:
 
 26.4.2 is the next release. Until it is out, the `edge` build has its changes, and the guides on this site describe them:
 
-- a new design with a side menu, **System health**, color themes and the **Signal** view of routes and of one route. The **Signal look** switch puts Signal on Routes and on every route page;
+- a new design named **Signal**, the default look: a menu at the top, **System health**, color themes, and routes drawn as lines from the sources to every output. The **Signal look** switch brings the Classic look with the side menu back;
+- a short form for a new route with a backup checkbox and **Pull from URL**, and a route page with one **Sources** list;
+- the page stays open with its last data when the connection drops, and turns gray until the server answers again;
 - a **Route created** dialog with the publish address, and a new **Add output** dialog;
 - live Monitor video, output preview and recordings for routes on private nodes;
 - the **Private node** choice in Add Node, the node forwarding port and GPU encoding. See [Private Media Nodes](getting-started/private-nodes.md).

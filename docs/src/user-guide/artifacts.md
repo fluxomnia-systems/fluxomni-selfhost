@@ -4,7 +4,7 @@ Artifacts are reusable source files and generated media assets that Fluxomni tra
 
 ## Artifact Library
 
-Open **Artifacts** in the sidebar to manage the shared source library.
+Open **Artifacts** in the menu to manage the shared source library.
 
 Use [OBS Desk](obs-desk.md#rehearse-a-cue) to prepare a Library photo or video and put it on air from OBS. For the dock URL on Edge, see [Settings → Integrations](obs-desk.md#add-the-dock-to-obs).
 
@@ -34,7 +34,7 @@ Uploads and imports share the same transfer drawer. The drawer shows queued file
 
 The **Add files** menu also includes **Video from photos**. That opens a composer for PNG and JPEG images already in the Library. Order the photos, set **Video name**, and keep or edit **Seconds per image**. The default is five seconds. **Create video** renders an MP4 and publishes it to configured object storage.
 
-![The slideshow composer with photo order and five-second timing, before render](../images/user-guide/v264/artifacts-slideshow.jpg)
+![The slideshow composer before photos are chosen, with the five-second timing](../images/user-guide/v264/artifacts-slideshow.jpg)
 
 Uploaded videos and preserved recordings can show a small thumbnail in the Library and in the shared file picker. A row may be preparing a thumbnail, showing one, or offering **Retry thumbnail** when one is unavailable. Playback, selection, and paging stay available in those states.
 

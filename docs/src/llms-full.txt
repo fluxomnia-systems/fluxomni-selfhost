@@ -56,7 +56,7 @@ Source: docs/src/getting-started/first-stream.md
 
 A new installation can initially open as an **Open shell**. Create a named account before using the instance for production:
 
-1. In the sidebar, open **Settings**, then **Users**.
+1. In the menu, open **Settings**, then **Users**.
 2. Enter a username, optional display name, and a strong password.
 3. Select **Create user**.
 
@@ -239,7 +239,7 @@ The **Active** tab lists the issues that need action:
 
 Start with the critical issues, then open the linked route, node, or artifact library to investigate.
 
-Failed background artifact jobs are listed as information. They do not raise the count on the sidebar button.
+Failed background artifact jobs are listed as information. They do not raise the count on the button.
 
 When no active issue exists, the panel shows **All clear**.
 
@@ -295,7 +295,7 @@ Source: docs/src/user-guide/routes.md
 
 ### Playlist
 
-Switch the route workspace to **Playlist Playout** to manage file-based playout:
+Choose the **Playlist** or **Everything** view of the route page to manage file-based playout:
 
 - **Now playing** — current file, codec summary, progress, and transport controls.
 - **Queue status** — readiness, local-file count, mismatch warnings, and stream errors.
@@ -314,9 +314,9 @@ Open **Playlist settings** to see the planned program. Each queue row can show i
 
 When playback is confirmed, **Edit playback time** opens the timestamp editor on the progress line. You can also scrub **Playback position**. Until playback is confirmed, the progress line stays idle and the timestamp editor is not available.
 
-**Add** opens the Library picker. **Playback preparation** can prepare the selected videos, and the current queue, for this route baseline. Checking **Prepare selected videos for this baseline**, or choosing **Normalize files**, starts preparation.
+**Add** opens the Library picker. **Playback preparation** can prepare the selected videos, and the current queue, for the output format of the route. Checking **Prepare selected videos for the output format**, or choosing **Normalize files**, starts preparation. When a prepared playlist refuses a new video, the dialog says why and turns preparation on. Select **Add** again.
 
-Open **Go-live readiness** to see the findings for the selected flow. Choose **Playlist**, **Live source**, or **Relay** under **Flow**. Each line shows **Ready**, **Waiting**, or **Context**, and **Open** jumps to the panel that controls it. The checklist previews placement and capacity rules. It does not start streams.
+Open **Ready to go live?** (**Go-live readiness** in the Classic look) to see the findings for the selected flow. Choose **Playlist**, **Live source**, or **Relay** under **Flow**. Each line shows **Ready**, **Waiting**, or **Context**, and **Open** jumps to the panel that controls it. The checklist previews placement and capacity rules. It does not start streams.
 
 Saved program order lives on the [Rundowns](user-guide/rundowns.html) page. Apply one saved revision from **Rundowns** in the Playlist panel when the route is idle and has no schedule.
 
@@ -324,7 +324,7 @@ Source: docs/src/user-guide/rundowns.md
 
 ## Apply to an idle route
 
-Apply from the route, not from the rundown editor. Open an idle route that has no playlist schedule, and switch to **Playlist Playout**. In the Playlist panel, open **Rundowns**, choose the saved rundown and click **Apply rundown**.
+Apply from the route, not from the rundown editor. Open an idle route that has no playlist schedule, and choose the **Playlist** view. In the Playlist panel, open **Rundowns**, choose the saved rundown and click **Apply rundown**.
 
 The route must be idle, and its playlist must not have a schedule. Apply copies that exact saved revision into the route playlist.
 
@@ -438,21 +438,21 @@ Source: docs/src/user-guide/routes.md
 
 1. Start from the Routes page and use **+ New Route**.
 
-2. Name the route and choose the protocol.
+2. Name the route and choose how the video comes.
 
 3. Submit the form with **Create route**.
 
-4. Read the **Route created** dialog. For an RTMP route it shows the **Publish address** and the **Stream key** for your encoder, each with a copy button. The key stays hidden until you select **Show key**. For SRT and WebRTC, the address is one full URL with the key hidden inside it. If the route has no media node yet, the dialog says that the address is not ready. Select **Done** to close it.
+4. Read the **Route created** dialog. For an RTMP route it shows the **Publish address** and the **Stream key** for your encoder, each with a copy button. The key stays hidden until you select **Show key**. For SRT and WebRTC, the address is one full URL with the key hidden inside it. If the route has no media node yet, the dialog says that the address is not ready. When the route has a backup, the dialog says that it also has a backup address. Select **Done** to close it.
 
-5. Confirm that the created route appears. The picture shows it in the **Expanded** view.
+5. Confirm that the created route appears.
 
-You can copy the same values later from the route actions or from the **Sources** panel of the route page.
+You can copy the same values later from the route actions or under **Sources** on the route page.
 
 Source: docs/src/user-guide/routes.md
 
 ### Step-by-step: add an output
 
-1. Open the route page and find the **Outputs** panel.
+1. Open the route page and find **Outputs**.
 
 2. Select **+ Add output** and choose a destination: **YouTube**, **Facebook Live**, **Twitch**, **Kick**, **Instagram**, **TikTok**, **Custom**, **Local recording**, or **Another route**. **Import list or JSON** adds several destinations at once.
 
@@ -496,7 +496,7 @@ Check the following before using the route in production:
 - The destination has received the expected stream.
 - [System health](user-guide/attention.html) has no active critical issue for the route or its media node.
 
-The [Routes guide](user-guide/routes.html) explains the workspace, output states, preview, playlists, and route-level alerts in more detail.
+The [Routes guide](user-guide/routes.html) explains the route page, output states, preview, playlists, and route-level alerts in more detail.
 
 # add-media-node
 
@@ -588,7 +588,7 @@ Source: docs/src/getting-started/private-nodes.md
 
 | Function | On a private node |
 | -------- | ----------------- |
-| File and playlist routes | Yes. Pin the route to the node under **Execution placement** in the route dialog. |
+| File and playlist routes | Yes. Pin the route to the node with **Runs on** under **More settings** in the route form. |
 | Pulling a source from a URL | Yes, when the node can reach the source. |
 | Custom outputs, such as RTMP to a platform | Yes. The node sends them directly. |
 | Live publishing from OBS or another encoder | No. Publishers cannot reach the node. Use a public node. |

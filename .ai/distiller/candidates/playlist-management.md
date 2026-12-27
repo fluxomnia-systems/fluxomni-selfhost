@@ -5,9 +5,9 @@
     "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
     "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-    "docs/src/user-guide/artifacts.md": "38304b5e63e66cf54baa5570e23d9f8fcadc30b1d53055a99e1f443dc1d42d50",
-    "docs/src/user-guide/routes.md": "d94afefc7b7d3dc54636c5486e36f78919d0258fe658ae52f9a1cc8b6db8ad91",
-    "docs/src/user-guide/rundowns.md": "e8d25959e8de0c8b0c0a07981ab1149815bc23d7ce0d36ba3b28071571596f21",
+    "docs/src/user-guide/artifacts.md": "ba560aca7326296e7f3cc1dcdd8f064d3fa7aaa0f31f15a1e012c8cff65240e1",
+    "docs/src/user-guide/routes.md": "dae7a0b1393a201758da954a7da96deb46aebe9f97b067490c7d717480301212",
+    "docs/src/user-guide/rundowns.md": "b8b072222316bb273e59ca3f12adb8bafdb1734383e27f2d904b2ac4c6e0cba3",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {
@@ -77,7 +77,7 @@ Source: docs/src/user-guide/routes.md
 
 ### Playlist
 
-Switch the route workspace to **Playlist Playout** to manage file-based playout:
+Choose the **Playlist** or **Everything** view of the route page to manage file-based playout:
 
 - **Now playing** — current file, codec summary, progress, and transport controls.
 - **Queue status** — readiness, local-file count, mismatch warnings, and stream errors.
@@ -96,9 +96,9 @@ Open **Playlist settings** to see the planned program. Each queue row can show i
 
 When playback is confirmed, **Edit playback time** opens the timestamp editor on the progress line. You can also scrub **Playback position**. Until playback is confirmed, the progress line stays idle and the timestamp editor is not available.
 
-**Add** opens the Library picker. **Playback preparation** can prepare the selected videos, and the current queue, for this route baseline. Checking **Prepare selected videos for this baseline**, or choosing **Normalize files**, starts preparation.
+**Add** opens the Library picker. **Playback preparation** can prepare the selected videos, and the current queue, for the output format of the route. Checking **Prepare selected videos for the output format**, or choosing **Normalize files**, starts preparation. When a prepared playlist refuses a new video, the dialog says why and turns preparation on. Select **Add** again.
 
-Open **Go-live readiness** to see the findings for the selected flow. Choose **Playlist**, **Live source**, or **Relay** under **Flow**. Each line shows **Ready**, **Waiting**, or **Context**, and **Open** jumps to the panel that controls it. The checklist previews placement and capacity rules. It does not start streams.
+Open **Ready to go live?** (**Go-live readiness** in the Classic look) to see the findings for the selected flow. Choose **Playlist**, **Live source**, or **Relay** under **Flow**. Each line shows **Ready**, **Waiting**, or **Context**, and **Open** jumps to the panel that controls it. The checklist previews placement and capacity rules. It does not start streams.
 
 Saved program order lives on the [Rundowns](../user-guide/rundowns.md) page. Apply one saved revision from **Rundowns** in the Playlist panel when the route is idle and has no schedule.
 
@@ -106,7 +106,7 @@ Source: docs/src/user-guide/rundowns.md
 
 ## Apply to an idle route
 
-Apply from the route, not from the rundown editor. Open an idle route that has no playlist schedule, and switch to **Playlist Playout**. In the Playlist panel, open **Rundowns**, choose the saved rundown and click **Apply rundown**.
+Apply from the route, not from the rundown editor. Open an idle route that has no playlist schedule, and choose the **Playlist** view. In the Playlist panel, open **Rundowns**, choose the saved rundown and click **Apply rundown**.
 
 The route must be idle, and its playlist must not have a schedule. Apply copies that exact saved revision into the route playlist.
 

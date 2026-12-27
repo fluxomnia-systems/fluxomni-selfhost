@@ -18,7 +18,7 @@ The node must run the same release as the control plane. In v26.4.1, select that
 
 | Function | On a private node |
 | -------- | ----------------- |
-| File and playlist routes | Yes. Pin the route to the node under **Execution placement** in the route dialog. |
+| File and playlist routes | Yes. Pin the route to the node with **Runs on** under **More settings** in the route form. |
 | Pulling a source from a URL | Yes, when the node can reach the source. |
 | Custom outputs, such as RTMP to a platform | Yes. The node sends them directly. |
 | Live publishing from OBS or another encoder | No. Publishers cannot reach the node. Use a public node. |
@@ -118,7 +118,7 @@ A private node with an NVIDIA GPU fits when you own a strong computer but do not
 The channel plays files all day. The GPU computer at home or in the office makes the vertical copies.
 
 1. Add the computer as a private node with `--gpu on`.
-2. Create the playlist route and pin it to this node under **Execution placement**.
+2. Create the playlist route and pin it to this node with **Runs on** under **More settings**.
 3. Add the TikTok and Instagram outputs. They start in **Portrait Fit**, so the GPU encodes them. The node sends them directly to the platforms.
 4. Add the horizontal outputs with **Original** framing. They copy the video and do not use the GPU.
 

@@ -10,18 +10,24 @@ Choose the export scope, then download or copy the generated JSON. Store exporte
 
 Use an export before changing many routes or when preparing a migration. The export contains route-definition data; it does not create accounts or restore passwords on import.
 
+From 26.4.2 the export does not hold the Google Drive API key. The key stays on the server. After an import into another Fluxomni, enter the key again in [Settings → Artifacts → Google Drive](settings.md#google-drive).
+
 ## Preview an import
 
-1. Open **Settings**, then **Export / Import**, and go to the import part.
+1. Open **Settings**, then **Export / Import**, and select **Import**.
 2. Paste exported JSON or upload a `.json` file.
 3. Select the import options, then preview the proposed changes.
 4. Review every route, settings change, warning, and error before applying.
 
-The preview simulates changes before Fluxomni saves them. Outputs are matched by destination URL, so changing a destination can appear as one output removed and another created.
+The preview simulates changes before Fluxomni saves them. Outputs are matched by destination URL, so changing a destination can appear as one output removed and another created. When the pasted text is the same as the state now, a line says that there is nothing to import.
+
+An import always takes the sources of a route from the text. A backup that is not in the text is removed, and its address and key stop working.
 
 ## Apply changes safely
 
-By default, import preserves definitions that are not present in the submitted JSON. Select **Replace existing definitions** only when the imported JSON is intended to remove definitions missing from the JSON.
+By default, import preserves definitions that are not present in the submitted JSON. Select **Replace everything** (**Replace existing definitions** in the Classic look) only when the imported JSON is intended to remove definitions missing from the JSON. Settings that are not in the text then go back to the defaults.
+
+An import keeps the saved Google Drive API key when the text has no key, also with replace. An export made before 26.4.2 can still hold a key, and an import of it sets that key.
 
 If the preview includes dangerous changes, type `APPLY` to enable **Apply**. If imported owner IDs do not exist on the destination instance, you can preview a username-based owner mapping for existing local users.
 

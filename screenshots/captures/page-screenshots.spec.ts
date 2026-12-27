@@ -1,7 +1,7 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { test } from '@playwright/test';
+import { test, type Page } from '@playwright/test';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -26,14 +26,13 @@ import { startSignalScenario, type SignalScenario } from '../helpers/signal-scen
  * `docs/src/images/user-guide/`.
  *
  * Screenshots:
- *   routes-list.jpg         — Routes list page           (user-guide/overview.md)
- *   create-route.jpg        — Create Route dialog         (user-guide/routes.md)
- *   route-workspace.jpg     — Route workspace              (user-guide/routes.md)
- *   routes-signal.jpg       — Routes list, Signal view     (user-guide/routes.md)
- *   route-signal.jpg        — Route page, Signal layout    (user-guide/routes.md)
- *   signal-look.jpg         — Routes in the Signal look    (user-guide/overview.md)
- *   signal-look-route.jpg   — Route page in the Signal look (user-guide/overview.md)
- *   route-edit-advanced.jpg — Edit Route advanced routing   (user-guide/routes.md)
+ *   routes-list.jpg         — Routes list, Classic look    (user-guide/overview.md)
+ *   create-route.jpg        — New route form               (user-guide/routes.md)
+ *   route-workspace.jpg     — Route page, Classic look     (user-guide/routes.md)
+ *   routes-signal.jpg       — Routes page                  (user-guide/routes.md)
+ *   route-signal.jpg        — Route page                   (user-guide/routes.md)
+ *   signal-look.jpg         — Routes page, for the menu    (user-guide/overview.md)
+ *   route-edit-advanced.jpg — Edit route, More settings    (user-guide/routes.md)
  *   artifacts.jpg           — Artifacts library             (user-guide/artifacts.md)
  *   artifacts-add-files.jpg — Artifacts Add files menu      (user-guide/artifacts.md)
  *   artifacts-storage.jpg   — Artifacts storage panel       (user-guide/artifacts.md)
@@ -92,10 +91,13 @@ test.afterAll(async () => {
 // Captures
 // ---------------------------------------------------------------------------
 
-test('routes-list.jpg — Routes list page', async ({ page }) => {
-  await page.goto('/');
-  await waitForAppReady(page);
-  // Navigate to routes if not already there
+/** The Classic look, for the pictures of the views that only Classic has. */
+async function useClassicLook(page: Page) {
+  await page.addInitScript(() => window.localStorage.setItem('fluxomni.look', 'classic'));
+}
+
+test('routes-list.jpg — Routes list in the Classic look', async ({ page }) => {
+  await useClassicLook(page);
   await page.goto('/routes');
   await waitForAppReady(page);
   await page.screenshot({
@@ -105,26 +107,11 @@ test('routes-list.jpg — Routes list page', async ({ page }) => {
   });
 });
 
-test('create-route.jpg — Create Route dialog', async ({ page }) => {
+test('create-route.jpg — New route form', async ({ page }) => {
   await page.goto('/routes');
   await waitForAppReady(page);
-
-  // Click the "+ New Route" button to open the create-route dialog
-  const newRouteButton = page.getByRole('button', { name: /new route/i });
-  if (await newRouteButton.isVisible()) {
-    await newRouteButton.click();
-  } else {
-    // Fallback: look for a "Create Route" or "+" button
-    const createButton = page.getByRole('button', {
-      name: /create.*route|add.*route/i,
-    });
-    await createButton.click();
-  }
-
-  // Wait for the modal/dialog to appear
-  await page.waitForSelector('dialog[open], [role="dialog"], .modal, [data-testid="create-route-modal"]', {
-    timeout: 10_000,
-  });
+  await page.getByTestId('home-add-input').click();
+  await page.locator('dialog[open]').last().waitFor({ state: 'visible', timeout: 10_000 });
   await page.waitForTimeout(800);
 
   await page.screenshot({
@@ -133,12 +120,12 @@ test('create-route.jpg — Create Route dialog', async ({ page }) => {
     quality: 90,
   });
 
-  // Close the dialog so it does not interfere with subsequent captures
   await page.keyboard.press('Escape');
   await page.waitForTimeout(500);
 });
 
-test('route-workspace.jpg — Route workspace', async ({ page }) => {
+test('route-workspace.jpg — Route page in the Split layout of the Classic look', async ({ page }) => {
+  await useClassicLook(page);
   // Open the first seeded route's workspace
   const routeId = seededRoutes[0]?.id;
   if (routeId) {
@@ -217,6 +204,14 @@ test('system-health.jpg — System health panel', async ({ page }) => {
 test('fleet.jpg — Fleet page', async ({ page }) => {
   await page.goto('/fleet');
   await waitForAppReady(page);
+  // A host with cgroup v1 cannot report the container load, and the row then
+  // reads "Service load unknown" ("Service unavailable" in older builds). A
+  // normal server shows numbers there, so the picture leaves that label out.
+  const loadLabel = page.locator('small', { hasText: /Service (load unknown|unavailable)/ });
+  // The node numbers arrive after the page is ready.
+  await loadLabel.first().waitFor({ state: 'visible', timeout: 5_000 }).catch(() => {});
+  await loadLabel
+    .evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
 
   await page.screenshot({
     path: resolve(IMAGES_DIR, 'fleet.jpg'),
@@ -280,11 +275,9 @@ test('settings-users.jpg — Settings Users section', async ({ page }) => {
   });
 });
 
-test('routes-signal.jpg — Routes list in the Signal view', async ({ page }) => {
+test('routes-signal.jpg — Routes page', async ({ page }) => {
   await page.goto('/routes');
   await waitForAppReady(page);
-  const viewMode = page.getByRole('group', { name: 'Home view mode' });
-  await viewMode.getByRole('button', { name: 'Signal' }).click();
   // The small picture and the sound level of a live route need two measurements.
   await page.waitForTimeout(25_000);
 
@@ -293,100 +286,40 @@ test('routes-signal.jpg — Routes list in the Signal view', async ({ page }) =>
     type: 'jpeg',
     quality: 90,
   });
-
-  // The browser remembers the view. Return to the default for later captures.
-  await viewMode.getByRole('button', { name: 'Compact' }).click();
-});
-
-test('signal-look.jpg — Routes and a route page in the Signal look', async ({ page }) => {
-  const routeId = seededRoutes[0]?.id;
-  if (!routeId) test.skip(true, 'No seeded route.');
-  await page.goto('/routes');
-  await waitForAppReady(page);
-
-  // Signal look: a bar at the top replaces the side menu, and the pages open in Signal.
-  const lookSwitch = page.getByRole('switch', { name: 'Signal look' });
-  await lookSwitch.click();
-  await page.locator('[aria-checked="true"][aria-label="Signal look"]').waitFor();
-  await page.waitForTimeout(12_000);
+  // The overview guide shows the same page for the menu at the top.
   await page.screenshot({
     path: resolve(IMAGES_DIR, 'signal-look.jpg'),
     type: 'jpeg',
     quality: 90,
   });
-
-  await page.goto(`/routes/${routeId}`);
-  await waitForMonitorPlaying(page);
-  await page.waitForTimeout(800);
-  await page.screenshot({
-    path: resolve(IMAGES_DIR, 'signal-look-route.jpg'),
-    type: 'jpeg',
-    quality: 90,
-  });
-
-  await page.goto('/routes');
-  await lookSwitch.click();
-  await waitForAppReady(page);
 });
 
-test('route-signal.jpg — Route page in the Signal layout', async ({ page }) => {
+test('route-signal.jpg — Route page', async ({ page }) => {
   const routeId = seededRoutes[0]?.id;
   if (!routeId) test.skip(true, 'No seeded route.');
   await page.goto(`/routes/${routeId}`);
   await waitForAppReady(page);
-  const layout = page.getByRole('group', { name: 'Workspace layout' });
-  await layout.getByRole('button', { name: 'Signal' }).click();
   await waitForMonitorPlaying(page);
-  await page.waitForTimeout(800);
+  // The sound words under the picture need one measurement.
+  await page.waitForTimeout(12_000);
 
   await page.screenshot({
     path: resolve(IMAGES_DIR, 'route-signal.jpg'),
     type: 'jpeg',
     quality: 90,
   });
-
-  await layout.getByRole('button', { name: 'Split layout' }).click();
 });
 
-test('route-edit-advanced.jpg — Edit Route advanced routing', async ({ page }) => {
+test('route-edit-advanced.jpg — Edit route with More settings open', async ({ page }) => {
   const routeId = seededRoutes[0]?.id;
-  if (routeId) {
-    await page.goto(`/routes/${routeId}`);
-  } else {
-    await page.goto('/routes');
-    await waitForAppReady(page);
-    const workspaceLink = page.getByRole('link', { name: /open workspace/i }).first();
-    await workspaceLink.click();
-  }
+  if (!routeId) test.skip(true, 'No seeded route.');
+  await page.goto(`/routes/${routeId}`);
   await waitForAppReady(page);
-
-  // Click "Edit route" button
-  const editButton = page.getByRole('button', { name: /edit route/i });
-  if (await editButton.isVisible()) {
-    await editButton.click();
-    await page.waitForSelector(
-      'dialog[open], [role="dialog"], .modal, [data-testid="edit-route-modal"]',
-      { timeout: 10_000 },
-    );
-    await page.waitForTimeout(800);
-
-    // Expand "Advanced routing" section
-    const advancedToggle = page.getByText(/advanced routing/i);
-    if (await advancedToggle.isVisible()) {
-      // Look for a Show/expand trigger near the advanced routing heading
-      const showButton = page.getByText('Show', { exact: true }).first();
-      if (await showButton.isVisible()) {
-        await showButton.click();
-        await page.waitForTimeout(600);
-      }
-    }
-
-    // Scroll the dialog to show the advanced routing options
-    await page.getByText(/advanced routing/i).first().evaluate((el) =>
-      el.scrollIntoView({ block: 'start' }),
-    );
-    await page.waitForTimeout(600);
-  }
+  await page.getByRole('button', { name: /edit route/i }).first().click();
+  const dialog = page.locator('dialog[open]').last();
+  await dialog.waitFor({ state: 'visible', timeout: 10_000 });
+  await dialog.getByRole('button', { name: 'More settings' }).click();
+  await page.waitForTimeout(800);
 
   await page.screenshot({
     path: resolve(IMAGES_DIR, 'route-edit-advanced.jpg'),
@@ -394,7 +327,5 @@ test('route-edit-advanced.jpg — Edit Route advanced routing', async ({ page })
     quality: 90,
   });
 
-  // Close the dialog
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(500);
 });

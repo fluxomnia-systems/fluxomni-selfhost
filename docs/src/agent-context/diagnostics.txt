@@ -102,7 +102,7 @@ The **Active** tab lists the issues that need action:
 
 Start with the critical issues, then open the linked route, node, or artifact library to investigate.
 
-Failed background artifact jobs are listed as information. They do not raise the count on the sidebar button.
+Failed background artifact jobs are listed as information. They do not raise the count on the button.
 
 When no active issue exists, the panel shows **All clear**.
 
