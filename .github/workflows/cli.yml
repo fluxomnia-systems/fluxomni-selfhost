@@ -62,6 +62,8 @@ jobs:
           name: cli-${{ runner.arch }}
           path: dist/fluxomnictl-*
           if-no-files-found: error
+          # The publish job of the same run reads these files. Nothing reads them later.
+          retention-days: 2
 
   publish:
     needs: [checks, build]
