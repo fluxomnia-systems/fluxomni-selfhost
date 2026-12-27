@@ -207,8 +207,10 @@ test('fleet.jpg — Fleet page', async ({ page }) => {
   // A host with cgroup v1 cannot report the container load, and the row then
   // reads "Service load unknown" ("Service unavailable" in older builds). A
   // normal server shows numbers there, so the picture leaves that label out.
-  await page
-    .locator('small', { hasText: /Service (load unknown|unavailable)/ })
+  const loadLabel = page.locator('small', { hasText: /Service (load unknown|unavailable)/ });
+  // The node numbers arrive after the page is ready.
+  await loadLabel.first().waitFor({ state: 'visible', timeout: 5_000 }).catch(() => {});
+  await loadLabel
     .evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
 
   await page.screenshot({
