@@ -19,6 +19,8 @@ Read the [26.4.1 upgrade guide](docs/src/getting-started/upgrade-26.4.1.md) and 
 
 ## Quick Install
 
+Before installing, restrict access to the web UI and API to your own device. Use a private network or restrict the published ports at your cloud firewall. Keep public access blocked until you create the first Admin and verify sign-in. See [First Stream](docs/src/getting-started/first-stream.md#create-the-first-operator-account).
+
 ```bash
 curl -fsSL https://install.fluxomni.io | bash
 ```
@@ -118,7 +120,7 @@ The public launcher selects installer code and assets from the same release. `la
 
 Use `latest` unless you need a pinned release or a test build. The current stable public release is `v26.4.1`. Retained image tags are available for separately reviewed recovery; migrated state must not be restarted with predecessor images.
 
-See the What's New section above for recent changes.
+Before switching to or updating `edge`, [take a cold backup](docs/src/getting-started/quick-start.md#edge-builds-change-the-database). The schema 38 migration is one way. Returning to v26.4.1 requires its own pre-Edge backup.
 
 ## Manage Your Instance
 

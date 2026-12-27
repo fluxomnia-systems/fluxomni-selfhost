@@ -50,7 +50,7 @@ class Pilot(unittest.TestCase):
             self.assertIn("Go-live readiness", playlist)
             self.assertIn("must be idle", playlist)
             obs = (catalog_path.parent / "obs-desk.txt").read_text()
-            self.assertIn("Settings → Integrations", obs)
+            self.assertIn("Settings → Connected apps", obs)
             self.assertNotIn("Operate → OBS Desk", obs)
             self.assertIn("4455", obs)
             self.assertIn("Stop streaming and recording", obs)

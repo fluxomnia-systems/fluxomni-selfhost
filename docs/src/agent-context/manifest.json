@@ -5,7 +5,7 @@
     "sha256": "a82c8620e91b5b56ba6207444dbf9f3c17f4ef73b21a46035175c81eedf00d41",
     "sources": {
       "docs/src/getting-started/private-nodes.md": "5c3f420e8d613ac091643b08a122d0e08b79830cf27c19335fd040db1b536e81",
-      "docs/src/getting-started/quick-start.md": "3cc01673dd788c68ce1b4a32ad83f7dd3acedd68cda1b0099e807750448b52ea",
+      "docs/src/getting-started/quick-start.md": "194854ac08efcc917681aa561d9ddcc0640691332d577158c8791d736b60e5c3",
       "docs/src/getting-started/troubleshooting.md": "7df7a6e9b44ca66ebaf6b2163eeb6d2b0664264496a51987e7e9806dc20fed0f",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
@@ -43,10 +43,10 @@
   "first-run": {
     "path": "first-run.txt",
     "scope": "latest stable launcher; installer default verified locally",
-    "sha256": "49d31dcc4b57ea61c7be37de1b3cecd08e9c1ab60339b2bd66f23bccc2f92b7d",
+    "sha256": "3cd83a69e4552c970f8f836ee823c931f88c86e03415a963bf594c9c4df181aa",
     "sources": {
-      "docs/src/getting-started/first-stream.md": "c3a2e4017f6d74d693b480e355a35f314e0c7dab97ad386f6f20be53f0739a1b",
-      "docs/src/getting-started/quick-start.md": "3cc01673dd788c68ce1b4a32ad83f7dd3acedd68cda1b0099e807750448b52ea",
+      "docs/src/getting-started/first-stream.md": "84e38b50833bcdf47324e99392de6a8638c716092a583e2ab28a186418de22b6",
+      "docs/src/getting-started/quick-start.md": "194854ac08efcc917681aa561d9ddcc0640691332d577158c8791d736b60e5c3",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
       "install.sh": "36149030e0356917d98146df12311e12770b846bbb14c7e2d0bcf203ac0405e1",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
@@ -56,12 +56,12 @@
   "fleet-recovery": {
     "path": "fleet-recovery.txt",
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
-    "sha256": "c592ced9ddada78869f2b68bd7568c361bbcdcb836debfbc06f420c93d824f87",
+    "sha256": "388b21e495aa9b682645e0dc12adc9f988885ba7dbad425ef05b6e942bbd57fb",
     "sources": {
       "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
       "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
-      "docs/src/getting-started/backup.md": "f3aff07529c0bb16a05d6296ab0ccf012346a760f85ab2ba2c57178ead61c028",
-      "docs/src/getting-started/capacity-upgrades.md": "362016e9f0db755a577439c4f68022be040cced071a6367357d3f166c65bc9cf",
+      "docs/src/getting-started/backup.md": "2c7ac28ac5b0848d60142a903f0c646cfa300b595deb0b0c8fb9df9ee04cb442",
+      "docs/src/getting-started/capacity-upgrades.md": "fc89d4e0c7a0aff5af965f2c435e2748634189c5172cd81754b1786e473bdbc0",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
       "docs/src/user-guide/fleet.md": "9526bbd84ba52db52a6dbd1c0b903d6cfe7527515d7b8a209cc2c2bfcbd2a293",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
@@ -71,10 +71,10 @@
   "obs-desk": {
     "path": "obs-desk.txt",
     "scope": "edge documentation only; OBS runtime contracts unavailable in self-host",
-    "sha256": "7258bbe41814cea79f3cc5e42380a0c7b8df07e0a32ba0ef6c99ef8e98e1c60c",
+    "sha256": "f453ea7ffe341ff93b27129b93e1dd1946a1c7eebdaf47a4ba9dbb60e8c55358",
     "sources": {
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-      "docs/src/user-guide/obs-desk.md": "96fd10ee2c6f86f504337cae1d487ad7e284c3ad40ee79784f97c22167ede563",
+      "docs/src/user-guide/obs-desk.md": "8d67367320d4dfa16475a967a7129c8c7b4ff957b84d9aeb777bf5175e2effcc",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
     },
     "version": "v26.4.1"
@@ -87,7 +87,7 @@
       "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
       "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-      "docs/src/user-guide/artifacts.md": "ba560aca7326296e7f3cc1dcdd8f064d3fa7aaa0f31f15a1e012c8cff65240e1",
+      "docs/src/user-guide/artifacts.md": "c6145a2b7032b273d1b62bcc3b78edafdb7b4155512ba4a4cf8d2be897b29e39",
       "docs/src/user-guide/routes.md": "dae7a0b1393a201758da954a7da96deb46aebe9f97b067490c7d717480301212",
       "docs/src/user-guide/rundowns.md": "b8b072222316bb273e59ca3f12adb8bafdb1734383e27f2d904b2ac4c6e0cba3",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
@@ -101,7 +101,7 @@
     "sources": {
       "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
       "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
-      "docs/src/getting-started/first-stream.md": "c3a2e4017f6d74d693b480e355a35f314e0c7dab97ad386f6f20be53f0739a1b",
+      "docs/src/getting-started/first-stream.md": "84e38b50833bcdf47324e99392de6a8638c716092a583e2ab28a186418de22b6",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
       "docs/src/user-guide/routes.md": "dae7a0b1393a201758da954a7da96deb46aebe9f97b067490c7d717480301212",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"

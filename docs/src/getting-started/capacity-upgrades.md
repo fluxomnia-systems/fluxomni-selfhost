@@ -155,6 +155,8 @@ Keep the `auto-update` profile disabled for capacity-ledger builds. Uncoordinate
 
 Use a maintenance window. Keep users and publishers disconnected until verification finishes. Disable routes, drain execution, check for zero reservations and stop external updaters. Take a full server snapshot with the stack stopped, including Docker storage. Keep an independent backup of external storage. Start the old stack again and confirm it is healthy and still drained.
 
+**Before starting Edge**, keep the stopped v26.4.1 snapshot and matching images. The control plane [migrates schema 37 to 38 one way](quick-start.md#edge-builds-change-the-database). The installer’s local migration copy alone cannot replace the full snapshot. A later Edge backup cannot restore v26.4.1.
+
 Use the new launcher and matching Edge assets. As root, keep the same directory and saved settings. For the default full install run:
 
 ```bash
