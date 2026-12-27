@@ -2,7 +2,7 @@
   "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
-    "docs/src/getting-started/private-nodes.md": "cca89a3adcbdaea881fa879e3543a5fdce374bd4b7c872933800960208220d49",
+    "docs/src/getting-started/private-nodes.md": "5c3f420e8d613ac091643b08a122d0e08b79830cf27c19335fd040db1b536e81",
     "docs/src/getting-started/quick-start.md": "3cc01673dd788c68ce1b4a32ad83f7dd3acedd68cda1b0099e807750448b52ea",
     "docs/src/getting-started/troubleshooting.md": "7df7a6e9b44ca66ebaf6b2163eeb6d2b0664264496a51987e7e9806dc20fed0f",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
@@ -144,7 +144,7 @@ Source: docs/src/getting-started/private-nodes.md
 
 | Function | On a private node |
 | -------- | ----------------- |
-| File and playlist routes | Yes. Pin the route to the node under **Execution placement** in the route dialog. |
+| File and playlist routes | Yes. Pin the route to the node with **Runs on** under **More settings** in the route form. |
 | Pulling a source from a URL | Yes, when the node can reach the source. |
 | Custom outputs, such as RTMP to a platform | Yes. The node sends them directly. |
 | Live publishing from OBS or another encoder | No. Publishers cannot reach the node. Use a public node. |
