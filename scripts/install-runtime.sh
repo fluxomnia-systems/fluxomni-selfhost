@@ -1855,7 +1855,7 @@ if [ "$(id -u)" = 0 ] && [ -f "$CANDIDATE_ENV_FILE" ] && ! grep -q ^FLUXOMNI_RUN
   for setting in $(compgen -e); do
     [[ "$setting" == FLUXOMNI_* ]] || continue
     case "$setting" in
-      FLUXOMNI_DIR|FLUXOMNI_VERSION|FLUXOMNI_REPO_RAW|FLUXOMNI_SELFHOST_REF|FLUXOMNI_SELFHOST_REPO|FLUXOMNI_INSTALL_TARGET|FLUXOMNI_INSTALL_MODE) ;;
+      FLUXOMNI_DIR|FLUXOMNI_VERSION|FLUXOMNI_REPO_RAW|FLUXOMNI_SELFHOST_REF|FLUXOMNI_SELFHOST_REPO|FLUXOMNI_INSTALL_TARGET|FLUXOMNI_INSTALL_MODE|FLUXOMNI_CTL_BIN_DIR) ;;
       *) echo "Error: migrate with saved settings first. Unset $setting." >&2; exit 1 ;;
     esac
   done
