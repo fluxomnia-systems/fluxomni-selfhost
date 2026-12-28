@@ -4,6 +4,43 @@ Operator-facing highlights from recent Fluxomni releases.
 
 The changelog is editorial release copy. Use `release-manifest.json` as the factual inventory for dates, module versions, images, and API client refs, but write the latest changelog entry by hand so it reads as operator-facing release notes instead of generated metadata.
 
+## 26.4.2 preview (unreleased)
+
+These notes describe planned changes. Stable remains v26.4.1. Wait for the release announcement and matching installer and images before upgrading.
+
+**Plan downtime before upgrading.** Read the [26.4.2 upgrade guide](getting-started/upgrade-26.4.2.md) first. The control plane upgrades SQLite schema 37 to 38 on startup. To go back, restore the stopped backup and its original images together. Never start older images on migrated data.
+
+### Follow a stream through Signal
+
+Signal opens by default unless your browser saved another choice. Follow the active source through a route to its outputs, spot a backup in use and check which deliveries failed. Switch to Classic to return to your saved layouts. Monitor shows incoming video, local playback and delivery separately. Check picture and sound at the receiver too.
+
+### Send Program to another route
+
+Choose **Another route** for each receiving destination. Backup keeps a healthy primary on air. Primary moves the existing primary to backup while the link is in place. Each receiver can take one forwarded feed and cannot forward it again. Both nodes need forwarding support. Budget one upload per destination.
+
+### Prepare a clip in OBS Desk
+
+Copy the dock URL from **Settings → Connected apps** and sign in with a named account over HTTPS or localhost. In OBS Studio’s Studio Mode, prepare a Library clip, check Preview, take it live and return to the studio. Start and stop streaming in OBS. See [OBS Desk](user-guide/obs-desk.md).
+
+### Approve AI access locally
+
+[Connect](getting-started/connect.md) is optional. An Admin registers a public HTTPS installation and users approve each client locally. Start with read access and review permissions in **Connected apps**. [Direct MCP](api/mcp.md) uses its own HTTPS endpoint and OpenID Connect issuer. Keep passwords and stream keys out of chat.
+
+### Keep prepared media on air
+
+If the control plane disconnects, a node with a valid assignment can switch to an approved backup or file fallback. A confirmed sequential playlist can keep playing on that node while authorized media is available. A missing required file or failed checkpoint stops playback.
+
+### Store Library originals in S3
+
+New uploads and completed imports can use a private bucket. Verify authenticated access through the media relay before moving originals. Back up bucket contents, remaining local originals, database and storage keys together. See [Object Storage](getting-started/object-storage.md).
+
+### Before switching versions
+
+- Verify a password Admin or working browser OIDC before restarting a non-loopback HTTP listener. On a fresh full install with local sign-in, set the Admin password in the [installer](getting-started/quick-start.md#first-admin-on-supported-builds), then sign in as `admin`. Existing passwords stay unchanged.
+- Drain routes, stop writers and take a cold backup including configuration, credentials and media. Rehearse restoration in isolation. Upgrade the frontend, control plane and every media node together. Keep node data. On the first restart after upgrading, the node cannot yet prove its earlier processes stopped. Check Fleet before restoring traffic.
+- Review routes with multiple live backups. Startup keeps the enabled preferred backup or the first enabled backup by priority. It disables the others without deleting them. Check the ten-second primary recovery hold on routes without a saved value. Set it to zero to disable the hold.
+- Regenerate GraphQL clients. Handle a nullable `Output.dst` for route destinations and `RouteForwardingSource` in `SourceDefinition`. Replace `setPlaylistLoop` and `setPlaylistSingleLoop` with `setPlaylistLoopMode` using `OFF`, `SINGLE` or `PLAYLIST`. Accept UTC timestamps ending in `Z` and nonzero fractional seconds.
+
 ## v26.4.1 - 21 November 2026
 
 This release adds Google Drive folder sync, an administrator change history, and media-node capability declarations. It also fixes Connect enrollment on HTTPS Installations and tightens operator pages. Upgrade the frontend, control plane, and every media node together, because the node capability and reachability contract changed. See the [upgrade guide](getting-started/upgrade-26.4.1.md).

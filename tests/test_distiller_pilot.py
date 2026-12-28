@@ -56,6 +56,17 @@ class Pilot(unittest.TestCase):
             self.assertIn("Stop streaming and recording", obs)
             index = (root / "docs/src/llms.txt").read_text()
             full = (root / "docs/src/llms-full.txt").read_text()
+            first = (catalog_path.parent / "first-run.txt").read_text()
+            for artifact in (first, full.split("# first-run\n", 1)[1].split("\n# ", 1)[0]):
+                self.assertNotIn("Create the first named user in Settings.", artifact)
+                self.assertNotIn("FLUXOMNI_VERSION=edge", artifact)
+                self.assertIn("set the Admin password in the installer", artifact)
+                self.assertIn("omit password options", artifact)
+                self.assertIn("--admin-password-stdin", artifact)
+                self.assertIn("An existing password Admin keeps its password", artifact)
+                self.assertLess(artifact.index("the installer asks twice"),
+                                artifact.index("## Create the first operator account"))
+                self.assertIn("sign in as `admin`", artifact)
             for name in catalog:
                 self.assertIn(f"(agent-context/{name}.txt)", index)
                 self.assertIn(f"# {name}\n", full)
