@@ -433,3 +433,85 @@ def test_invalid_external_nodes_requests_stop_before_an_installer_starts(launch,
     result = run(args, values)
     assert result.returncode != 0
     assert "|" not in result.stdout
+
+
+def test_stable_rejects_unsupported_password_input_before_install(launch):
+    routes, destination, _, run = launch
+    routes[f"{RAW}/v26.4.1/scripts/install-runtime.sh"] = child_script()
+    result = run(["full", "--admin-password-stdin"])
+    assert result.returncode != 0 and "does not support offline password" in result.stderr
+    assert not destination.exists()
+
+
+def test_piped_launcher_never_treats_script_as_password():
+    result = subprocess.run(["bash", "-s", "--", "full", "--admin-password-stdin"],
+                            input=(ROOT / "install.sh").read_text(), capture_output=True, text=True)
+    assert result.returncode != 0 and "download install.sh" in result.stderr
+
+
+def test_personal_mode_cannot_claim_unmarked_existing_install(launch):
+    _, destination, requests, run = launch
+    destination.mkdir()
+    (destination / ".env").write_text("FLUXOMNI_VERSION=edge\n")
+    (destination / ".install-pending").write_text("v1:full\n")
+    result = run(["full"], {"FLUXOMNI_INSTALL_MODE": "personal"})
+    assert result.returncode != 0 and "no saved mode" in result.stderr
+    assert not requests.exists() and not (destination / ".install-mode").exists()
+
+
+@pytest.mark.parametrize("target,maintenance", [
+    ("full", ["drained"]),
+    ("media-node", ["node", "--confirm-control-plane-ready"]),
+])
+def test_root_migration_accepts_launcher_tool_directory_only(launch, tmp_path, target, maintenance):
+    routes, directory, requests, run = launch
+    directory.mkdir()
+    (directory / ".env").write_text("FLUXOMNI_VERSION=v26.4.1\n")
+    (directory / "docker-compose.yml").touch()
+    # Exercise the real launcher and runtime up to the ownership transfer.
+    host = tmp_path / "host"
+    host.write_text("""#!/bin/bash
+case "${0##*/}" in
+  id)
+    case "$*" in
+      -u) echo 0 ;;
+      -un) echo root ;;
+      "-Gn fluxomni") echo fluxomni ;;
+      "-u fluxomni"|"-g fluxomni") echo 981 ;;
+      *) exit 1 ;;
+    esac ;;
+  stat) if [ "$2" = %u ]; then echo 0; else echo 755; fi ;;
+  getent) echo "fluxomni:x:981:981:Fluxomni service:/nonexistent:$(command -v nologin)" ;;
+  docker)
+    case "$*" in
+      info) ;;
+      "compose version --short") echo 2.40.3 ;;
+      "context show") echo default ;;
+      "context inspect "*) echo unix:///var/run/docker.sock ;;
+      "compose --profile auto-update config --services") echo media-node ;;
+      *) exit 1 ;;
+    esac ;;
+esac
+""")
+    host.chmod(0o755)
+    for name in ("id", "stat", "getent", "docker", "nologin"):
+        (tmp_path / name).symlink_to(host)
+    base = f"{RAW}/main/scripts"
+    routes[f"{base}/install-runtime.sh"] = (ROOT / "scripts/install-runtime.sh").read_text()
+    routes[f"{base}/capacity-upgrade.py"] = "print('data/state.db')"
+    routes[f"{base}/migrate-installation.py"] = """
+import os, sys
+from pathlib import Path
+assert Path(os.environ["FLUXOMNI_CTL_BIN_DIR"]).name == "legacy-bin"
+assert sys.argv[3:] == ["981", "981"]
+print("migration reached", sys.argv[1])
+sys.exit(42)
+"""
+    args = [target, "--capacity-upgrade", *maintenance]
+    values = {"FLUXOMNI_VERSION": "edge", "TMPDIR": str(tmp_path)}
+    result = run(args, values)
+    assert result.returncode == 42, result.stdout + result.stderr
+    assert f"migration reached {target}" in result.stdout
+    blocked = run(args, {**values, "FLUXOMNI_MEDIA_NODE_IMAGE": "example.invalid/node"})
+    assert blocked.returncode == 1 and "Unset FLUXOMNI_MEDIA_NODE_IMAGE" in blocked.stderr
+    assert requests.read_text().count("migrate-installation.py") == 1

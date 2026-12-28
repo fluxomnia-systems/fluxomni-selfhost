@@ -35,6 +35,21 @@ The launcher saves the mode in `.install-mode`. Repeat the command as the same u
 The installer creates one Docker Compose stack and stores data in `./data`.
 The web UI is included in the default install. The public launcher selects the stable release's matching installer and Compose assets, including its file-limit repair. Existing installs keep their saved version unless you set `FLUXOMNI_VERSION` explicitly. A saved `latest` continues following stable.
 
+## First Admin on supported builds
+
+Stable v26.4.1 and older builds use the [private first-login procedure](first-stream.md#create-the-first-operator-account). Keep access restricted. Edge changes over time. On a new full install the current installer checks the pulled control-plane image for offline password setup. If the installer cannot recognize the command list, it stops before startup.
+
+When supported, the installer asks twice for a hidden password before starting services. Save it in your password manager and sign in as `admin`. Use a strong password of at least six characters and at most 4096 UTF-8 bytes. Control characters and all-whitespace passwords are invalid. A single final LF or CRLF in the input is optional.
+
+For unattended setup on a supported build, download the launcher first. Supply a regular file owned by the installing user with mode `0600` outside the installation directory. Use an absolute path. Alternatively, run the secret manager and installer as the same user. Pipe the secret manager's output through a private pipe to the downloaded script with `--admin-password-stdin`. Never put the password in arguments, environment variables, logs or `.env`.
+
+```bash
+curl -fsSL https://install.fluxomni.io -o install.sh
+FLUXOMNI_VERSION=edge bash install.sh full --admin-password-file /run/secrets/fluxomni-admin
+```
+
+The installer refuses explicit password input on unsupported builds. If input is missing or invalid on a supported build, services stay stopped. Correct the input and rerun the same installer with the same storage. Keep the pending markers and database intact. If existing users or legacy credentials block setup, preserve the data and follow the [upgrade procedure](capacity-upgrades.md). An existing password Admin keeps its password. A repeat run does not verify a supplied password. For browser OIDC, keep the issuer configuration and omit password options. Core validates the configuration on startup.
+
 ## Install with Custom Values
 
 Run this command as root for the newest main-branch build in `/opt/fluxomni`. A custom server path must be empty on first install. Use a root-owned path without symlinks or group or public write access.

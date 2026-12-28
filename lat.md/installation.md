@@ -263,7 +263,9 @@ Real Compose-rendered initial upgrades remove temporary acknowledgement inputs, 
 
 ## Incomplete fresh installation retries
 
-An installer-owned version/target marker permits retrying an incomplete bootstrap only with absent project containers and empty rendered runtime storage, without WAL or SHM sidecars.
+An installer-owned version/target marker permits retrying an incomplete bootstrap only with absent project containers and empty rendered runtime storage, without WAL or SHM sidecars. The one exception is an unchanged control-plane database initialized by offline first-admin setup. The private .admin-pending marker records the resolved path, device, inode, size and change time of SQLite and its sidecars. Recheck eligibility on retry and remove both markers after readiness.
+
+On fresh full installs, [[scripts/capacity-upgrade.py#first_admin]] checks the pulled primary binary’s root and auth command lists before using auth bootstrap-password. Only known recovery-only interfaces qualify for legacy startup. Unknown or incomplete lists stop setup. Save the selected personal mode when committing a new configuration, before a password prompt can fail. Existing maintenance and browser OIDC use their normal paths. A supported local installation must create or confirm a password Admin before Compose starts services. Obtain a secret only on exit 20 and pass it through an owner-only pipe. Core owns validation, locking and storage. Exit 10 preserves the existing Admin. All unexpected statuses stop setup.
 
 [[scripts/capacity-upgrade.py#fresh_preflight]] never treats the marker as shutdown proof or resets state. Runtime evidence requires explicit maintenance or manual recovery. The marker participates in configuration rollback and is removed only after complete readiness, including successful explicit maintenance.
 

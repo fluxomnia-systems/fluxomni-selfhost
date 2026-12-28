@@ -7,8 +7,24 @@ target="${FLUXOMNI_INSTALL_TARGET:-full}"
 external_nodes=""
 gpu=""
 capacity_upgrade=0
+admin_input=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
+    --admin-password-stdin|--admin-password-file)
+      [ -z "$admin_input" ] || { echo 'Error: choose one password source.' >&2; exit 1; }
+      if [ "$1" = --admin-password-stdin ]; then
+        [ -n "${BASH_SOURCE[0]:-}" ] || { echo 'Error: download install.sh before using password stdin.' >&2; exit 1; }
+        admin_input=stdin
+        exec 9<&0 </dev/null
+      else
+        [[ "${2:-}" = /* ]] || { echo 'Error: supply an absolute private file path.' >&2; exit 1; }
+        admin_input="$2"
+      fi
+      arguments+=("$1")
+      if [ "$admin_input" != stdin ]; then arguments+=("$2"); shift; fi
+      shift
+      continue
+      ;;
     full|media-node) target="$1" ;;
     --install-target)
       [ "$#" -ge 2 ] || { echo 'Error: --install-target requires a value.' >&2; exit 1; }
@@ -32,6 +48,8 @@ while [ "$#" -gt 0 ]; do
       cat <<'USAGE'
 Usage:
   install.sh [full|media-node]
+  install.sh full [--admin-password-file /private/file | --admin-password-stdin]
+    For supported new installations only. Use stdin with a downloaded script.
   install.sh --install-target <full|media-node>
   install.sh full --capacity-upgrade initial --confirm-execution-stopped
   install.sh full --capacity-upgrade drained
@@ -73,6 +91,10 @@ USAGE
   arguments+=("$1")
   shift
 done
+if [ -n "$admin_input" ]; then
+  [ "$target" = full ] && [ "$capacity_upgrade" = 0 ] && [ -z "$external_nodes" ] ||
+    { echo 'Error: password input needs a new full install.' >&2; exit 1; }
+fi
 case "$target" in full|media-node) ;; *) echo 'Error: unsupported install target.' >&2; exit 1 ;; esac
 if [ -n "$external_nodes" ]; then
   [ "$target" = full ] || { echo 'Error: --external-nodes belongs to the full install, not to a media node.' >&2; exit 1; }
@@ -349,6 +371,9 @@ if [ "$installer_path" = install.sh ] && { [ -n "${FLUXOMNI_ENROLLMENT_CODE:-}${
   exit 1
 fi
 bash -n "$temporary/install.sh"
+if [ -n "$admin_input" ] && ! grep -q -- '--admin-password-stdin' "$temporary/install.sh"; then
+  fail 'The selected installer does not support offline password setup.'
+fi
 if [ "$gpu" = on ] && ! grep -q docker-compose.gpu.yml "$temporary/install.sh"; then
   echo 'Error: this release has no GPU option. No installation files were changed.' >&2
   exit 1
@@ -370,6 +395,7 @@ export FLUXOMNI_VERSION="$version"
 export FLUXOMNI_DIR="$install_dir"
 if [ -n "$ref" ]; then export FLUXOMNI_SELFHOST_REF="$ref"; fi
 # Keep historical installers from overwriting the independently installed tool.
+if [ "$admin_input" = stdin ]; then exec 0<&9 9<&-; fi
 FLUXOMNI_CTL_BIN_DIR="$temporary/legacy-bin" bash "$temporary/install.sh" ${arguments[@]+"${arguments[@]}"}
 tool_bin="$home_dir/.local/bin"
 if [ "$(id -u)" = 0 ]; then tool_bin=/usr/local/bin; fi

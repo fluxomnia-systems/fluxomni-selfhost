@@ -19,6 +19,8 @@ Read the [26.4.1 upgrade guide](docs/src/getting-started/upgrade-26.4.1.md) and 
 
 ## Quick Install
 
+On supported builds the installer creates `admin` before starting services. See [first Admin setup](docs/src/getting-started/quick-start.md#first-admin-on-supported-builds) for hidden prompts and unattended input. Stable v26.4.1 still uses the private first-login procedure.
+
 Before installing, restrict access to the web UI and API to your own device. Use a private network or restrict the published ports at your cloud firewall. Keep public access blocked until you create the first Admin and verify sign-in. See [First Stream](docs/src/getting-started/first-stream.md#create-the-first-operator-account).
 
 ```bash

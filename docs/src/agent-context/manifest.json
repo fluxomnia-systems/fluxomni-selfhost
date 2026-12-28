@@ -5,7 +5,7 @@
     "sha256": "a82c8620e91b5b56ba6207444dbf9f3c17f4ef73b21a46035175c81eedf00d41",
     "sources": {
       "docs/src/getting-started/private-nodes.md": "5c3f420e8d613ac091643b08a122d0e08b79830cf27c19335fd040db1b536e81",
-      "docs/src/getting-started/quick-start.md": "194854ac08efcc917681aa561d9ddcc0640691332d577158c8791d736b60e5c3",
+      "docs/src/getting-started/quick-start.md": "286722d69d1dab873a8c8476aaee6ef63dbb9cc54f529ca792983791ab88e12a",
       "docs/src/getting-started/troubleshooting.md": "7df7a6e9b44ca66ebaf6b2163eeb6d2b0664264496a51987e7e9806dc20fed0f",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
@@ -43,12 +43,12 @@
   "first-run": {
     "path": "first-run.txt",
     "scope": "latest stable launcher; installer default verified locally",
-    "sha256": "3cd83a69e4552c970f8f836ee823c931f88c86e03415a963bf594c9c4df181aa",
+    "sha256": "bc03885e8febd64a2c53b3b2cff495c45d02f5b0f98bcf3994ee6745f5c622e4",
     "sources": {
-      "docs/src/getting-started/first-stream.md": "84e38b50833bcdf47324e99392de6a8638c716092a583e2ab28a186418de22b6",
-      "docs/src/getting-started/quick-start.md": "194854ac08efcc917681aa561d9ddcc0640691332d577158c8791d736b60e5c3",
+      "docs/src/getting-started/first-stream.md": "4c2ce6852a65e0eceb729ac580db4d17b9fbdffca34f7aecb538dcec0b465be4",
+      "docs/src/getting-started/quick-start.md": "286722d69d1dab873a8c8476aaee6ef63dbb9cc54f529ca792983791ab88e12a",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-      "install.sh": "36149030e0356917d98146df12311e12770b846bbb14c7e2d0bcf203ac0405e1",
+      "install.sh": "9186f276eb858e008d9d6dd9f6753910b61f18347b64154059ec3bfe3f911606",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
     },
     "version": "v26.4.1"
@@ -101,7 +101,7 @@
     "sources": {
       "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
       "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
-      "docs/src/getting-started/first-stream.md": "84e38b50833bcdf47324e99392de6a8638c716092a583e2ab28a186418de22b6",
+      "docs/src/getting-started/first-stream.md": "4c2ce6852a65e0eceb729ac580db4d17b9fbdffca34f7aecb538dcec0b465be4",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
       "docs/src/user-guide/routes.md": "dae7a0b1393a201758da954a7da96deb46aebe9f97b067490c7d717480301212",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"

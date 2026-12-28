@@ -14,6 +14,8 @@ usage() {
   cat <<'EOF'
 Usage:
   install.sh [full|media-node]
+  install.sh full [--admin-password-file /private/file | --admin-password-stdin]
+    For supported new installations only. Use stdin with a downloaded script.
   install.sh --install-target <full|media-node>
   install.sh full --capacity-upgrade initial --confirm-execution-stopped
   install.sh full --capacity-upgrade drained
@@ -62,8 +64,23 @@ capacity_mode_help() {
   echo "For this install use: ${suggestion}" >&2
 }
 
+admin_input=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
+    --admin-password-stdin|--admin-password-file)
+      [ -z "$admin_input" ] || { echo 'Error: choose one password source.' >&2; exit 1; }
+      if [ "$1" = --admin-password-stdin ]; then
+        [ -n "${BASH_SOURCE[0]:-}" ] || { echo 'Error: download install.sh before using password stdin.' >&2; exit 1; }
+        admin_input=stdin
+        exec 9<&0 </dev/null
+      else
+        [[ "${2:-}" = /* ]] || { echo 'Error: supply an absolute private file path.' >&2; exit 1; }
+        admin_input="$2"
+      fi
+      if [ "$admin_input" != stdin ]; then shift; fi
+      shift
+      continue
+      ;;
     full|media-node)
       if [ -n "$INSTALL_TARGET_ARG" ]; then
         echo "Error: install target was specified more than once." >&2
@@ -1776,6 +1793,10 @@ stop_capacity_updater() {
 echo "Installing Fluxomni (${FLUXOMNI_INSTALL_TARGET}) to ${FLUXOMNI_DIR}"
 
 validate_install_target
+if [ -n "$admin_input" ] && { [ "$FLUXOMNI_INSTALL_TARGET" != full ] || [ -n "$CAPACITY_UPGRADE_MODE" ]; }; then
+  echo 'Error: password setup requires a fresh full install.' >&2
+  exit 1
+fi
 validate_capacity_maintenance
 require_cmd curl
 require_cmd awk
@@ -1834,7 +1855,7 @@ if [ "$(id -u)" = 0 ] && [ -f "$CANDIDATE_ENV_FILE" ] && ! grep -q ^FLUXOMNI_RUN
   for setting in $(compgen -e); do
     [[ "$setting" == FLUXOMNI_* ]] || continue
     case "$setting" in
-      FLUXOMNI_DIR|FLUXOMNI_VERSION|FLUXOMNI_REPO_RAW|FLUXOMNI_SELFHOST_REF|FLUXOMNI_SELFHOST_REPO|FLUXOMNI_INSTALL_TARGET|FLUXOMNI_INSTALL_MODE) ;;
+      FLUXOMNI_DIR|FLUXOMNI_VERSION|FLUXOMNI_REPO_RAW|FLUXOMNI_SELFHOST_REF|FLUXOMNI_SELFHOST_REPO|FLUXOMNI_INSTALL_TARGET|FLUXOMNI_INSTALL_MODE|FLUXOMNI_CTL_BIN_DIR) ;;
       *) echo "Error: migrate with saved settings first. Unset $setting." >&2; exit 1 ;;
     esac
   done
@@ -2528,9 +2549,24 @@ verify_gpu_access || exit 1
 # Once containers may touch SQLite, never restore predecessor assets/data.
 INSTALL_CONFIG_COMMITTED=1
 
+# Preserve the chosen mode on an interrupted first install. The launcher
+# must still refuse to assign a mode to any pre-existing .env.
+if [ "${FLUXOMNI_INSTALL_MODE:-}" = personal ] && [ -z "$CAPACITY_UPGRADE_MODE" ] &&
+   [ "$FRESH_RETRY" = 0 ] && [ ! -f "$INSTALL_BACKUP/.env" ] && [ ! -e .install-mode ]; then
+  (set -C; umask 077; printf '%s\n' personal > .install-mode)
+fi
+
 echo "Pulling images and starting containers..."
 "${DOCKER_CMD[@]}" compose pull
 prepare_runtime_volumes
+# Maintenance already requires an existing owner and ledger. Only fresh
+# installs and verified incomplete installs can initialize an administrator.
+if [ "$FLUXOMNI_INSTALL_TARGET" = full ] && [ -z "$CAPACITY_UPGRADE_MODE" ]; then
+  if [ "$FRESH_RETRY" != 1 ]; then load_capacity_helper; fi
+  if [ "$admin_input" != stdin ]; then exec 9</dev/null; fi
+  python3 "$CAPACITY_HELPER" first-admin --source="${admin_input:-prompt}" --docker "${DOCKER_CMD[@]}" <&9 9<&-
+  exec 9<&-
+fi
 # Maintenance starts the control plane without dependencies. Prepare only its
 # credential files first; this helper never starts media execution.
 if [ "$FLUXOMNI_INSTALL_TARGET" = full ] && [ -n "$CAPACITY_UPGRADE_MODE" ]; then
@@ -2629,7 +2665,7 @@ MEDIA_HOST="${MEDIA_HOST:-$HOST}"
 HTTP_PORT="${HTTP_PORT:-80}"
 
 echo
-rm -f "${FLUXOMNI_DIR}/.install-pending" "${FLUXOMNI_DIR}/.migration-pending"
+rm -f "${FLUXOMNI_DIR}/.install-pending" "${FLUXOMNI_DIR}/.migration-pending" "${FLUXOMNI_DIR}/.admin-pending"
 echo "Fluxomni is ready"
 BROWSER_URL="$(read_env_file_value "FLUXOMNI_PUBLIC_URL" .env)"
 if [ -z "$BROWSER_URL" ]; then
