@@ -274,6 +274,14 @@ When the route runs on a [private node](../getting-started/private-nodes.md), th
 - this browser cannot play the live preview;
 - the server did not answer. The Monitor tries again.
 
+#### If WebRTC video breaks into squares
+
+WebRTC keeps delay low, leaving less time to recover late or missing packets. Blocky video can also come from compression at the source.
+
+- Compare the same scene at the encoder and the actual destination. If available, switch the Monitor to **HLS**. Its buffer can smooth out uneven delivery but usually adds delay. Switching the Monitor leaves your outputs unchanged.
+- If only WebRTC looks blocky, try a wired connection and pause competing downloads. In Chrome, open `chrome://webrtc-internals` before starting WebRTC. Check video `inbound-rtp` for rising `packetsLost` or spikes in `jitter` when blocks appear.
+- If the encoded source already looks blocky, test off air. Choose a resolution and frame rate that fit the bitrate your upload can sustain.
+
 ## Output Protocols
 
 When adding an output destination, Fluxomni supports several destination URL families:
