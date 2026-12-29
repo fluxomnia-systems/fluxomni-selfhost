@@ -333,3 +333,86 @@ def test_change_during_later_fingerprint(database, monkeypatch, change):
     with pytest.raises(RuntimeError, match="SQLite .*changed"):
         migration["verify_database"](root, backup)
     assert changed == [change]
+
+
+def node_inventory(db, kind):
+    # Core's DVR inventory and normalized playlist projection refer to node
+    # storage. Neither has a file in the control plane's videos directory.
+    def sha(text):
+        return hashlib.sha256(text.encode()).hexdigest()
+
+    policy = {"policy": "CacheOnly"}
+    if kind == "Recording":
+        output = "11111111-1111-4111-8111-111111111111"
+        store = "22222222-2222-4222-8222-222222222222"
+        object_key = f"recordings/node-1/{store}/{output}/clip.flv"
+        origin = b"fluxomni:dvr-recording-file-id:v1"
+        for part in (output, object_key):
+            origin += len(part).to_bytes(8, "big") + part.encode()
+        key = "recording_v1_" + hashlib.sha256(origin).hexdigest()
+        lookup = {"object_key": object_key, "output_id": output}
+        location_type = "ControlPlaneRelay"
+    else:
+        source, tool = "upload", "b" * 64
+        recipe = "playlist-ts-v4/" + sha("h264:1280:720:30/1:aac:2:48000")
+        recipe_hash = sha(recipe + ":" + tool)
+        key = "normalized-" + sha(f"{source}:{sha('video')}:5:{recipe_hash}")
+        lookup = {"object_key": key, "source_file_id": source, "recipe_id": recipe,
+                  "recipe_hash": recipe_hash}
+        policy["source_file_id"] = source
+        location_type = "NodeCache"
+    location = {"location_type": location_type, "authority": "NonDurable"}
+    publish = dict(location, destination=output) if kind == "Recording" else location
+    artifact = {"kind": kind, "publish": publish, "lookup": lookup, "lifecycle": policy,
+                "location": dict(location, object_key=lookup["object_key"])}
+    payload = {"file_id": key, "state": "Local", "artifact": artifact, "error": None,
+               "name": "clip.flv" if kind == "Recording" else "video", "stream_stat": None}
+    db.execute("INSERT INTO files VALUES(?,?,?,NULL)", (key, "0"*20, json.dumps(payload)))
+    if kind == "Render":
+        target = {"video_codec": "h264", "width": 1280, "height": 720, "fps_numerator": 30,
+                  "fps_denominator": 1, "audio_codec": "aac", "audio_channels": 2,
+                  "audio_sample_rate": 48000}
+        db.execute("INSERT INTO normalization_outputs VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                   (key, key, source, sha("video"), f"{5:020}", 4, json.dumps(target),
+                    tool, sha("variant"), f"{7:020}", "{}"))
+    db.commit()
+
+
+@pytest.mark.parametrize("kind", ["Recording", "Render"])
+@pytest.mark.parametrize("damage", [None, "missing", "payload", "intent", "policy", "lookup", "source"])
+def test_node_owned_catalog(database, kind, damage):
+    writer, root, backup = database
+    for directory in (root, backup / "install"):
+        with closing(sqlite3.connect(directory / "data/state.db")) as db:
+            db.executescript("""
+                DELETE FROM files;
+                DROP TABLE normalization_outputs;
+                CREATE TABLE normalization_outputs(catalog_file_id PRIMARY KEY, output_file_id,
+                    source_file_id, source_sha256, source_bytes, recipe_version, target, toolchain,
+                    sha256, bytes, statistics);
+            """)
+            node_inventory(db, kind)
+            if damage in ("policy", "lookup", "source"):
+                field, value = {"policy": ("lifecycle.policy", "FollowSource"),
+                                "lookup": ("lookup.object_key", "other"),
+                                "source": ("kind", "SourceAsset")}[damage]
+                db.execute("UPDATE files SET payload=json_set(payload,?,?)", ("$.artifact." + field, value))
+                db.commit()
+    if kind == "Render" and damage is None:
+        with writer:
+            writer.execute("UPDATE normalization_outputs SET bytes=?", (f"{8:020}",))
+        with pytest.raises(RuntimeError, match="SQLite migration changed files"):
+            migration["verify_database"](root, backup)
+        with writer:
+            writer.execute("UPDATE normalization_outputs SET bytes=?", (f"{7:020}",))
+    if damage in ("missing", "payload", "intent"):
+        writer.executescript({"missing": "DELETE FROM files",
+                              "payload": "UPDATE files SET payload=json_set(payload,'$.name','different')",
+                              "intent": "UPDATE files SET deletion_pending='intent'"}[damage])
+    (root / ".migration-pending").write_text(str(backup))
+    result = subprocess.run([sys.executable, str(SCRIPT), "verify"], cwd=root,
+                            text=True, capture_output=True, timeout=10)
+    if damage:
+        assert result.returncode and "Keep all data and the cold backup" in result.stderr
+    else:
+        assert result.returncode == 0, result

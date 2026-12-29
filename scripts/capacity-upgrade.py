@@ -343,26 +343,27 @@ def isolate_restored_hls(data, node):
 
 # @lat: [[installation#Capacity upgrade service ordering]]
 def maintenance(docker, mode, expected_path, migration_verifier=None):
-    config = docker.config()
-    services = config.get("services", {})
-    path = database_path(services.get("control-plane", {}))
-    node_id = services["media-node"].get("environment", {}).get("FLUXOMNI_MEDIA_NODE_ID", "media-node-1")
-    if migration_verifier is not None and (mode != "drained" or path != Path.cwd() / "data/state.db"):
+    if migration_verifier is not None and (mode != "drained" or Path(expected_path) != Path.cwd() / "data/state.db"):
         raise UpgradeError("Migration verification requires the drained installation database")
-    actual_path, environment = docker.owner()
-    if path != actual_path or str(path) != expected_path:
-        raise UpgradeError("Control-plane storage changed; explicit manual migration is required")
-    if mode != "initial" and "FLUXOMNI_CAPACITY_UPGRADE_STOPPED" in environment:
-        raise UpgradeError("Remove the raw runtime acknowledgement before maintenance")
-    require_mode(path, mode)
-    require_compatible_node_labels(path)
-    controllers = [s for s in ("watchtower", "frontend") if s in services]
-    if controllers:
-        docker.compose("stop", "--timeout", "30", *controllers)
     execution_stopped = False
     control_plane_stopped = False
     temporary_control_plane = False
+    migration_pending = migration_verifier is not None
     try:
+        config = docker.config()
+        services = config.get("services", {})
+        path = database_path(services.get("control-plane", {}))
+        node_id = services["media-node"].get("environment", {}).get("FLUXOMNI_MEDIA_NODE_ID", "media-node-1")
+        actual_path, environment = docker.owner()
+        if path != actual_path or str(path) != expected_path:
+            raise UpgradeError("Control-plane storage changed; explicit manual migration is required")
+        if mode != "initial" and "FLUXOMNI_CAPACITY_UPGRADE_STOPPED" in environment:
+            raise UpgradeError("Remove the raw runtime acknowledgement before maintenance")
+        require_mode(path, mode)
+        require_compatible_node_labels(path)
+        controllers = [s for s in ("watchtower", "frontend") if s in services]
+        if controllers:
+            docker.compose("stop", "--timeout", "30", *controllers)
         if mode == "drained":
             docker.compose("stop", "--timeout", "30", "control-plane")
             control_plane_stopped = True
@@ -411,6 +412,7 @@ def maintenance(docker, mode, expected_path, migration_verifier=None):
                 raise UpgradeError("Cold migration verification failed")
             for service in ("control-plane", "media-node"):
                 docker.stopped(service, require_owner=True)
+            migration_pending = False
         docker.start_control_plane(config)
         docker.api_ready(node_id)
         actual_path, environment = docker.owner()
@@ -426,10 +428,24 @@ def maintenance(docker, mode, expected_path, migration_verifier=None):
                 docker.stopped("control-plane")
             except UpgradeError as error:
                 raise UpgradeError("Unable to stop the temporary control plane; stop it manually before retry") from error
-        if not execution_stopped and control_plane_stopped:
+        if not migration_pending and not execution_stopped and control_plane_stopped:
             # No candidate has started and execution remains available to drain.
             docker.compose("start", "control-plane")
         raise
+    finally:
+        if migration_pending:
+            # Ownership already changed. Never restart a predecessor or leave
+            # a failed candidate writing. Attempt both stops independently.
+            failed = []
+            for service in ("control-plane", "media-node"):
+                try:
+                    docker.compose("stop", "--timeout", "30", service)
+                    docker.stopped(service, require_owner=True)
+                except (UpgradeError, KeyError, TypeError, ValueError, OSError):
+                    failed.append(service)
+            if failed:
+                raise UpgradeError("Cannot confirm migration shutdown. Stop manually: "
+                                   + ", ".join(failed) + ". Keep the cold backup")
 
 
 def local_config(docker):

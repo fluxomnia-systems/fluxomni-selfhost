@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import uuid
 from pathlib import Path
 
 IMAGE = "python:3.12-slim-bookworm@sha256:935c3c5b12357a7e10caa9c1e6ca5692344d97cf229832ef584be2cec9fc03df"
@@ -67,7 +68,40 @@ def document(raw):
     return value
 
 
-def local_relay(artifact):
+def check_node_cache(db, key, artifact):
+    # These two Core catalog entries refer to node-owned bytes. Validate their
+    # identities only after comparing both file documents and normalization rows.
+    location = artifact["location"]
+    lookup = artifact["lookup"]
+    lifecycle = artifact["lifecycle"]
+    object_key = lookup["object_key"]
+    require(lifecycle["policy"] == "CacheOnly" and location["object_key"] == object_key,
+            FILES_CHANGED)
+    if location["location_type"] == "ControlPlaneRelay" and artifact["kind"] == "Recording":
+        prefix, node, store, output, name = object_key.split("/")
+        require(prefix == "recordings" and node and not set(node).intersection("\\?#")
+                and str(uuid.UUID(store)) == store and uuid.UUID(store).int
+                and str(uuid.UUID(output)) == output == lookup["output_id"]
+                and name not in ("", ".", "..") and "\\" not in name, FILES_CHANGED)
+        # DVR inventory uses a length-prefixed output and origin-qualified path.
+        digest = hashlib.sha256(b"fluxomni:dvr-recording-file-id:v1")
+        for part in (output.encode(), object_key.encode()):
+            digest.update(len(part).to_bytes(8, "big") + part)
+        require(key == "recording_v1_" + digest.hexdigest(), FILES_CHANGED)
+        return
+
+    require(location["location_type"] == "NodeCache" and artifact["kind"] == "Render"
+            and object_key == key and re.fullmatch("normalized-[0-9a-f]{64}", key),
+            FILES_CHANGED)
+    row = db.execute("SELECT output_file_id, source_file_id, recipe_version, toolchain "
+                     "FROM original.normalization_outputs WHERE catalog_file_id=?", (key,)).fetchone()
+    require(row and row[0] == key and row[1] == lookup["source_file_id"] == lifecycle["source_file_id"]
+            and re.fullmatch(f"playlist-ts-v{row[2]}/[0-9a-f]{{64}}", lookup["recipe_id"])
+            and hashlib.sha256(f"{lookup['recipe_id']}:{row[3]}".encode()).hexdigest()
+            == lookup["recipe_hash"], FILES_CHANGED)
+
+
+def local_relay(db, key, artifact):
     # Core treats legacy Local rows without an artifact as relay sources.
     # ArtifactCatalogEntry derives missing publish metadata from location.
     if artifact is None:
@@ -79,6 +113,9 @@ def local_relay(artifact):
         require(all(publish[field] == value for field, value in declared.items()), FILES_CHANGED)
     if declared == RELAY:
         return True
+    if declared["authority"] == "NonDurable":
+        check_node_cache(db, key, artifact)
+        return False
     require(declared == {"location_type": "ObjectStorage", "authority": "Durable"}
             and location["object_key"], FILES_CHANGED)
     return False
@@ -239,7 +276,7 @@ def verify_files(db, root, cold):
         file = document(row[0])
         require(file["file_id"] == key, FILES_CHANGED)
         artifact = file.get("artifact")
-        if file.get("state") == "Local" and local_relay(artifact):
+        if file.get("state") == "Local" and local_relay(db, key, artifact):
             old, saved = fingerprint(cold, key)
             current, info = fingerprint(root, key)
             require(old == current, FILES_CHANGED)
