@@ -27,6 +27,8 @@ The 26.4.2 preview changes how you monitor routes, adds direct forwarding betwee
 - In Signal and Classic, the **Playlist actions** menu stays within reach while its button is visible. The menu closes if you scroll the button out of view or behind sticky controls. With the menu open, press **Tab** to reach the first available action or **Escape** to return focus to the visible button.
 - **After cache loss.** As in 26.4.1, prepared copies live on the media node. If they’re missing, choose **Playlist actions → Prepare again** before playback. Your Library originals stay unchanged.
 
+> **Known issue when switching from live HLS to a playlist.** In tests at 30 and 60 fps with **Smooth switching (Libav)**, the Program HLS recording missed about six seconds at the start of the first clip. Repeat tests captured all frames, but the cause remains unknown. For critical broadcasts, use **Standard (FFmpeg)** and rehearse the transition before going live.
+
 ### Optional workflows
 
 - **OBS Desk** moves from a standalone app to a [browser dock](user-guide/obs-desk.md). Sign in with a named account over HTTPS or localhost. In Studio Mode, preview a Library clip before taking it live. Start and stop streaming in OBS.
