@@ -34,7 +34,7 @@ In the proposed 26.4.2 layout, **Planned program** and the schedule control appe
 
 1. Select **Schedule** to set a start or **Edit** to change one. On phones the form opens inline above the queue.
 2. Under **Repeat**, choose **Once**, **Every day** or **Selected weekdays**. Set the date or days as needed, then check the time and time zone. Confirm replacement if you switch between a one-time and a recurring start.
-3. Select **Schedule** or **Save changes**. Check the start shown above the queue. When reopening a recurring schedule, verify the saved repeat setting, days, time and time zone before editing. You can pause or resume a recurring schedule here.
+3. Select **Schedule** or **Save changes**. Check the start shown above the queue. In the proposed editor, recurring schedules reopen with their saved repeat setting, days, time and time zone. A one-time start uses the browser’s time zone in both the summary and the reopened form, even if you canceled an edit in another zone. You can pause or resume a recurring schedule here.
 
 For a clip between files, expand **Stinger settings** below the queue. It starts collapsed. Select **Choose clip** and **Enable**. The stinger plays between completed files during sequential playback. Manual controls skip it.
 

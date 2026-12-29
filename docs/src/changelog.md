@@ -21,8 +21,9 @@ The 26.4.2 preview changes how you monitor routes, adds direct forwarding betwee
 
 ### Proposed route and playlist controls
 
-- **Encoder details** would still open by default after you [create a push route](getting-started/first-stream.md#create-an-rtmp-route). The proposed change adds a preference in the general interface settings to turn off automatic opening. You could then stay in the list and open **Encoder setup** manually to copy the RTMP address and masked key separately. As in 26.4.1, you can also copy the publish URL from the route workspace.
-- Scheduling already exists under **Playlist settings**. The proposed [playlist layout](user-guide/routes.md#playlist-programming) puts **Schedule** or **Edit** and planned timing above the queue. The form would open inline on phones, with **Stinger settings** collapsed below the queue. When editing a recurring schedule, check the repeat setting, days, time and time zone before saving.
+- **Encoder details** would still open by default after you [create a push route](getting-started/first-stream.md#create-an-rtmp-route). To skip the dialog, turn off **Settings → General → This browser → Show encoder details after creating a route**. The change applies immediately in this browser only. Once the new route appears and you can edit it, select **Encoder setup** in the **Route created** notice to copy the RTMP address and masked key separately. As in 26.4.1, you can also copy the publish URL from the route workspace.
+- Scheduling already exists under **Playlist settings**. The proposed [playlist layout](user-guide/routes.md#playlist-programming) puts **Schedule** or **Edit** and planned timing above the queue. The form would open inline on phones, with **Stinger settings** collapsed below the queue. Recurring schedules would reopen with their saved days, time and time zone. One-time starts would display in the browser’s time zone.
+- A separate proposed fix would keep **Playlist actions** on screen in Signal and Classic when you scroll or resize the window. With the menu open, press **Tab** to reach the first available action or **Escape** to return to the menu button.
 
 ### Optional workflows
 
