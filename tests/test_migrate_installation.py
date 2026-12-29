@@ -114,7 +114,13 @@ def publish(db, videos, source, artifact, position):
          created_seconds,created_nanos,retry_generation,used_attempts,requires_retry)
         VALUES(?,?,?,?,'Ready',?,?,1,0,?,0,0)""",
         (op, source, revision, name, sha(image), f"{len(image):020}", "0"*20))
-    captured = compact({"file_id": source, "state": "Local", "artifact": artifact})
+    # A newly captured execution input refreshes delivery URLs. The durable
+    # descriptor, source revision and the catalog do not include these URLs.
+    refreshed = json.loads(compact(artifact))
+    for field in ("location", "lookup"):
+        refreshed[field]["fetch_url"] = "https://relay.example/files/" + source
+    captured = compact({"file_id": source, "state": "Local", "name": None, "error": None,
+                        "stream_stat": None, "artifact": refreshed})
     db.execute("INSERT INTO thumbnail_operation_inputs VALUES(?,1,?,?,?,?,?,?)",
                (op, checksum, size, tool, version, recipe, captured))
     db.execute("""INSERT INTO artifact_jobs
@@ -123,7 +129,10 @@ def publish(db, videos, source, artifact, position):
         VALUES(?,?,'Thumbnail',?,?,'Planner',3,1,'Succeeded',?,0)""",
         (op, db.execute("SELECT count(*) FROM artifact_jobs").fetchone()[0],
          "thumbnail:" + op, key + ":0", compact({"key": key, "sha256": sha(image)})))
-    db.execute("INSERT INTO artifact_job_inputs VALUES(?,'Thumbnail',1,NULL,?,?)", (op, captured, op))
+    task = compact({"file": json.loads(captured), "version": version, "toolchain": tool,
+                    "recipe": recipe, "source": {"file_id": source, "sha256": checksum, "bytes": size}})
+    db.execute("INSERT INTO artifact_job_inputs VALUES(?,'Thumbnail',1,NULL,?,?)", (op, task, op))
+    db.execute("INSERT INTO artifact_job_files VALUES(?,'source',0,?)", (op, source))
     return name
 
 
@@ -165,9 +174,17 @@ def rotate(root, db):
 
 
 @pytest.mark.parametrize("damage", [
-    None, "other changed", "symlink", "missing bytes", "changed bytes", "forged catalog", "ambiguous receipt",
+    None, "retired", "other changed", "symlink", "missing bytes", "changed bytes", "forged catalog", "ambiguous receipt",
     "no cold job", "unknown kind", "wrong recipe", "duplicate key", "missing publication", "lost tag",
+    "bad cold input", "bad cold job link", "bad cold signature",
     "DELETE FROM artifact_jobs",
+    "UPDATE artifact_job_inputs SET input='{}'",
+    "UPDATE artifact_job_inputs SET input='{}' WHERE job_id IN "
+    "(SELECT operation_id FROM thumbnail_operations WHERE publication='Deleted')",
+    "UPDATE artifact_job_inputs SET input=json_set(input,'$.source.file_id','other')",
+    "UPDATE artifact_job_inputs SET input=json_set(input,'$.file.artifact.lookup.object_key','other')",
+    "UPDATE artifact_job_files SET file_id='other'",
+    "UPDATE artifact_jobs SET desired_signature='bad:0'",
     "DELETE FROM files WHERE file_id='other'",
     "UPDATE files SET file_order_key='invalid' WHERE file_id='other'",
     "INSERT INTO normalization_outputs VALUES('other')",
@@ -192,6 +209,7 @@ def test_thumbnail_migration_entrypoint(database, damage):
         PRAGMA user_version=37;
         CREATE TABLE artifact_jobs(job_id,snapshot_position,kind,desired_key,desired_signature,
             requester,retry_budget,attempt_count,state,output,permanent_failure);
+        CREATE TABLE artifact_job_files(job_id,role,position,file_id);
         CREATE TABLE artifact_job_inputs(job_id,kind,codec,operation_id,input,thumbnail_operation_id);
         CREATE TABLE thumbnail_operations(operation_id,source_file_id,source_version,result_file_id,
             publication,sha256,bytes,created_seconds,created_nanos,retry_generation,used_attempts,requires_retry);
@@ -201,6 +219,9 @@ def test_thumbnail_migration_entrypoint(database, damage):
     backup, media = rotate(root, db)
     db.executescript("PRAGMA user_version=38; INSERT INTO schema_migrations VALUES(38,'new');")
     cold_damage = {
+        "bad cold input": "UPDATE artifact_job_inputs SET input='{}'",
+        "bad cold job link": "UPDATE artifact_job_files SET file_id='other'",
+        "bad cold signature": "UPDATE artifact_jobs SET desired_signature='bad:0'",
         "no cold job": "DELETE FROM artifact_jobs",
         "unknown kind": "UPDATE files SET payload=json_set(payload,'$.artifact.kind','Other')",
         "forged catalog": "UPDATE files SET payload=json_set(payload,'$.artifact.lookup.recipe_hash','fake')",
@@ -215,6 +236,18 @@ def test_thumbnail_migration_entrypoint(database, damage):
         with closing(sqlite3.connect(backup / "state.db")) as cold:
             cold.execute(cold_damage[damage])
             cold.commit()
+    elif damage == "retired":
+        # The node has not started yet. There may be no replacement job.
+        db.executescript("""
+            DELETE FROM files WHERE file_id LIKE 'thumbnail-%';
+            DELETE FROM thumbnail_operations WHERE publication='Ready';
+            DELETE FROM thumbnail_operation_inputs WHERE operation_id NOT IN
+                (SELECT operation_id FROM thumbnail_operations);
+            DELETE FROM artifact_jobs WHERE job_id NOT IN (SELECT operation_id FROM thumbnail_operations);
+            DELETE FROM artifact_job_inputs WHERE job_id NOT IN (SELECT job_id FROM artifact_jobs);
+            DELETE FROM artifact_job_files WHERE job_id NOT IN (SELECT job_id FROM artifact_jobs);
+        """)
+        next(media.parent.glob("thumbnail-*")).unlink()
     elif damage == "other changed":
         (media.parent / "other").write_bytes(b"altered file")
     elif damage == "symlink":
@@ -229,9 +262,74 @@ def test_thumbnail_migration_entrypoint(database, damage):
     saved = {f: f.read_bytes() for f in backup.rglob("*") if f.is_file()}
     result = subprocess.run([sys.executable, str(SCRIPT), "verify"], cwd=root,
                             text=True, capture_output=True, timeout=10)
-    if damage:
+    if damage and damage != "retired":
         assert result.returncode and "Keep all data and the cold backup" in result.stderr, result
     else:
         assert result.returncode == 0 and "schema 37 -> 38" in result.stdout, result
     assert (root / ".migration-pending").exists()
     assert all(f.read_bytes() == data for f, data in saved.items())
+
+
+@pytest.mark.parametrize("representation", ["absent", "location", "unknown", "conflict"])
+@pytest.mark.parametrize("missing", [False, True])
+def test_legacy_local_media(database, representation, missing):
+    _, root, backup = database
+    row = {"file_id": "3", "state": "Local"}
+    if representation != "absent":
+        location = {"location_type": "ControlPlaneRelay", "authority": "Durable",
+                    "object_key": "source-assets/3"}
+        row["artifact"] = {"kind": "SourceAsset", "location": location}
+        if representation == "unknown":
+            location["location_type"] = "Unknown"
+        elif representation == "conflict":
+            row["artifact"]["publish"] = {"location_type": "ObjectStorage", "authority": "Durable"}
+    for directory in (root, backup / "install"):
+        with closing(sqlite3.connect(directory / "data/state.db")) as db:
+            db.execute("UPDATE files SET payload=?", (json.dumps(row),))
+            db.commit()
+        (directory / "data/videos").mkdir()
+        (directory / "data/videos/3").write_bytes(b"legacy video")
+    if missing:
+        (root / "data/videos/3").unlink()
+    (root / ".migration-pending").write_text(str(backup))
+    result = subprocess.run([sys.executable, str(SCRIPT), "verify"], cwd=root,
+                            text=True, capture_output=True, timeout=10)
+    if missing or representation in ("unknown", "conflict"):
+        assert result.returncode and "SQLite migration changed files" in result.stderr
+    else:
+        assert result.returncode == 0, result
+    assert (backup / "install/data/videos/3").read_bytes() == b"legacy video"
+
+
+@pytest.mark.parametrize("change", ["unlink", "replace", "wal"])
+def test_change_during_later_fingerprint(database, monkeypatch, change):
+    writer, root, backup = database
+    for directory in (root, backup / "install"):
+        with closing(sqlite3.connect(directory / "data/state.db")) as db:
+            db.execute("DELETE FROM files")
+            (directory / "data/videos").mkdir()
+            for index, name in enumerate(("first", "later")):
+                payload = json.dumps({"file_id": name, "state": "Local"})
+                db.execute("INSERT INTO files VALUES(?,?,?,NULL)", (name, f"{index:020}", payload))
+                (directory / "data/videos" / name).write_bytes(b"video")
+            db.commit()
+    original = migration["fingerprint"]
+    changed = []
+
+    def intervene(directory, name):
+        if directory == root and name == "later":
+            first = root / "data/videos/first"
+            if change == "wal":
+                writer.execute("UPDATE files SET deletion_pending='intent' WHERE file_id='first'")
+                writer.commit()
+            else:
+                first.unlink()
+                if change == "replace":
+                    first.write_bytes(b"other")
+            changed.append(change)
+        return original(directory, name)
+
+    monkeypatch.setitem(migration["verify_database"].__globals__, "fingerprint", intervene)
+    with pytest.raises(RuntimeError, match="SQLite .*changed"):
+        migration["verify_database"](root, backup)
+    assert changed == [change]

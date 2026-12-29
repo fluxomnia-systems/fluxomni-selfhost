@@ -273,13 +273,18 @@ class Docker:
             temporary.flush()
             self.run("compose", "-f", temporary.name, "up", "-d", "--no-deps", "--force-recreate", "control-plane")
 
-    def stopped(self, service):
+    def stopped(self, service, *, require_owner=False):
         ids = self.compose("ps", "--all", "--quiet", service).split()
+        if require_owner and len(ids) != 1:
+            raise UpgradeError("Missing or ambiguous migration container")
         for container_id in ids:
             values = json.loads(self.run("inspect", container_id))
             if not isinstance(values, list) or len(values) != 1 or not isinstance(values[0], dict):
                 raise UpgradeError("Invalid execution container inspection")
-            if values[0].get("State", {}).get("Running") is not False:
+            state = values[0].get("State", {})
+            if require_owner and state.get("Status") != "exited":
+                raise UpgradeError("Expected an exited migration container")
+            if state.get("Running") is not False:
                 raise UpgradeError("Execution container has not stopped")
 
 
@@ -337,11 +342,13 @@ def isolate_restored_hls(data, node):
 
 
 # @lat: [[installation#Capacity upgrade service ordering]]
-def maintenance(docker, mode, expected_path):
+def maintenance(docker, mode, expected_path, migration_verifier=None):
     config = docker.config()
     services = config.get("services", {})
     path = database_path(services.get("control-plane", {}))
     node_id = services["media-node"].get("environment", {}).get("FLUXOMNI_MEDIA_NODE_ID", "media-node-1")
+    if migration_verifier is not None and (mode != "drained" or path != Path.cwd() / "data/state.db"):
+        raise UpgradeError("Migration verification requires the drained installation database")
     actual_path, environment = docker.owner()
     if path != actual_path or str(path) != expected_path:
         raise UpgradeError("Control-plane storage changed; explicit manual migration is required")
@@ -394,6 +401,16 @@ def maintenance(docker, mode, expected_path):
         temporary_control_plane = False
         if not read_ledger(path)[0]:
             raise UpgradeError("Candidate did not persist capacity initialization")
+        if migration_verifier is not None:
+            # The candidate has migrated SQLite. Both writers are still down.
+            # A refusal must leave them stopped and the recovery marker intact.
+            for service in ("control-plane", "media-node"):
+                docker.stopped(service, require_owner=True)
+            result = subprocess.run([sys.executable, migration_verifier, "verify"], check=False)
+            if result.returncode:
+                raise UpgradeError("Cold migration verification failed")
+            for service in ("control-plane", "media-node"):
+                docker.stopped(service, require_owner=True)
         docker.start_control_plane(config)
         docker.api_ready(node_id)
         actual_path, environment = docker.owner()
@@ -594,6 +611,7 @@ def main():
     parser.add_argument("--mode", choices=["initial", "drained"])
     parser.add_argument("--target", choices=["full", "media-node"])
     parser.add_argument("--database")
+    parser.add_argument("--migration-verifier")
     parser.add_argument("--timeout", type=int, default=90)
     parser.add_argument("--docker", nargs="+", default=["docker"])
     args = parser.parse_args()
@@ -617,7 +635,7 @@ def main():
         else:
             if not args.database:
                 parser.error("run requires --database")
-            maintenance(docker, args.mode, args.database)
+            maintenance(docker, args.mode, args.database, args.migration_verifier)
     except (UpgradeError, KeyError, TypeError, ValueError, OSError) as error:
         if args.action == "first-admin":
             message = str(error) if isinstance(error, UpgradeError) else "Cannot complete offline administrator setup"

@@ -67,6 +67,33 @@ def document(raw):
     return value
 
 
+def local_relay(artifact):
+    # Core treats legacy Local rows without an artifact as relay sources.
+    # ArtifactCatalogEntry derives missing publish metadata from location.
+    if artifact is None:
+        return True
+    location = artifact["location"]
+    declared = {field: location[field] for field in RELAY}
+    publish = artifact.get("publish")
+    if publish is not None:
+        require(all(publish[field] == value for field, value in declared.items()), FILES_CHANGED)
+    if declared == RELAY:
+        return True
+    require(declared == {"location_type": "ObjectStorage", "authority": "Durable"}
+            and location["object_key"], FILES_CHANGED)
+    return False
+
+
+def source_descriptor(artifact):
+    # Core refreshes delivery URLs when it captures a task. Neither URL is
+    # included in the durable source version. Preserve every other field.
+    result = artifact.copy()
+    for field in ("location", "lookup"):
+        result[field] = artifact[field].copy()
+        result[field].pop("fetch_url", None)
+    return result
+
+
 def fingerprint(directory, name):
     require(isinstance(name, str) and Path(name).name == name and name not in ("", ".", ".."),
             FILES_CHANGED)
@@ -100,7 +127,26 @@ def receipt(db, schema, file_id):
     return rows[0]
 
 
-def verify_thumbnail(db, schema, directory, file_id, payload, sources):
+def verify_job(db, schema, op, result, digest, expected):
+    source = expected["source"]["file_id"]
+    jobs = db.execute(f"""
+        SELECT j.job_id, j.desired_signature, i.input, j.output FROM {schema}.artifact_jobs j
+        JOIN {schema}.artifact_job_inputs i ON i.job_id=j.job_id
+        WHERE j.kind='Thumbnail' AND i.kind='Thumbnail' AND j.state='Succeeded'
+          AND i.codec=1 AND i.operation_id IS NULL
+          AND i.thumbnail_operation_id=? AND j.desired_key=? LIMIT 2
+    """, (op, "thumbnail:" + op)).fetchall()
+    require(len(jobs) == 1, FILES_CHANGED)
+    job, signature, job_input, output = jobs[0]
+    indexed = db.execute(f"SELECT position, file_id FROM {schema}.artifact_job_files "
+                         "WHERE job_id=? AND role='source'", (job,)).fetchall()
+    require(indexed == [(0, source)] and document(job_input) == expected and
+            re.fullmatch(result + r":[0-9]{1,20}", signature) and
+            int(signature.split(":")[1]) < 2**64 and
+            document(output) == {"key": result, "sha256": digest}, FILES_CHANGED)
+
+
+def verify_thumbnail(db, schema, directory, file_id, payload, sources, checked):
     require(re.fullmatch(r"thumbnail-[0-9a-f]{64}", file_id) and
             payload["artifact"]["kind"] == "Thumbnail", FILES_CHANGED)
     row = receipt(db, schema, file_id)
@@ -121,26 +167,23 @@ def verify_thumbnail(db, schema, directory, file_id, payload, sources):
     result = key.hexdigest()
     require(file_id == "thumbnail-" + result, FILES_CHANGED)
 
-    jobs = db.execute(f"""
-        SELECT j.output FROM {schema}.artifact_jobs j
-        JOIN {schema}.artifact_job_inputs i ON i.job_id=j.job_id
-        WHERE j.kind='Thumbnail' AND i.kind='Thumbnail' AND j.state='Succeeded'
-          AND i.thumbnail_operation_id=? AND j.desired_key=? LIMIT 2
-    """, (op, "thumbnail:" + op)).fetchall()
-    require(len(jobs) == 1 and document(jobs[0][0]) == {"key": result, "sha256": digest},
-            FILES_CHANGED)
+    task = document(captured)
+    expected = {"source": {"file_id": source, "sha256": sha, "bytes": count},
+                "file": task, "toolchain": tool, "version": version, "recipe": recipe}
+    verify_job(db, schema, op, result, digest, expected)
+    if schema == "original":
+        verify_job(db, "main", op, result, digest, expected)
 
     # Only local uploaded sources can change version here. chown changes ctime,
     # but leaves the descriptor, inode, size, mtime and contents intact.
     original, checksum, info = sources[source]
-    task = document(captured)
+    artifact = source_descriptor(original)
+    url = task["artifact"]["lookup"]["fetch_url"]
     require(task["file_id"] == source and task["state"] == "Local" and
-            task["artifact"] == original and sha == checksum and count == info.st_size,
-            FILES_CHANGED)
+            isinstance(url, str) and url.strip() and
+            source_descriptor(task["artifact"]) == artifact and
+            sha == checksum and count == info.st_size, FILES_CHANGED)
     descriptor, dev, ino, length, sec, ns, csec, cns = revision.rsplit(":", 7)
-    artifact = json.loads(json.dumps(original))
-    for field in ("location", "lookup"):
-        artifact[field].pop("fetch_url", None)
     ctime = int(csec) * 10**9 + int(cns)
     require(document(descriptor) == artifact and
             (int(dev), int(ino), int(length)) == (info.st_dev, info.st_ino, count) and
@@ -164,6 +207,7 @@ def verify_thumbnail(db, schema, directory, file_id, payload, sources):
                 },
             }, FILES_CHANGED)
     actual, stored = fingerprint(directory, file_id)
+    checked[directory / "data/videos" / file_id] = stored
     require(actual == digest and 0 < stored.st_size <= 262144 and
             size == f"{stored.st_size:020}" and metadata["size"] == stored.st_size, FILES_CHANGED)
 
@@ -187,19 +231,22 @@ def verify_files(db, root, cold):
     # Removing a generated row can renumber later positions. Keep relative order.
     require([k for k in before if k in after] == [k for k in after if k in before], FILES_CHANGED)
     sources = {}
+    checked = {}
     for key, row in before.items():
         if key not in after:
             continue
         require(row == after[key], FILES_CHANGED)
         file = document(row[0])
         require(file["file_id"] == key, FILES_CHANGED)
-        artifact = file.get("artifact") or {}
-        publish = artifact.get("publish", {})
-        if file.get("state") == "Local" and publish.get("location_type") == "ControlPlaneRelay":
-            old, _ = fingerprint(cold, key)
+        artifact = file.get("artifact")
+        if file.get("state") == "Local" and local_relay(artifact):
+            old, saved = fingerprint(cold, key)
             current, info = fingerprint(root, key)
             require(old == current, FILES_CHANGED)
-            if artifact.get("kind") == "SourceAsset" and publish == RELAY and row[1] is None:
+            checked[cold / "data/videos" / key] = saved
+            checked[root / "data/videos" / key] = info
+            if (artifact and artifact["kind"] == "SourceAsset" and
+                    artifact.get("publish") == RELAY and row[1] is None):
                 sources[key] = artifact, current, info
 
     for schema, directory, rows, other in (("original", cold, before, after),
@@ -207,7 +254,14 @@ def verify_files(db, root, cold):
         for key in rows.keys() - other.keys():
             raw, pending = rows[key]
             require(pending is None, FILES_CHANGED)
-            verify_thumbnail(db, schema, directory, key, document(raw), sources)
+            verify_thumbnail(db, schema, directory, key, document(raw), sources, checked)
+
+    # Writers must already be stopped. Detect unexpected changes to an earlier
+    # path while hashing a later file, including unlink, replacement or rewrite.
+    for path, saved in checked.items():
+        now = path.lstat()
+        require(os.path.samestat(now, saved) and now.st_ctime_ns == saved.st_ctime_ns,
+                FILES_CHANGED)
 
 
 def verify_database(root, backup):
@@ -220,6 +274,8 @@ def verify_database(root, backup):
     with closing(sqlite3.connect(uri(root), uri=True)) as db:
         db.execute("PRAGMA trusted_schema=OFF")
         db.execute("ATTACH ? AS original", (uri(backup / "install"),))
+        versions = [db.execute(f"PRAGMA {name}.data_version").fetchone()
+                    for name in ("main", "original")]
         db.execute("BEGIN")
         before = check_database(db, "original")
         after = check_database(db, "main")
@@ -243,6 +299,10 @@ def verify_database(root, backup):
         else:
             require(db.execute("SELECT file_id FROM original.files EXCEPT SELECT file_id "
                                "FROM main.files LIMIT 1").fetchone() is None, FILES_CHANGED)
+        db.execute("COMMIT")
+        for name, version in zip(("main", "original"), versions):
+            require(db.execute(f"PRAGMA {name}.data_version").fetchone() == version,
+                    "SQLite changed during verification")
     print(f"SQLite verified: schema {before} -> {after}", flush=True)
 
 
