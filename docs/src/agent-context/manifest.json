@@ -5,7 +5,7 @@
     "sha256": "a82c8620e91b5b56ba6207444dbf9f3c17f4ef73b21a46035175c81eedf00d41",
     "sources": {
       "docs/src/getting-started/private-nodes.md": "5c3f420e8d613ac091643b08a122d0e08b79830cf27c19335fd040db1b536e81",
-      "docs/src/getting-started/quick-start.md": "8eef4da8409f5c9eeed634ff23167448a263d2e0cfb44ca92dc4cdc1482c00dc",
+      "docs/src/getting-started/quick-start.md": "eece6440d6a3f7193ade136fce0bea64b4412f9d3285b8bf382a2497213b05ef",
       "docs/src/getting-started/troubleshooting.md": "7df7a6e9b44ca66ebaf6b2163eeb6d2b0664264496a51987e7e9806dc20fed0f",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
@@ -45,8 +45,8 @@
     "scope": "latest stable launcher; installer default verified locally",
     "sha256": "e802eb2811e70b9bacca7455b02dfd2b8aa1879ed66d117e8daa123d0038d63a",
     "sources": {
-      "docs/src/getting-started/first-stream.md": "4c2ce6852a65e0eceb729ac580db4d17b9fbdffca34f7aecb538dcec0b465be4",
-      "docs/src/getting-started/quick-start.md": "8eef4da8409f5c9eeed634ff23167448a263d2e0cfb44ca92dc4cdc1482c00dc",
+      "docs/src/getting-started/first-stream.md": "cfd65bacaf24c79ca49ef55d5aae7849980471c551a7548e3dcadbad5c6692ae",
+      "docs/src/getting-started/quick-start.md": "eece6440d6a3f7193ade136fce0bea64b4412f9d3285b8bf382a2497213b05ef",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
       "install.sh": "9186f276eb858e008d9d6dd9f6753910b61f18347b64154059ec3bfe3f911606",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
@@ -82,13 +82,13 @@
   "playlist-management": {
     "path": "playlist-management.txt",
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
-    "sha256": "20f0c1f90ea7924200818fb92e4c013d83c7cda914c65c9cd93387ffb4b90f4c",
+    "sha256": "664e98ae838727aa000d87ad84a4b2ea27f7d5918d10f92bc2231bfc93c509fc",
     "sources": {
       "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
       "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
       "docs/src/user-guide/artifacts.md": "c6145a2b7032b273d1b62bcc3b78edafdb7b4155512ba4a4cf8d2be897b29e39",
-      "docs/src/user-guide/routes.md": "dae7a0b1393a201758da954a7da96deb46aebe9f97b067490c7d717480301212",
+      "docs/src/user-guide/routes.md": "6f2bd97df9ef65aedbae87aff5a5d741654b996b49754bdd55073f023233a1e4",
       "docs/src/user-guide/rundowns.md": "b8b072222316bb273e59ca3f12adb8bafdb1734383e27f2d904b2ac4c6e0cba3",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
     },
@@ -97,13 +97,13 @@
   "route-setup": {
     "path": "route-setup.txt",
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
-    "sha256": "88b2f582453563b50139044cc65ed9042faa3721965cf4ad0f3d695be323ee8d",
+    "sha256": "dfd998a4bd92f6197580a58266260f0e240d7912ea34028b6af75d6bb72a3399",
     "sources": {
       "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
       "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
-      "docs/src/getting-started/first-stream.md": "4c2ce6852a65e0eceb729ac580db4d17b9fbdffca34f7aecb538dcec0b465be4",
+      "docs/src/getting-started/first-stream.md": "cfd65bacaf24c79ca49ef55d5aae7849980471c551a7548e3dcadbad5c6692ae",
       "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-      "docs/src/user-guide/routes.md": "dae7a0b1393a201758da954a7da96deb46aebe9f97b067490c7d717480301212",
+      "docs/src/user-guide/routes.md": "6f2bd97df9ef65aedbae87aff5a5d741654b996b49754bdd55073f023233a1e4",
       "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
     },
     "version": "v26.4.1"

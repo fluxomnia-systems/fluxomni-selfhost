@@ -326,11 +326,13 @@ Source: docs/src/user-guide/routes.md
 
 ### Playlist programming
 
-Open **Playlist settings** to see the planned program. Each queue row can show its planned duration and offset. The summary shows the finite total when every duration is known. Unknown durations and loops stay marked as uncertain.
+In the 26.4.2 preview, **Planned program** and the schedule control appear above the queue. On earlier builds, open **Playlist settings**. Each row can show its duration and offset. A looping playlist has no finite total. If media is unavailable, the total is unknown.
 
-**Playlist stinger** holds an optional Library clip. **Choose clip** selects it, and **Enable** inserts that clip between completed content files during sequential playback. Manual controls skip it.
+1. Select **Schedule** to set a start or **Edit** to change one. On phones the form opens inline above the queue.
+2. Under **Repeat**, choose **Once**, **Every day** or **Selected weekdays**. Set the date or days as needed, then check the time and time zone. Confirm replacement if you switch between a one-time and a recurring start.
+3. Select **Schedule** or **Save changes**. Check the start shown above the queue. Reopening a recurring schedule restores its saved repeat setting, days, time and time zone, even after you cancel an edit. You can pause or resume a recurring schedule here.
 
-**Schedule playlist start** sets when sequential playback should start. Choose **Once**, **Every day**, or **Selected weekdays**, then set the time and an IANA time zone. The route shows the next start, including the zone. Pause, resume, and replacement of an existing schedule stay on this control.
+For a clip between files, expand **Stinger settings** below the queue. It starts collapsed. Select **Choose clip** and **Enable**. The stinger plays between completed files during sequential playback. Manual controls skip it.
 
 When playback is confirmed, **Edit playback time** opens the timestamp editor on the progress line. You can also scrub **Playback position**. Until playback is confirmed, the progress line stays idle and the timestamp editor is not available.
 
@@ -462,11 +464,11 @@ Source: docs/src/user-guide/routes.md
 
 3. Submit the form with **Create route**.
 
-4. Read the **Route created** dialog. For an RTMP route it shows the **Publish address** and the **Stream key** for your encoder, each with a copy button. The key stays hidden until you select **Show key**. For SRT and WebRTC, the address is one full URL with the key hidden inside it. If the route has no media node yet, the dialog says that the address is not ready. When the route has a backup, the dialog says that it also has a backup address. Select **Done** to close it.
+4. In the 26.4.2 preview, **Route created** appears in the route list. You can keep working, select **Dismiss** or open **Encoder setup**. Earlier builds may open the connection dialog automatically.
 
-5. Confirm that the created route appears.
+5. If you use an encoder, copy the RTMP **Publish address** and **Stream key** separately. For SRT or WebRTC, copy the full URL. You can copy without revealing the key. Select **Done** to close the dialog. A pull source needs no encoder address.
 
-You can copy the same values later from the route actions or under **Sources** on the route page.
+If the address is not ready, check the media node assignment. Later, use **Route actions → Copy Primary publish URL** on the route card or select the primary source under **Sources**. See [First Stream](getting-started/first-stream.html#create-an-rtmp-route).
 
 Source: docs/src/user-guide/routes.md
 

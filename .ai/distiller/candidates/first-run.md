@@ -2,8 +2,8 @@
   "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "latest stable launcher; installer default verified locally",
   "sources": {
-    "docs/src/getting-started/first-stream.md": "4c2ce6852a65e0eceb729ac580db4d17b9fbdffca34f7aecb538dcec0b465be4",
-    "docs/src/getting-started/quick-start.md": "8eef4da8409f5c9eeed634ff23167448a263d2e0cfb44ca92dc4cdc1482c00dc",
+    "docs/src/getting-started/first-stream.md": "cfd65bacaf24c79ca49ef55d5aae7849980471c551a7548e3dcadbad5c6692ae",
+    "docs/src/getting-started/quick-start.md": "eece6440d6a3f7193ade136fce0bea64b4412f9d3285b8bf382a2497213b05ef",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
     "install.sh": "9186f276eb858e008d9d6dd9f6753910b61f18347b64154059ec3bfe3f911606",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"

@@ -14,6 +14,10 @@ These notes describe planned changes. Stable remains v26.4.1. Wait for the relea
 
 Signal opens by default unless your browser saved another choice. Follow the active source through a route to its outputs, spot a backup in use and check which deliveries failed. Switch to Classic to return to your saved layouts. Monitor shows incoming video, local playback and delivery separately. Check picture and sound at the receiver too.
 
+After you [create a route](getting-started/first-stream.md#create-an-rtmp-route), you can keep working in the list. Select **Encoder setup** only if you need the publish address or key. You can copy the key while it stays hidden.
+
+[Schedule a playlist](user-guide/routes.md#playlist-programming) or edit its start above the queue, next to the planned timing. On phones the form opens inline. Reopening a recurring schedule restores the saved repeat setting, days, time and time zone. **Stinger settings** stays collapsed until you open it.
+
 ### Send Program to another route
 
 Choose **Another route** for each receiving destination. Backup keeps a healthy primary on air. Primary moves the existing primary to backup while the link is in place. Each receiver can take one forwarded feed and cannot forward it again. Both nodes need forwarding support. Budget one upload per destination.

@@ -240,7 +240,8 @@ Credential rotation, recovery, and revocation are included in `v26.4.1`. Use tha
 
 ## Next Steps
 
-- Complete [First Stream](first-stream.md) to create an account, publish a route, add an output, and verify playback
+- Follow [First Stream](first-stream.md) to verify sign-in, publish a stream, add an output and check playback.
+- In the 26.4.2 preview, choose [Encoder setup](first-stream.md#create-an-rtmp-route) when you need credentials, or go straight to [playlist scheduling](../user-guide/routes.md#playlist-programming).
 - Configure [authentication and settings](../user-guide/settings.md)
 - Set per-node playlist normalization budgets in [Offline Preparation Resource Limits](configuration.md#offline-preparation-resource-limits)
 - Use [private access and tunnels](private-access.md) for Tailscale or Cloudflare Tunnel deployments

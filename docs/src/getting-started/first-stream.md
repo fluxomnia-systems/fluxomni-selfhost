@@ -30,9 +30,9 @@ The first saved user becomes an Admin and enables named-user sign-in. Save the c
 
 ![The New route form](../images/user-guide/create-route.jpg)
 
-Fluxomni then shows the **Route created** dialog with the **Publish address** and the **Stream key**. The key stays hidden until you select **Show key**. Use **Copy address** and **Copy key**, paste the values into your encoder, then select **Done**. If the dialog says that the address is not ready, the route has no media node yet. Copy the values later from the route page.
+In the 26.4.2 preview, **Route created** appears above the list. Keep working or select **Dismiss**. If you need the RTMP credentials, select **Encoder setup** in the notice. Earlier builds may open the connection dialog automatically.
 
-![The Route created dialog](../images/user-guide/flows/create-route-4-connection.jpg)
+Use **Copy address** for the **Publish address** and **Copy key** for the **Stream key**. The key stays hidden unless you select **Show key**. Select **Done** when finished. If the address is not ready, check that the route has a media node.
 
 To copy the full publish URL later, open the route page. Under **Sources**, select the primary source name, then select **Copy** beside its URL. On the route card in **Routes**, you can also use **Route actions → Copy Primary publish URL**. You can copy it while the key is hidden.
 
@@ -44,7 +44,7 @@ For SRT or WebRTC, create the route with that protocol and copy the full primary
 
 ### RTMP
 
-In OBS, open **Settings → Stream** and select **Service: Custom**. From the **Route created** dialog, paste the **Publish address** into **Server** and the **Stream key** into **Stream Key**. If you copied the full RTMP URL instead, split it at the final `/`:
+In OBS, open **Settings → Stream** and select **Service: Custom**. From **Encoder setup**, paste the **Publish address** into **Server** and the **Stream key** into **Stream Key**. If you copied the full RTMP URL instead, split it at the final `/`:
 
 - Copied URL: `rtmp://media.example.com:1935/live/pk_example`
 - **Server**: `rtmp://media.example.com:1935/live`
