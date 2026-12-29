@@ -30,7 +30,7 @@ The first saved user becomes an Admin and enables named-user sign-in. Save the c
 
 ![The New route form](../images/user-guide/create-route.jpg)
 
-In the 26.4.2 preview, **Route created** appears above the list. Keep working or select **Dismiss**. If you need the RTMP credentials, select **Encoder setup** in the notice. Earlier builds may open the connection dialog automatically.
+In the proposed 26.4.2 flow, encoder details still open by default after you create the route. If you turn off automatic opening in the general interface settings, select **Encoder setup** in the route list to open the details manually.
 
 Use **Copy address** for the **Publish address** and **Copy key** for the **Stream key**. The key stays hidden unless you select **Show key**. Select **Done** when finished. If the address is not ready, check that the route has a media node.
 

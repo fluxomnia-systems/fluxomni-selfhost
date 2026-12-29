@@ -30,11 +30,11 @@ Source: docs/src/user-guide/routes.md
 
 ### Playlist programming
 
-In the 26.4.2 preview, **Planned program** and the schedule control appear above the queue. On earlier builds, open **Playlist settings**. Each row can show its duration and offset. A looping playlist has no finite total. If media is unavailable, the total is unknown.
+In the proposed 26.4.2 layout, **Planned program** and the schedule control appear above the queue. On earlier builds, open **Playlist settings**. Each row can show its duration and offset. A looping playlist has no finite total. If media is unavailable, the total is unknown.
 
 1. Select **Schedule** to set a start or **Edit** to change one. On phones the form opens inline above the queue.
 2. Under **Repeat**, choose **Once**, **Every day** or **Selected weekdays**. Set the date or days as needed, then check the time and time zone. Confirm replacement if you switch between a one-time and a recurring start.
-3. Select **Schedule** or **Save changes**. Check the start shown above the queue. Reopening a recurring schedule restores its saved repeat setting, days, time and time zone, even after you cancel an edit. You can pause or resume a recurring schedule here.
+3. Select **Schedule** or **Save changes**. Check the start shown above the queue. When reopening a recurring schedule, verify the saved repeat setting, days, time and time zone before editing. You can pause or resume a recurring schedule here.
 
 For a clip between files, expand **Stinger settings** below the queue. It starts collapsed. Select **Choose clip** and **Enable**. The stinger plays between completed files during sequential playback. Manual controls skip it.
 

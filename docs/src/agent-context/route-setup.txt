@@ -25,7 +25,7 @@ Source: docs/src/user-guide/routes.md
 
 3. Submit the form with **Create route**.
 
-4. In the 26.4.2 preview, **Route created** appears in the route list. You can keep working, select **Dismiss** or open **Encoder setup**. Earlier builds may open the connection dialog automatically.
+4. In the proposed 26.4.2 flow, encoder details still open by default after you create a push route. If you turn off automatic opening in the general interface settings, select **Encoder setup** in the route list to open the details manually.
 
 5. If you use an encoder, copy the RTMP **Publish address** and **Stream key** separately. For SRT or WebRTC, copy the full URL. You can copy without revealing the key. Select **Done** to close the dialog. A pull source needs no encoder address.
 

@@ -4,9 +4,9 @@
   "sources": {
     "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
     "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
-    "docs/src/getting-started/first-stream.md": "cfd65bacaf24c79ca49ef55d5aae7849980471c551a7548e3dcadbad5c6692ae",
+    "docs/src/getting-started/first-stream.md": "6f4d13de3006820b518733fd0ec573d772884180f9664de6ddc8df6df1e502f9",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-    "docs/src/user-guide/routes.md": "6f2bd97df9ef65aedbae87aff5a5d741654b996b49754bdd55073f023233a1e4",
+    "docs/src/user-guide/routes.md": "65797bdc22f210030fbc1dc494ae19fc3073136cdef3e2028edddfd76184c6e3",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {
@@ -71,7 +71,7 @@ Source: docs/src/user-guide/routes.md
 
 3. Submit the form with **Create route**.
 
-4. In the 26.4.2 preview, **Route created** appears in the route list. You can keep working, select **Dismiss** or open **Encoder setup**. Earlier builds may open the connection dialog automatically.
+4. In the proposed 26.4.2 flow, encoder details still open by default after you create a push route. If you turn off automatic opening in the general interface settings, select **Encoder setup** in the route list to open the details manually.
 
 5. If you use an encoder, copy the RTMP **Publish address** and **Stream key** separately. For SRT or WebRTC, copy the full URL. You can copy without revealing the key. Select **Done** to close the dialog. A pull source needs no encoder address.
 

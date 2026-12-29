@@ -52,8 +52,8 @@ The walkthrough below shows an earlier layout. The 26.4.2 preview includes these
 - a new design named **Signal**, the default look: a menu at the top, **System health**, color themes, and routes drawn as lines from the sources to every output. The **Signal look** switch brings the Classic look with the side menu back;
 - a short form for a new route with a backup checkbox and **Pull from URL**, and a route page with one **Sources** list;
 - the page stays open with its last data when the connection drops, and turns gray until the server answers again;
-- optional [Encoder setup](getting-started/first-stream.md#create-an-rtmp-route) after route creation and a new **Add output** dialog;
-- [Playlist scheduling](user-guide/routes.md#playlist-programming) and planned timing above the queue. On phones, the schedule form opens inline;
+- a proposed option to turn off automatic [encoder details](getting-started/first-stream.md#create-an-rtmp-route) after route creation and a new **Add output** dialog;
+- a proposed [playlist layout](user-guide/routes.md#playlist-programming) with timing and scheduling above the queue and an inline form on phones;
 - live Monitor video, output preview and recordings for routes on private nodes;
 - the **Private node** choice in Add Node, the node forwarding port and GPU encoding. See [Private Media Nodes](getting-started/private-nodes.md).
 
