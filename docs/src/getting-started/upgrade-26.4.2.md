@@ -71,6 +71,8 @@ FLUXOMNI_DIR=/opt/fluxomni-media-node FLUXOMNI_VERSION=v26.4.2 \
 
 1. In each installation directory check `docker compose images` and `docker compose ps`. Match every Fluxomni service to v26.4.2. In Fleet, verify each node's identity, registration, capabilities and preparation limits. Check service ownership and preparation after reboot on migrated servers.
 2. Compare route IDs, owners, sources and output settings with your record. Outputs without a saved framing choice should keep **Original** (unchanged Program video). The **Portrait Fit** default for new Instagram and TikTok destinations does not apply retroactively. See [Routes](../user-guide/routes.md). An enabled output on a disabled route does not prove delivery. Check Library and DVR playback and read an existing object without relying on a warm cache.
+   If a prepared playlist’s node has lost its cached copies, open [Playlist actions](../user-guide/routes.md#playlist-programming) and choose **Prepare again**. Wait for the playlist to be ready before resuming playback. As in 26.4.1, preparation recreates the cached copies and leaves the original Library files unchanged.
+
 3. If you had active routes, get publisher and destination approval and re-enable one previously enabled route for a controlled test. Verify ingest, preview, reconnect and picture, framing and audio at each intended receiver. Confirm disabled outputs stay idle and Fleet counts match demand.
 4. Re-enable only the remaining routes that were previously enabled. The installer does not restore their enabled state. Check receivers and logs before reconnecting clients. Keep automatic updates off.
 

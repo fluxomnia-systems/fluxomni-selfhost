@@ -25,6 +25,7 @@ The 26.4.2 preview changes how you monitor routes, adds direct forwarding betwee
 - In 26.4.1, scheduling was under **Playlist settings**. The preview [playlist layout](user-guide/routes.md#playlist-programming) puts **Schedule** or **Edit** and planned timing above the queue. The form opens inline on phones, with **Stinger settings** collapsed below the queue. Recurring schedules reopen with their saved days, time and time zone. One-time starts display in the browser’s time zone.
 - In 26.4.1, the playlist header could show **LIVE** while a file played with no live outputs. The preview removes that badge. Check the active row and playback controls for what’s playing, and the route header for live outputs.
 - In Signal and Classic, the **Playlist actions** menu stays within reach while its button is visible. The menu closes if you scroll the button out of view or behind sticky controls. With the menu open, press **Tab** to reach the first available action or **Escape** to return focus to the visible button.
+- **After cache loss.** As in 26.4.1, prepared copies live on the media node. If they’re missing, choose **Playlist actions → Prepare again** before playback. Your Library originals stay unchanged.
 
 ### Optional workflows
 
