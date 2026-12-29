@@ -315,6 +315,8 @@ Source: docs/src/user-guide/routes.md
 
 ### Playlist
 
+In the 26.4.2 preview, the playlist header no longer shows **LIVE**. The active row and playback controls show what’s playing. Check the route header for delivery status. **Running** means the route carries media with no live outputs. **LIVE** means at least one output is live.
+
 Choose the **Playlist** or **Everything** view of the route page to manage file-based playout:
 
 - **Now playing** — current file, codec summary, progress, and transport controls.
