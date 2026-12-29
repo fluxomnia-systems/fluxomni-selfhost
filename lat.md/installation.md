@@ -479,6 +479,8 @@ After stop, the installer checks reservations again and saves the install tree, 
 
 The control plane migrates SQLite. Before ownership changes and after startup, compare the live database with its cold copy. Check integrity, foreign keys, migration checksums, accounts, node credentials and durable IDs.
 
+For schema 37 → 38, ownership transfer changes the filesystem change time used in local thumbnail identities. Core can retire a published thumbnail and generate a new ID. The verifier checks both catalogs in order, the retained file documents and deletion intents, tags, normalization outputs and local relay bytes. Allow time to read both media copies. Only a verified thumbnail of an unchanged local source can enter or leave the catalog. A removal needs the cold Ready operation, its matching Deleted receipt, the immutable input, a successful job and matching bytes. Missing evidence stops migration. Keep the cold backup and pending marker for recovery.
+
 The WAL test advances schema 37 to 38. It rejects missing rows, changed passwords, invalid foreign keys and broken migration history.
 
 ## S3 directory selection

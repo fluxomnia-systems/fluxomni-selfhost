@@ -51,6 +51,165 @@ def check_database(db, schema):
     return version
 
 
+FILES_CHANGED = "SQLite migration changed files"
+RECIPE = "thumbnail-jpeg-320x180-v1"
+RELAY = {"location_type": "ControlPlaneRelay", "authority": "Durable"}
+
+
+def document(raw):
+    def unique(pairs):
+        obj = dict(pairs)
+        require(len(obj) == len(pairs), FILES_CHANGED)
+        return obj
+
+    value = json.loads(raw, object_pairs_hook=unique)
+    require(isinstance(value, dict), FILES_CHANGED)
+    return value
+
+
+def fingerprint(directory, name):
+    require(isinstance(name, str) and Path(name).name == name and name not in ("", ".", ".."),
+            FILES_CHANGED)
+    videos = directory / "data/videos"
+    parent = os.open(videos, os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY)
+    try:
+        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
+    finally:
+        os.close(parent)
+    with os.fdopen(fd, "rb") as stream:
+        info = os.fstat(fd)
+        require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, FILES_CHANGED)
+        digest = hashlib.sha256()
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+        require(info.st_ctime_ns == os.fstat(fd).st_ctime_ns, FILES_CHANGED)
+        return digest.hexdigest(), info
+
+
+def receipt(db, schema, file_id):
+    # Core keeps the operation and immutable execution input even after cleanup.
+    rows = db.execute(f"""
+        SELECT o.publication, o.operation_id, o.source_file_id, o.source_version,
+               o.sha256, o.bytes, i.source_sha256, i.source_bytes, i.toolchain,
+               i.version, i.recipe, i.file
+        FROM {schema}.thumbnail_operations o LEFT JOIN {schema}.thumbnail_operation_inputs i
+          ON i.operation_id=o.operation_id AND i.codec=1
+        WHERE o.result_file_id=? LIMIT 2
+    """, (file_id,)).fetchall()
+    require(len(rows) == 1 and rows[0][-1] is not None, FILES_CHANGED)
+    return rows[0]
+
+
+def verify_thumbnail(db, schema, directory, file_id, payload, sources):
+    require(re.fullmatch(r"thumbnail-[0-9a-f]{64}", file_id) and
+            payload["artifact"]["kind"] == "Thumbnail", FILES_CHANGED)
+    row = receipt(db, schema, file_id)
+    state, op, source, revision, digest, size, sha, count, tool, version, recipe, captured = row
+    require(state == "Ready" and source in sources and recipe == RECIPE, FILES_CHANGED)
+    if schema == "original":
+        require(receipt(db, "main", file_id) == ("Deleted", *row[1:]), FILES_CHANGED)
+
+    # Mirror Core's admission operation ID and ThumbnailTask::key, not just a prefix.
+    identity = json.dumps([source, revision, tool, recipe], ensure_ascii=False, separators=(",", ":"))
+    require(hashlib.sha256(identity.encode()).hexdigest() == op and
+            hashlib.sha256(revision.encode()).hexdigest() == version and
+            re.fullmatch("[0-9a-f]{64}", tool), FILES_CHANGED)
+    key = hashlib.sha256()
+    for part in (recipe, source, sha, tool, version, str(count)):
+        data = part.encode()
+        key.update(len(data).to_bytes(8, "big") + data)
+    result = key.hexdigest()
+    require(file_id == "thumbnail-" + result, FILES_CHANGED)
+
+    jobs = db.execute(f"""
+        SELECT j.output FROM {schema}.artifact_jobs j
+        JOIN {schema}.artifact_job_inputs i ON i.job_id=j.job_id
+        WHERE j.kind='Thumbnail' AND i.kind='Thumbnail' AND j.state='Succeeded'
+          AND i.thumbnail_operation_id=? AND j.desired_key=? LIMIT 2
+    """, (op, "thumbnail:" + op)).fetchall()
+    require(len(jobs) == 1 and document(jobs[0][0]) == {"key": result, "sha256": digest},
+            FILES_CHANGED)
+
+    # Only local uploaded sources can change version here. chown changes ctime,
+    # but leaves the descriptor, inode, size, mtime and contents intact.
+    original, checksum, info = sources[source]
+    task = document(captured)
+    require(task["file_id"] == source and task["state"] == "Local" and
+            task["artifact"] == original and sha == checksum and count == info.st_size,
+            FILES_CHANGED)
+    descriptor, dev, ino, length, sec, ns, csec, cns = revision.rsplit(":", 7)
+    artifact = json.loads(json.dumps(original))
+    for field in ("location", "lookup"):
+        artifact[field].pop("fetch_url", None)
+    ctime = int(csec) * 10**9 + int(cns)
+    require(document(descriptor) == artifact and
+            (int(dev), int(ino), int(length)) == (info.st_dev, info.st_ino, count) and
+            int(sec) * 10**9 + int(ns) == info.st_mtime_ns and
+            (ctime < info.st_ctime_ns if schema == "original" else ctime == info.st_ctime_ns),
+            FILES_CHANGED)
+
+    # The published catalog shape is closed. Extra ownership, lifecycle or
+    # source fields must never turn a user asset into an expendable thumbnail.
+    metadata = payload["local_metadata"]
+    require(set(metadata) == {"size", "created_at"} and
+            payload == {
+                "file_id": file_id, "name": "Video thumbnail", "state": "Local",
+                "error": None, "stream_stat": None, "local_metadata": metadata,
+                "artifact": {
+                    "kind": "Thumbnail", "publish": RELAY,
+                    "location": dict(RELAY, object_key=file_id),
+                    "lookup": {"object_key": file_id, "source_file_id": source,
+                               "recipe_id": recipe + ":" + result, "recipe_hash": result},
+                    "lifecycle": {"policy": "FollowSource", "source_file_id": source},
+                },
+            }, FILES_CHANGED)
+    actual, stored = fingerprint(directory, file_id)
+    require(actual == digest and 0 < stored.st_size <= 262144 and
+            size == f"{stored.st_size:020}" and metadata["size"] == stored.st_size, FILES_CHANGED)
+
+
+def verify_files(db, root, cold):
+    def catalog(schema):
+        rows = db.execute(f"SELECT file_id, file_order_key, payload, deletion_pending "
+                          f"FROM {schema}.files ORDER BY file_order_key")
+        result = {}
+        for position, (key, order, raw, pending) in enumerate(rows):
+            require(key not in result and order == f"{position:020}", FILES_CHANGED)
+            result[key] = raw, pending
+        return result
+
+    for table in ("file_tags", "normalization_outputs"):
+        for left, right in (("original", "main"), ("main", "original")):
+            changed = db.execute(f"SELECT * FROM {left}.{table} "
+                                 f"EXCEPT SELECT * FROM {right}.{table} LIMIT 1")
+            require(changed.fetchone() is None, FILES_CHANGED)
+    before, after = catalog("original"), catalog("main")
+    # Removing a generated row can renumber later positions. Keep relative order.
+    require([k for k in before if k in after] == [k for k in after if k in before], FILES_CHANGED)
+    sources = {}
+    for key, row in before.items():
+        if key not in after:
+            continue
+        require(row == after[key], FILES_CHANGED)
+        file = document(row[0])
+        require(file["file_id"] == key, FILES_CHANGED)
+        artifact = file.get("artifact") or {}
+        publish = artifact.get("publish", {})
+        if file.get("state") == "Local" and publish.get("location_type") == "ControlPlaneRelay":
+            old, _ = fingerprint(cold, key)
+            current, info = fingerprint(root, key)
+            require(old == current, FILES_CHANGED)
+            if artifact.get("kind") == "SourceAsset" and publish == RELAY and row[1] is None:
+                sources[key] = artifact, current, info
+
+    for schema, directory, rows, other in (("original", cold, before, after),
+                                           ("main", root, after, before)):
+        for key in rows.keys() - other.keys():
+            raw, pending = rows[key]
+            require(pending is None, FILES_CHANGED)
+            verify_thumbnail(db, schema, directory, key, document(raw), sources)
+
+
 def verify_database(root, backup):
     # The control plane owns schema changes. Compare the cold copy in one read transaction.
     def uri(directory):
@@ -72,11 +231,18 @@ def verify_database(root, backup):
             ("media_nodes", "media_node_id"),
             ("restreams", "restream_id, owner_id"),
             ("settings", "settings_id, settings_key"),
-            ("files", "file_id"),
         ):
             missing = db.execute(f"SELECT {columns} FROM original.{table} "
                                  f"EXCEPT SELECT {columns} FROM main.{table} LIMIT 1")
             require(missing.fetchone() is None, f"SQLite migration changed {table}")
+        if (before, after) == (37, 38):
+            try:
+                verify_files(db, root, backup / "install")
+            except (AttributeError, KeyError, OSError, TypeError, ValueError, RecursionError) as error:
+                raise RuntimeError(FILES_CHANGED) from error
+        else:
+            require(db.execute("SELECT file_id FROM original.files EXCEPT SELECT file_id "
+                               "FROM main.files LIMIT 1").fetchone() is None, FILES_CHANGED)
     print(f"SQLite verified: schema {before} -> {after}", flush=True)
 
 
