@@ -30,7 +30,7 @@ The first saved user becomes an Admin and enables named-user sign-in. Save the c
 
 ![The New route form](../images/user-guide/create-route.jpg)
 
-In the proposed 26.4.2 flow, encoder details still open by default after you create the route. To skip the dialog, turn off **Settings → General → This browser → Show encoder details after creating a route**. The change applies immediately in this browser only. The browser saves your choice locally unless storage is blocked. To open the details manually, select **Encoder setup** in the **Route created** notice once the route card appears and you can edit it.
+In the 26.4.2 preview, encoder details still open by default after you create the route. To skip the dialog, turn off **Settings → General → This browser → Show encoder details after creating a route**. The change applies immediately in this browser only. The browser saves your choice locally unless storage is blocked. To open the details manually, select **Encoder setup** in the **Route created** notice once the route card appears and you can edit it.
 
 Use **Copy address** for the **Publish address** and **Copy key** for the **Stream key**. The key stays hidden unless you select **Show key**. Select **Done** when finished. If the address is not ready, check that the route has a media node.
 

@@ -4,9 +4,9 @@
   "sources": {
     "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
     "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
-    "docs/src/getting-started/first-stream.md": "5625d1bfd7b9154ddc7e698f94a02b7bd0fa60e11d4e4fc3eda8f89508901952",
+    "docs/src/getting-started/first-stream.md": "33becb4e8a114193c268b73c67d09297c12117e3249739d08fe638f0081a33d3",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-    "docs/src/user-guide/routes.md": "34072353477980c277331ccff6c9f919b53f463bb4d75f2c02f5f03d7867bd92",
+    "docs/src/user-guide/routes.md": "6555ca880f078116e86294547d84dc16626d68083a123252cd6c1c1de2ccea8a",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {
@@ -71,7 +71,7 @@ Source: docs/src/user-guide/routes.md
 
 3. Submit the form with **Create route**.
 
-4. In the proposed 26.4.2 flow, encoder details still open by default after you create a push route. To skip the dialog, turn off **Settings → General → This browser → Show encoder details after creating a route**. The change applies immediately in this browser only. The browser saves your choice locally unless storage is blocked. To open the details manually, select **Encoder setup** in the **Route created** notice once the route card appears and you can edit it.
+4. In the 26.4.2 preview, encoder details still open by default after you create a push route. To skip the dialog, turn off **Settings → General → This browser → Show encoder details after creating a route**. The change applies immediately in this browser only. The browser saves your choice locally unless storage is blocked. To open the details manually, select **Encoder setup** in the **Route created** notice once the route card appears and you can edit it.
 
 5. If you use an encoder, copy the RTMP **Publish address** and **Stream key** separately. For SRT or WebRTC, copy the full URL. You can copy without revealing the key. Select **Done** to close the dialog. A pull source needs no encoder address.
 

@@ -241,7 +241,7 @@ Credential rotation, recovery, and revocation are included in `v26.4.1`. Use tha
 ## Next Steps
 
 - Follow [First Stream](first-stream.md) to verify sign-in, publish a stream, add an output and check playback.
-- In the proposed 26.4.2 flow, [encoder details](first-stream.md#create-an-rtmp-route) still open by default after you create a push route. To skip the dialog, turn off **Settings → General → This browser → Show encoder details after creating a route**. The change applies immediately in this browser only. See also [playlist scheduling](../user-guide/routes.md#playlist-programming).
+- In the 26.4.2 preview, [encoder details](first-stream.md#create-an-rtmp-route) still open by default after you create a push route. To skip the dialog, turn off **Settings → General → This browser → Show encoder details after creating a route**. The change applies immediately in this browser only. See also [playlist scheduling](../user-guide/routes.md#playlist-programming).
 - Configure [authentication and settings](../user-guide/settings.md)
 - Set per-node playlist normalization budgets in [Offline Preparation Resource Limits](configuration.md#offline-preparation-resource-limits)
 - Use [private access and tunnels](private-access.md) for Tailscale or Cloudflare Tunnel deployments
