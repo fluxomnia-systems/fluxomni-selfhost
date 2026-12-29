@@ -6,44 +6,37 @@ The changelog is editorial release copy. Use `release-manifest.json` as the fact
 
 ## 26.4.2 preview (unreleased)
 
-These notes describe planned changes. Stable remains v26.4.1. Wait for the release announcement and matching installer and images before upgrading.
+### What's different from 26.4.1
 
-**Plan downtime before upgrading.** Read the [26.4.2 upgrade guide](getting-started/upgrade-26.4.2.md) first. The control plane upgrades SQLite schema 37 to 38 on startup. To go back, restore the stopped backup and its original images together. Never start older images on migrated data.
+The 26.4.2 preview changes how you monitor routes, adds direct forwarding between routes and tightens startup and failover defaults. **Stable remains v26.4.1.** Wait for the release announcement and matching images before upgrading.
 
-### Follow a stream through Signal
+**Plan downtime.** Startup migrates SQLite from schema 37 to 38. Drain routes, stop all writers and take a cold backup of the database, configuration, secrets and media. Test restoration in isolation. To roll back, restore that backup with the original images. **Never run older images against migrated data.** Follow the [26.4.2 upgrade guide](getting-started/upgrade-26.4.2.md).
 
-Signal opens by default unless your browser saved another choice. Follow the active source through a route to its outputs, spot a backup in use and check which deliveries failed. Switch to Classic to return to your saved layouts. Monitor shows incoming video, local playback and delivery separately. Check picture and sound at the receiver too.
+### Routes and delivery
 
-After you [create a route](getting-started/first-stream.md#create-an-rtmp-route), you can keep working in the list. Select **Encoder setup** only if you need the publish address or key. You can copy the key while it stays hidden.
+- **Monitoring.** Signal becomes the default unless your browser saved another choice. Follow the active source through Program to each destination and spot failed deliveries in one view. Choose Classic for the previous sidebar layout. Monitor separates input, local playback and output delivery. Still check picture and sound at the receiver.
+- **Forwarding.** Alongside URL destinations, **Another route** sends Program directly to a receiving route. Backup preserves a healthy primary. Primary moves it to backup while linked. Each receiver accepts one forwarded feed and cannot forward it again. Both nodes need forwarding support. Allow one upload per receiver.
+- **Failover.** 26.4.1 allowed multiple live backups. New routes get one configurable live backup. For existing routes, startup keeps the enabled preferred backup or the first enabled one by priority. It disables the others without deleting them. Review priorities before upgrading. Automatic return to a healthy primary now waits ten seconds by default on routes without a saved hold. Set zero to disable the delay.
+- **Control plane outages.** A node with a valid assignment can switch to an approved backup or file fallback locally. A confirmed sequential playlist can continue on that node while authorized media is available. A missing required file or failed checkpoint stops playback.
 
-[Schedule a playlist](user-guide/routes.md#playlist-programming) or edit its start above the queue, next to the planned timing. On phones the form opens inline. Reopening a recurring schedule restores the saved repeat setting, days, time and time zone. **Stinger settings** stays collapsed until you open it.
+### Proposed route and playlist controls
 
-### Send Program to another route
+- In 26.4.1 you could copy the publish URL in the route workspace. The proposed [route creation flow](getting-started/first-stream.md#create-an-rtmp-route) keeps the list open. Choose **Encoder setup** only when needed to copy the RTMP address and masked key separately. Route actions remain available later.
+- Scheduling already exists under **Playlist settings**. The proposed [playlist layout](user-guide/routes.md#playlist-programming) puts **Schedule** or **Edit** and planned timing above the queue. The form opens inline on phones. Reopening a recurring schedule restores the repeat setting, days, time and time zone. **Stinger settings** starts collapsed.
 
-Choose **Another route** for each receiving destination. Backup keeps a healthy primary on air. Primary moves the existing primary to backup while the link is in place. Each receiver can take one forwarded feed and cannot forward it again. Both nodes need forwarding support. Budget one upload per destination.
+### Optional workflows
 
-### Prepare a clip in OBS Desk
+- **OBS Desk** moves from a standalone app to a [browser dock](user-guide/obs-desk.md). Sign in with a named account over HTTPS or localhost. In Studio Mode, preview a Library clip before taking it live. Start and stop streaming in OBS.
+- **[Connect](getting-started/connect.md)** already supported read access. Read only remains the default. Eligible users can grant project controls such as playlist replacement. Review permissions in **Settings → Connected apps**.
+- **[Object storage](getting-started/object-storage.md)** extends existing S3 support to Library originals from new uploads and completed imports. Back up the bucket and remaining local originals together.
 
-Copy the dock URL from **Settings → Connected apps** and sign in with a named account over HTTPS or localhost. In OBS Studio’s Studio Mode, prepare a Library clip, check Preview, take it live and return to the studio. Start and stop streaming in OBS. See [OBS Desk](user-guide/obs-desk.md).
+### Installation and compatibility
 
-### Approve AI access locally
-
-[Connect](getting-started/connect.md) is optional. An Admin registers a public HTTPS installation and users approve each client locally. Start with read access and review permissions in **Connected apps**. [Direct MCP](api/mcp.md) uses its own HTTPS endpoint and OpenID Connect issuer. Keep passwords and stream keys out of chat.
-
-### Keep prepared media on air
-
-If the control plane disconnects, a node with a valid assignment can switch to an approved backup or file fallback. A confirmed sequential playlist can keep playing on that node while authorized media is available. A missing required file or failed checkpoint stops playback.
-
-### Store Library originals in S3
-
-New uploads and completed imports can use a private bucket. Verify authenticated access through the media relay before moving originals. Back up bucket contents, remaining local originals, database and storage keys together. See [Object Storage](getting-started/object-storage.md).
-
-### Before switching versions
-
-- Verify a password Admin or working browser OIDC before restarting a non-loopback HTTP listener. On a fresh full install with local sign-in, set the Admin password in the [installer](getting-started/quick-start.md#first-admin-on-supported-builds), then sign in as `admin`. Existing passwords stay unchanged.
-- Drain routes, stop writers and take a cold backup including configuration, credentials and media. Rehearse restoration in isolation. Upgrade the frontend, control plane and every media node together. Keep node data. On the first restart after upgrading, the node cannot yet prove its earlier processes stopped. Check Fleet before restoring traffic.
-- Review routes with multiple live backups. Startup keeps the enabled preferred backup or the first enabled backup by priority. It disables the others without deleting them. Check the ten-second primary recovery hold on routes without a saved value. Set it to zero to disable the hold.
-- Regenerate GraphQL clients. Handle a nullable `Output.dst` for route destinations and `RouteForwardingSource` in `SourceDefinition`. Replace `setPlaylistLoop` and `setPlaylistSingleLoop` with `setPlaylistLoopMode` using `OFF`, `SINGLE` or `PLAYLIST`. Accept UTC timestamps ending in `Z` and nonzero fractional seconds.
+- **Sign-in.** On supported fresh installs with local sign-in, [set the Admin password in the installer](getting-started/quick-start.md#first-admin-on-supported-builds) before opening the browser. In 26.4.1 the first user was created in the browser. Existing passwords stay unchanged. Non-loopback HTTP startup now requires a password Admin or configured browser OIDC.
+- **Google Drive.** JSON exports now omit the API key, even for Admins. An import without a key preserves the installed key. Protect older exports that may contain it and enter the key separately on a new installation.
+- **Fleet.** Upgrade the frontend, control plane and all media nodes together. Preserve node data and check Fleet before restoring traffic. On the first restart after upgrading, nodes cannot yet prove earlier processes exited.
+- **GraphQL.** Regenerate clients. Route destinations make `Output.dst` nullable. Handle `RouteForwardingSource` in `SourceDefinition` and add `SourceInputKind.ROUTE_FORWARDING` to exhaustive matches. Replace `setPlaylistLoop` and `setPlaylistSingleLoop` with `setPlaylistLoopMode` (`OFF`, `SINGLE` or `PLAYLIST`). `PlaylistLoopModeInput` replaces both `PlaylistLoopInput` and `PlaylistSingleLoopInput`. Accept UTC timestamps ending in `Z` and nonzero fractional seconds.
+- **Licensing.** The proposed Fluxomni Terms of Use replace PolyForm Noncommercial and permit commercial operation on infrastructure you control. Review the terms before adopting the release.
 
 ## v26.4.1 - 21 November 2026
 
