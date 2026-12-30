@@ -4,7 +4,7 @@ Each route in Fluxomni is a separate streaming pipeline. It has its own stream i
 
 ## Flow Overview
 
-This video shows an earlier layout. It covers how to create an RTMP route, copy its publish URL into an encoder, wait for it to become live, check the HLS preview, and add an output such as YouTube.
+This video shows how to create an RTMP route, copy its publish URL into an encoder, wait for it to become live, check the HLS preview, and add an output such as YouTube.
 
 <video controls muted playsinline width="100%">
   <source src="../videos/user-guide/flow-overview.webm" type="video/webm">
@@ -238,6 +238,12 @@ Choose the **Playlist** or **Everything** view of the route page to manage file-
 - **File list** — codec metadata plus signal-integrity badges such as **REF**, **DIFF**, or **ERROR**.
 
 ### Playlist programming
+
+This video chooses a stinger, sets a weekday schedule, and opens the readiness checklist.
+
+<video controls muted playsinline width="100%">
+  <source src="../videos/user-guide/playlist-programming.webm" type="video/webm">
+</video>
 
 In 26.4.2, **Planned program** and the schedule control appear above the queue. On earlier builds, open **Playlist settings**. Each row can show its duration and offset. A looping playlist has no finite total. If media is unavailable, the total is unknown.
 

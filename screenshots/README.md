@@ -41,7 +41,7 @@ npm run capture:v264:headed
 | `FLUXOMNI_CAPTURE_OBS_PASSWORD` | _(empty)_ | Password of the OBS WebSocket server. Required for `obs-desk.png` |
 | `FLUXOMNI_CAPTURE_OBS_PORT` | `4455` | Port of the OBS WebSocket server on this machine |
 
-Regenerating images and videos requires a reachable Fluxomni instance. v26.4.0 stills and WebMs require a **v26.4.0** or newer instance. The current stills show the published **26.4.2** release in the Signal look, which is the default, with the Plum colors that a new browser starts with. `routes-list.jpg` and `route-workspace.jpg` show the Classic look; their captures set it in the browser storage. `login.jpg` is captured in a new browser context without a session, and only when the instance asks for sign-in. Passwords, enrollment codes, stream keys, and Tailscale-only hosts stay in the environment or on the live page; they are not written into this repository. When `FLUXOMNI_URL` is unset, the suite tries `http://localhost`. If that instance is down or returns an error, the capture run skips instead of failing, so docs CI does not need a live stack.
+Regenerating images and videos requires a reachable Fluxomni instance. v26.4.0 stills and WebMs require a **v26.4.0** or newer instance. The current stills and `flow-overview.webm`, `rundowns.webm` and `playlist-programming.webm` show the published **26.4.2** release in the Signal look, which is the default, with the Plum colors that a new browser starts with. `routes-list.jpg` and `route-workspace.jpg` show the Classic look; their captures set it in the browser storage. `login.jpg` is captured in a new browser context without a session, and only when the instance asks for sign-in. Passwords, enrollment codes, stream keys, and Tailscale-only hosts stay in the environment or on the live page; they are not written into this repository. When `FLUXOMNI_URL` is unset, the suite tries `http://localhost`. If that instance is down or returns an error, the capture run skips instead of failing, so docs CI does not need a live stack.
 
 ### Check the end of the run
 
@@ -146,7 +146,7 @@ The videos start from the loaded Routes page, then use mouse movement, short pau
 
 `docs/src/videos/user-guide/v2642-overview.webm` is edited by hand from screen recordings, with section cards, captions and music. No capture script writes it.
 
-`flow-overview.webm` is the landing-oriented overview. It creates an RTMP route through the UI, reads the generated publish URL, starts an FFmpeg publisher, waits for the route to become live, opens the HLS preview, adds a YouTube-style output, and saves the recorded browser interaction.
+`flow-overview.webm` is the landing-oriented overview. It creates an RTMP route through the UI, reads the generated publish URL, starts an FFmpeg publisher, waits for the route to become live, opens the HLS preview, adds a YouTube-style output, and saves the recorded browser interaction. The wait between the start of the publisher and the first picture is cut from the video.
 
 ### v26.4.0 operator surfaces
 
@@ -171,7 +171,7 @@ Stills are written to `docs/src/images/user-guide/v264/` when the UI can be driv
 - `fleet-preparation.jpg` — preparation CPU, memory, task, and queue figures
 - `fleet-enroll.jpg` — Add Node enrollment form, with secrets masked
 
-Short WebMs use the same callout pacing as the guided flows. By default they are written where the user guide embeds them, `docs/src/videos/user-guide/`:
+Short WebMs use the same callout pacing as the guided flows. Before the recording, the suite waits until the Library thumbnails are ready. This can take more than a minute. By default they are written where the user guide embeds them, `docs/src/videos/user-guide/`:
 
 - `rundowns.webm` — create, save, and duplicate a rundown
 - `playlist-programming.webm` — timing, stinger, weekday schedule, and readiness

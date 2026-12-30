@@ -10,11 +10,17 @@ const DEFAULT_TRIM_SECONDS = Number(
   process.env.FLUXOMNI_VIDEO_TRIM_START_SECONDS ?? '5.5',
 );
 
+/** Call it when the recorded page opens. The result gives the current second of the recording. */
+export function startRecordingClock() {
+  const startedAt = Date.now();
+  return () => (Date.now() - startedAt) / 1000;
+}
+
 export async function saveRecordedVideo(
   page: Page,
   context: BrowserContext,
   outputPath: string,
-  options: { trimStartSeconds?: number } = {},
+  options: { trimStartSeconds?: number; cut?: { from: number; to: number } } = {},
 ) {
   mkdirSync(dirname(outputPath), { recursive: true });
   const video = page.video();
@@ -26,16 +32,23 @@ export async function saveRecordedVideo(
   await video.saveAs(rawPath);
 
   const trimStartSeconds = options.trimStartSeconds ?? DEFAULT_TRIM_SECONDS;
-  if (trimStartSeconds <= 0) {
+  if (trimStartSeconds <= 0 && !options.cut) {
     renameSync(rawPath, outputPath);
     return;
   }
 
-  trimVideoLeadIn(rawPath, outputPath, trimStartSeconds);
+  trimVideo(rawPath, outputPath, trimStartSeconds, options.cut);
   rmSync(rawPath, { force: true });
 }
 
-function trimVideoLeadIn(inputPath: string, outputPath: string, seconds: number) {
+/** Removes the start of the recording and, when given, one waiting part inside it. */
+function trimVideo(
+  inputPath: string,
+  outputPath: string,
+  startSeconds: number,
+  cut?: { from: number; to: number },
+) {
+  const keep = `gte(t,${startSeconds})` + (cut ? `*not(between(t,${cut.from},${cut.to}))` : '');
   const result = spawnSync(
     'ffmpeg',
     [
@@ -45,8 +58,8 @@ function trimVideoLeadIn(inputPath: string, outputPath: string, seconds: number)
       'error',
       '-i',
       inputPath,
-      '-ss',
-      String(seconds),
+      '-vf',
+      `select='${keep}',setpts=N/FRAME_RATE/TB`,
       '-c:v',
       'libvpx',
       '-crf',
@@ -66,7 +79,7 @@ function trimVideoLeadIn(inputPath: string, outputPath: string, seconds: number)
 
   if (result.status !== 0) {
     throw new Error(
-      `ffmpeg could not trim video lead-in: ${result.stderr || result.stdout}`,
+      `ffmpeg could not trim the video: ${result.stderr || result.stdout}`,
     );
   }
 }
