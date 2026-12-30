@@ -16,7 +16,7 @@ import {
 } from '../helpers/publisher';
 import { closeRouteCreatedDialog, waitForAppReady, waitForMonitorPlaying } from '../helpers/readiness';
 import { cleanupSeededRoutes } from '../helpers/seed';
-import { saveRecordedVideo } from '../helpers/video';
+import { saveRecordedVideo, startRecordingClock } from '../helpers/video';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -55,11 +55,15 @@ test.describe('Overview video', () => {
   }) => {
     await warmAppInBrowser(browser);
     const { context, page } = await createRecordedPage(browser);
+    const seconds = startRecordingClock();
+    let start = 0;
+    let cut: { from: number; to: number } | undefined;
     let publisher: ChildProcessWithoutNullStreams | undefined;
 
     try {
       await page.goto('/routes');
       await waitForAppReady(page);
+      start = seconds();
       await page.waitForTimeout(1200);
 
       const newRouteButton = getCreateRouteButton(page);
@@ -101,6 +105,8 @@ test.describe('Overview video', () => {
       const primaryRow = main.getByText('Primary', { exact: true }).first();
       await holdCallout(page, primaryRow, 'The publish address is here', 'right', 1300);
 
+      // The wait for the first picture is cut from the video.
+      const waitFrom = seconds();
       publisher = startRtmpPublisher(publishUrl);
       await waitForRouteLive(ROUTE_LABEL);
       // A new stream has no HLS segments for some seconds. Load the page when they exist.
@@ -110,6 +116,7 @@ test.describe('Overview video', () => {
         await waitForAppReady(page);
         if (await monitorPlays(page, 12_000)) break;
       }
+      cut = { from: waitFrom, to: seconds() };
       const monitorPanel = page.locator('main video:visible, main canvas:visible').first();
       await holdCallout(page, monitorPanel, 'The stream arrived', 'left', 1400);
 
@@ -141,7 +148,8 @@ test.describe('Overview video', () => {
     } finally {
       stopPublisher(publisher);
       await saveRecordedVideo(page, context, resolve(VIDEOS_DIR, 'flow-overview.webm'), {
-        trimStartSeconds: 3,
+        trimStartSeconds: start,
+        cut,
       });
     }
   });

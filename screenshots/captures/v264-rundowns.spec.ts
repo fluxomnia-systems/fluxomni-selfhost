@@ -6,12 +6,13 @@ import { createAuthenticatedApi } from '../helpers/auth';
 import { captureUnavailableReason, gateCapture, skipIfCaptureUnavailable } from '../helpers/instance';
 import { holdCallout, smoothClick, smoothFill } from '../helpers/pacing';
 import { waitForAppReady, waitForThumbnails } from '../helpers/readiness';
-import { saveRecordedVideo } from '../helpers/video';
+import { saveRecordedVideo, startRecordingClock } from '../helpers/video';
 import {
   captureStill,
   openPlaylistWorkspace,
   openRecordedPage,
   v264VideoDir,
+  warmThumbnails,
 } from '../helpers/v264-ui';
 import {
   cleanupV264,
@@ -105,17 +106,23 @@ test('rundown-apply.jpg — apply revision to an idle suite route', async ({ pag
 });
 
 test('rundowns.webm — create, save, and duplicate a rundown', async ({ browser }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(300_000);
   const data = requiredScenario();
   const videoDir = test.info().outputPath('videos');
+  await warmThumbnails(browser);
   const { context, page } = await openRecordedPage(browser, videoDir);
+  const seconds = startRecordingClock();
+  let start = 0;
   try {
+    await page.goto('/rundowns');
+    await waitForAppReady(page);
+    start = seconds();
     await editRundown(page, data, {
       paced: true,
       name: `${V264_RUNDOWN_NAME} walkthrough`,
     });
     const duplicate = page.getByRole('button', { name: 'Duplicate', exact: true });
-    await holdCallout(page, duplicate, 'Duplicate the revision', 'left', 900);
+    await holdCallout(page, duplicate, 'Duplicate the revision', 'left', 1500);
     await smoothClick(page, duplicate);
     await expect(page.getByText(/independent copy created/i)).toBeVisible({ timeout: 15_000 });
     await holdCallout(
@@ -123,12 +130,12 @@ test('rundowns.webm — create, save, and duplicate a rundown', async ({ browser
       page.getByText(`${V264_RUNDOWN_NAME} walkthrough copy`).first(),
       'Independent copy',
       'right',
-      1200,
+      1800,
     );
     await page.waitForTimeout(800);
   } finally {
     await saveRecordedVideo(page, context, resolve(v264VideoDir(), 'rundowns.webm'), {
-      trimStartSeconds: 2,
+      trimStartSeconds: start,
     });
   }
 });
@@ -155,12 +162,12 @@ async function editRundown(
   }
   {
     const create = page.getByRole('button', { name: 'New rundown' }).first();
-    if (options.paced) await holdCallout(page, create, 'New rundown', 'left', 800);
+    if (options.paced) await holdCallout(page, create, 'New rundown', 'left', 1500);
     await create.click();
     const name = page.getByPlaceholder('Friday evening program');
     await expect(name).toBeVisible();
     if (options.paced) {
-      await holdCallout(page, name, 'Name the program', 'right', 700);
+      await holdCallout(page, name, 'Name the program', 'right', 1500);
       await smoothFill(page, name, rundownName);
     } else {
       await name.fill(rundownName);
@@ -180,7 +187,7 @@ async function editRundown(
     }
     await expect(page.getByLabel('Planned program duration')).toBeVisible();
     const save = page.getByRole('button', { name: 'Save rundown' });
-    if (options.paced) await holdCallout(page, save, 'Save rundown', 'left', 800);
+    if (options.paced) await holdCallout(page, save, 'Save rundown', 'left', 1500);
     await save.click();
     await expect(page.getByText(/rundown saved/i)).toBeVisible({ timeout: 15_000 });
   }
