@@ -55,6 +55,9 @@ def release_snapshot(version, ref, dest):
     docs = snapshot(ref, dest)
     if version in CORRECTIONS:
         commit, paths = CORRECTIONS[version]
+        # Cloudflare Pages builds from a shallow clone, which can miss this commit.
+        if subprocess.run(["git", "cat-file", "-e", commit], cwd=ROOT, stderr=subprocess.DEVNULL).returncode:
+            subprocess.run(["git", "fetch", "--depth=1", "origin", commit], cwd=ROOT, check=True)
         with tempfile.TemporaryDirectory() as work:
             corrected = snapshot(commit, Path(work))
             for path in paths:
