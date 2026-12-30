@@ -6,9 +6,9 @@ This guide covers daily use of the Control Surface after you install Fluxomni. F
 
 This guide describes Fluxomni 26.4.2.
 
-A short tour of Signal, System health and color themes:
+A short tour of routes, output audio, Portrait Fit, the experimental Smooth switching, System health and color themes. It has captions on the picture and background music:
 
-<video controls muted playsinline width="100%">
+<video controls playsinline preload="metadata" width="100%" poster="../images/user-guide/v2642-overview-poster.jpg">
   <source src="../videos/user-guide/v2642-overview.webm" type="video/webm">
 </video>
 

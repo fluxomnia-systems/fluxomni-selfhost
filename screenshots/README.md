@@ -141,9 +141,10 @@ Set `FLUXOMNI_VIDEO_OUTPUT_DIR` to place the recordings somewhere else:
 - `create-route.webm`
 - `add-output.webm`
 - `flow-overview.webm`
-- `v2642-overview.webm` (from `captures/v2642-overview.spec.ts`, written to `docs/src/videos/user-guide/`)
 
 The videos start from the loaded Routes page, then use mouse movement, short pauses, and delayed typing for readable pacing. Each flow asserts the important intermediate UI state is visible, then returns to the Routes page before ending.
+
+`docs/src/videos/user-guide/v2642-overview.webm` is edited by hand from screen recordings, with section cards, captions and music. No capture script writes it.
 
 `flow-overview.webm` is the landing-oriented overview. It creates an RTMP route through the UI, reads the generated publish URL, starts an FFmpeg publisher, waits for the route to become live, opens the HLS preview, adds a YouTube-style output, and saves the recorded browser interaction. The wait between the start of the publisher and the first picture is cut from the video.
 
