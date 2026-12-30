@@ -198,6 +198,11 @@ self-host tag. Each listed release with a tagged book also gets a permanent
 path, such as `/v26.4.1/`. Releases without a tagged book are omitted from
 the switcher.
 
+The root changelog takes only the current Stable entry from `docs/src/changelog.md`
+on `main`. Keep its version and date heading identical to the tagged heading.
+The root keeps earlier entries from the tag. Versioned books always use the
+original tagged changelog.
+
 Only entries in `releases` provide Self-Host installers. The historical Core aliases v26.1.0, v26.2.0–v26.2.4 and v26.3.1 have no published Self-Host bundle. The catalog preserves their metadata in `archivedCoreReleases`. For recovery, use your original saved images and matching cold backup.
 
 To publish stable docs, prepare the release sync outputs on a branch with the

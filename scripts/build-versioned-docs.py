@@ -35,6 +35,20 @@ def snapshot(ref, dest):
     return dest / "docs"
 
 
+def stable_changelog(tagged, editorial, version):
+    """Use only the matching release entry, preserving the tagged book's history."""
+    section = re.compile(
+        rf"^(## {re.escape(version)} - [^\n]+)\n.*?(?=^#{{1,2}} |\Z)", re.MULTILINE | re.DOTALL
+    )
+    original = section.search(tagged)
+    if not original:
+        return tagged
+    matches = list(section.finditer(editorial))
+    if len(matches) != 1 or matches[0][1] != original[1]:
+        raise ValueError(f"Expected one changelog entry matching {original[1]}")
+    return tagged[:original.start()] + matches[0][0] + tagged[original.end():]
+
+
 def build(source, output, url, ref):
     env = dict(os.environ, MDBOOK_OUTPUT__HTML__SITE_URL=url)
     if ref:
@@ -58,6 +72,9 @@ def add_navigation(site, books, latest, catalog):
     for slug, chapters in pages.items():
         for chapter, page in chapters.items():
             html = page.read_text(encoding="utf-8")
+            if not slug and latest == catalog["latestStable"] and chapter.as_posix() == "changelog.html":
+                html = html.replace(f'/blob/{latest}/docs/src/changelog.md" title="Suggest an edit"',
+                                    '/blob/main/docs/src/changelog.md" title="Suggest an edit"')
             if slug == "edge":
                 html = html.replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1)
             if "<main>" not in html:  # mdBook's generated redirect pages
@@ -184,11 +201,16 @@ def main():
     with tempfile.TemporaryDirectory() as work:
         work = Path(work)
         site = work / "site"
-        stable = snapshot(refs[latest], work / latest)
+        stable = snapshot(refs[latest], work / "root")
+        changelog = stable / "src/changelog.md"
+        if latest == manifest["latestStable"] and changelog.exists():
+            editorial = (ROOT / "docs/src/changelog.md").read_text(encoding="utf-8")
+            changelog.write_text(stable_changelog(changelog.read_text(encoding="utf-8"), editorial, latest),
+                                 encoding="utf-8")
         build(stable, site, base, refs[latest])
         write_discovery(site, base)
         for version in versions:
-            source = stable if version == latest else snapshot(refs[version], work / version)
+            source = snapshot(refs[version], work / version)
             build(source, site / version, base + version + "/", refs[version])
         build(ROOT / "docs", site / "edge", base + "edge/", None)
         add_navigation(site, books, latest, manifest)
