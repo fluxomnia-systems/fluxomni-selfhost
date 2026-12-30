@@ -62,6 +62,7 @@ test('artifacts-slideshow.jpg — photo order and default timing, render not sta
   const data = requiredScenario();
   await page.goto('/artifacts');
   await waitForAppReady(page);
+  await waitForThumbnails(page);
   await page.getByTestId('artifact-picker-add-menu').click();
   const fromPhotos = page.getByRole('button', { name: 'Video from photos' });
   await expect(fromPhotos).toBeVisible({ timeout: 10_000 });
@@ -160,37 +161,21 @@ async function composeSlideshowDialog(page: Page, photoName: string) {
       timeout: 15_000,
     })
     .toBe(false);
-  if (await choose.isEnabled().catch(() => false)) {
-    await choose.click();
-    // The Library picker opens as its own dialog, outside the composer.
-    const search = page.getByLabel('Search images');
-    if (await search.isVisible().catch(() => false)) await search.fill(photoName);
-    const photo = page.getByRole('button', { name: `Select image ${photoName}` });
-    const listed = await photo
-      .waitFor({ state: 'visible', timeout: 5_000 })
-      .then(() => true)
-      .catch(() => false);
-    if (listed) {
-      await photo.click();
-    } else {
-      test.info().annotations.push({
-        type: 'gap',
-        description: 'The Library picker did not list the seeded photo. The composer is shown empty.',
-      });
-    }
-  } else {
-    test.info().annotations.push({
-      type: 'gap',
-      description:
-        'The slideshow composer opened, but photo selection stayed disabled. Create video was not used.',
-    });
-  }
+  // Without object storage the form is disabled and shows a warning.
+  test.skip(
+    !(await choose.isEnabled()),
+    'The slideshow form is disabled. Configure object storage on the instance.',
+  );
+  // An empty composer opens with the Library list. The button would close it.
+  const search = composer.getByLabel('Search images');
+  if (!(await search.isVisible())) await choose.click();
+  await search.fill(photoName);
+  await composer.getByRole('button', { name: `Select image ${photoName}` }).click();
+  await choose.click();
+  await expect(search).toBeHidden();
   const timing = composer.getByText('Name and timing', { exact: true });
   if (await timing.isVisible().catch(() => false)) await timing.click();
-  const videoName = composer.getByLabel('Video name');
-  if (await videoName.isEnabled().catch(() => false)) {
-    await fillSlideshowTiming(composer);
-  }
+  await fillSlideshowTiming(composer);
   await expect(composer.getByRole('button', { name: /^Create video$/ })).toBeVisible();
 }
 

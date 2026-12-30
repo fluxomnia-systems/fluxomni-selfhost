@@ -1,7 +1,7 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -44,6 +44,8 @@ import { startSignalScenario, type SignalScenario } from '../helpers/signal-scen
  *   settings-security.jpg   — Settings Security section    (user-guide/settings.md)
  *   settings-users.jpg      — Settings Users section       (user-guide/settings.md)
  *   login.jpg               — Sign-in page                 (user-guide/settings.md)
+ *   export-import.jpg       — Export / Import, Export      (user-guide/export-import.md)
+ *   export-import-preview.jpg — Preview of an import       (user-guide/export-import.md)
  */
 
 const IMAGES_DIR = resolve(__dirname, '../../docs/src/images/user-guide');
@@ -275,7 +277,69 @@ test('settings-users.jpg — Settings Users section', async ({ page }) => {
   });
 });
 
-test('routes-signal.jpg — Routes page', async ({ page }) => {
+test('export-import.jpg — Export of all routes', async ({ page }) => {
+  await page.goto('/settings/export-import');
+  await waitForAppReady(page);
+  await expect(page.getByTestId('export-modal-export-textarea')).toHaveValue(/\S/, {
+    timeout: 15_000,
+  });
+
+  await page.screenshot({
+    path: resolve(IMAGES_DIR, 'export-import.jpg'),
+    type: 'jpeg',
+    quality: 90,
+  });
+});
+
+test('export-import-preview.jpg — Preview of an import, not applied', async ({ page }) => {
+  await page.goto('/settings/export-import');
+  await waitForAppReady(page);
+  const exported = page.getByTestId('export-modal-export-textarea');
+  await expect(exported).toHaveValue(/\S/, { timeout: 15_000 });
+  // Change one route name, so the preview has something to show.
+  const label = `Backup Feed ${SEED_PREFIX}`;
+  const spec = (await exported.inputValue()).replace(label, `Evening Feed ${SEED_PREFIX}`);
+  await page.getByRole('tab', { name: 'Import' }).click();
+  await page.getByTestId('export-modal-import-textarea').fill(spec);
+  await page.getByRole('button', { name: /^Preview/ }).click();
+  await expect(page.getByText('Import preview', { exact: true })).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(500);
+
+  await page.screenshot({
+    path: resolve(IMAGES_DIR, 'export-import-preview.jpg'),
+    type: 'jpeg',
+    quality: 90,
+  });
+});
+
+test('login.jpg — Sign-in page', async ({ browser, baseURL }) => {
+  // A browser without a session. The shared one is already signed in.
+  const context = await browser.newContext({
+    baseURL,
+    storageState: { cookies: [], origins: [] },
+    viewport: { width: 1440, height: 900 },
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto('/');
+    const password = page.locator('input[type="password"]');
+    const shown = await password
+      .waitFor({ state: 'visible', timeout: 15_000 })
+      .then(() => true)
+      .catch(() => false);
+    test.skip(!shown, 'This instance does not ask for a sign-in.');
+    await page.waitForTimeout(800);
+    await page.screenshot({
+      path: resolve(IMAGES_DIR, 'login.jpg'),
+      type: 'jpeg',
+      quality: 90,
+    });
+  } finally {
+    await context.close();
+  }
+});
+
+test('routes-signal.jpg, signal-look.jpg — Routes page', async ({ page }) => {
   await page.goto('/routes');
   await waitForAppReady(page);
   // The small picture and the sound level of a live route need two measurements.

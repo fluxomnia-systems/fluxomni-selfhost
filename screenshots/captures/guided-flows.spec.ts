@@ -243,7 +243,7 @@ async function openWorkspaceFromRoutesLink(page: Page, routeId: string) {
 // ---------------------------------------------------------------------------
 
 test.describe('Create Route flow', () => {
-  test('step-by-step route creation', async ({ page }) => {
+  test('create-route-1-open.jpg, create-route-2-dialog.jpg, create-route-3-identity.jpg, create-route-4-connection.jpg, create-route-5-created.jpg — step-by-step route creation', async ({ page }) => {
     // Step 1: Navigate to routes list (empty or with existing routes)
     await page.goto('/routes');
     await waitForAppReady(page);
@@ -307,7 +307,8 @@ test.describe('Create Route flow', () => {
       await closeRouteCreatedDialog(page);
     }
     await selectExpandedView(page);
-    const routeCard = page.getByText(`Main Broadcast ${SEED_PREFIX}`).first();
+    // The exact name skips the "Route created" notice above the list.
+    const routeCard = page.getByText(`Main Broadcast ${SEED_PREFIX}`, { exact: true }).last();
     await routeCard.waitFor({ timeout: 10_000 });
     await captureWithCallout(
       page,
@@ -324,7 +325,7 @@ test.describe('Create Route flow', () => {
 // ---------------------------------------------------------------------------
 
 test.describe('Add Output flow', () => {
-  test('step-by-step output addition', async ({ page }) => {
+  test('add-output-1-workspace.jpg, add-output-2-dialog.jpg, add-output-3-connection.jpg, add-output-4-added.jpg — step-by-step output addition', async ({ page }) => {
     const baseURL = process.env.FLUXOMNI_URL ?? 'http://localhost';
     const api = await createAuthenticatedApi(baseURL);
 
@@ -434,7 +435,7 @@ test.describe('Guided videos', () => {
     await closeRouteCreatedDialog(page, 2_000);
     await expect(dialog).toBeHidden({ timeout: 10_000 });
     await selectExpandedView(page);
-    const routeLabel = page.getByText(`Main Broadcast ${SEED_PREFIX}`).first();
+    const routeLabel = page.getByText(`Main Broadcast ${SEED_PREFIX}`, { exact: true }).last();
     await expect(routeLabel).toBeVisible({
       timeout: 10_000,
     });

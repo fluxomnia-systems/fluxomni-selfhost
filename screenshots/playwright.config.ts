@@ -17,7 +17,7 @@ export default defineConfig({
   workers: 1,
   // Some captures wait for thumbnails or a live stream.
   timeout: 120_000,
-  reporter: [['list']],
+  reporter: [['list'], ['./helpers/kept-images-reporter.ts']],
   use: {
     baseURL: process.env.FLUXOMNI_URL ?? 'http://localhost',
     storageState: './auth-state.json',

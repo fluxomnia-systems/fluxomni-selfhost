@@ -22,6 +22,11 @@ export function v264VideoDir(): string {
 export async function captureStill(page: Page, name: string) {
   await page.waitForTimeout(300);
   await redactLabSecrets(page);
+  // scrollIntoView can also move the outer page, which cuts the top menu.
+  await page.evaluate(() => {
+    let node: Element | null = document.querySelector('header');
+    for (; node; node = node.parentElement) node.scrollTop = 0;
+  });
   await page.screenshot({
     path: resolve(V264_IMAGES_DIR, `${name}.jpg`),
     type: 'jpeg',
@@ -49,14 +54,19 @@ export async function openPlaylistWorkspace(page: Page, routeId: string) {
   await redactLabSecrets(page);
 }
 
-export async function expandPlaylistSettings(page: Page) {
-  const summary = page.getByText('Playlist settings', { exact: false }).first();
-  await summary.scrollIntoViewIfNeeded();
-  const details = page.locator('details.playlist-settings').first();
-  if ((await details.count()) > 0 && !(await details.evaluate((node) => (node as HTMLDetailsElement).open))) {
-    await summary.click();
-  }
+/** The planned total and the schedule stand above the queue. */
+export async function waitForPlaylistTiming(page: Page) {
   await expect(page.getByTestId('playlist-timing-summary')).toBeVisible({ timeout: 10_000 });
+}
+
+/** The stinger controls are in a closed section under the queue. */
+export async function openStingerSettings(page: Page) {
+  const details = page.locator('details.playlist-settings').first();
+  await details.scrollIntoViewIfNeeded();
+  if (!(await details.evaluate((node) => (node as HTMLDetailsElement).open))) {
+    await details.locator('> summary').click();
+  }
+  await expect(page.getByLabel('Playlist stinger', { exact: true })).toBeVisible({ timeout: 10_000 });
 }
 
 export async function openRecordedPage(browser: Browser, videoDir: string) {
