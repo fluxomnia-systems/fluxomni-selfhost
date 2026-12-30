@@ -30,7 +30,7 @@ Use `FLUXOMNI_VERSION=edge` only when you want the newest main-branch build. Use
 
 To add a remote media server, open Fleet → Add Node on the control plane, generate a join command, and run that command on the remote host. See [Attach Another Media Node](getting-started/quick-start.md#attach-another-media-node).
 
-After installation, open `http://<your-server-ip>/routes` and follow [First Stream](getting-started/first-stream.md). It shows how to create the first admin account, accept an RTMP source, add an output, check playback, and create your first backup.
+After installation, open `/routes` locally or over a private connection and follow [First Stream](getting-started/first-stream.md). If the installer created the Admin, sign in as `admin` with the password you supplied. For browser OIDC, use your issuer. On a new v26.4.1 installation with local sign-in, create the first Admin in **Settings → Users**. Verify sign-in before opening access.
 
 Choose a guide for your task:
 
@@ -43,16 +43,19 @@ Choose a guide for your task:
 
 ## Coming in 26.4.2
 
-26.4.2 is the next release. Until it is out, the `edge` build has its changes, and the guides on this site describe them:
+**Preview only.** Stable remains v26.4.1. Read the [draft release notes](changelog.md#2642-preview-unreleased) for changes to Signal, route forwarding, OBS Desk, AI access, playlist playback and Library storage.
+
+Moving from v26.4.1 changes the database one way. Use the [upgrade preview](getting-started/upgrade-26.4.2.md) to plan downtime and a cold restore. Wait for the release announcement before running the upgrade.
+
+The walkthrough below shows an earlier layout. The 26.4.2 preview includes these changes.
 
 - a new design named **Signal**, the default look: a menu at the top, **System health**, color themes, and routes drawn as lines from the sources to every output. The **Signal look** switch brings the Classic look with the side menu back;
 - a short form for a new route with a backup checkbox and **Pull from URL**, and a route page with one **Sources** list;
 - the page stays open with its last data when the connection drops, and turns gray until the server answers again;
-- a **Route created** dialog with the publish address, and a new **Add output** dialog;
+- a browser setting to turn off automatic [encoder details](getting-started/first-stream.md#create-an-rtmp-route) after route creation and a new **Add output** dialog;
+- a [playlist layout](user-guide/routes.md#playlist-programming) with timing and scheduling above the queue and an inline form on phones;
 - live Monitor video, output preview and recordings for routes on private nodes;
 - the **Private node** choice in Add Node, the node forwarding port and GPU encoding. See [Private Media Nodes](getting-started/private-nodes.md).
-
-26.4.2 upgrades the database one way. Read [Edge builds change the database](getting-started/quick-start.md#edge-builds-change-the-database) before you update.
 
 <video controls muted playsinline width="100%">
   <source src="videos/user-guide/v2642-overview.webm" type="video/webm">

@@ -4,9 +4,9 @@
   "sources": {
     "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
     "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
-    "docs/src/getting-started/first-stream.md": "4c2ce6852a65e0eceb729ac580db4d17b9fbdffca34f7aecb538dcec0b465be4",
+    "docs/src/getting-started/first-stream.md": "33becb4e8a114193c268b73c67d09297c12117e3249739d08fe638f0081a33d3",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-    "docs/src/user-guide/routes.md": "dae7a0b1393a201758da954a7da96deb46aebe9f97b067490c7d717480301212",
+    "docs/src/user-guide/routes.md": "d54dcfdc1f32ac3ef1a21d5d1a596f5bed7924ebc54cb9c1a58c476723e422de",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {
@@ -71,11 +71,11 @@ Source: docs/src/user-guide/routes.md
 
 3. Submit the form with **Create route**.
 
-4. Read the **Route created** dialog. For an RTMP route it shows the **Publish address** and the **Stream key** for your encoder, each with a copy button. The key stays hidden until you select **Show key**. For SRT and WebRTC, the address is one full URL with the key hidden inside it. If the route has no media node yet, the dialog says that the address is not ready. When the route has a backup, the dialog says that it also has a backup address. Select **Done** to close it.
+4. In the 26.4.2 preview, encoder details still open by default after you create a push route. To skip the dialog, turn off **Settings → General → This browser → Show encoder details after creating a route**. The change applies immediately in this browser only. The browser saves your choice locally unless storage is blocked. To open the details manually, select **Encoder setup** in the **Route created** notice once the route card appears and you can edit it.
 
-5. Confirm that the created route appears.
+5. If you use an encoder, copy the RTMP **Publish address** and **Stream key** separately. For SRT or WebRTC, copy the full URL. You can copy without revealing the key. Select **Done** to close the dialog. A pull source needs no encoder address.
 
-You can copy the same values later from the route actions or under **Sources** on the route page.
+If the address is not ready, check the media node assignment. Later, use **Route actions → Copy Primary publish URL** on the route card or select the primary source under **Sources**. See [First Stream](../getting-started/first-stream.md#create-an-rtmp-route).
 
 Source: docs/src/user-guide/routes.md
 

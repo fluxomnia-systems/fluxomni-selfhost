@@ -2,20 +2,20 @@
   "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "latest stable launcher; installer default verified locally",
   "sources": {
-    "docs/src/getting-started/first-stream.md": "4c2ce6852a65e0eceb729ac580db4d17b9fbdffca34f7aecb538dcec0b465be4",
-    "docs/src/getting-started/quick-start.md": "286722d69d1dab873a8c8476aaee6ef63dbb9cc54f529ca792983791ab88e12a",
+    "docs/src/getting-started/first-stream.md": "33becb4e8a114193c268b73c67d09297c12117e3249739d08fe638f0081a33d3",
+    "docs/src/getting-started/quick-start.md": "1a868198fcdbb3a406dd406f5a2e72458856ddd3f27cd605210c0f37b147b0ac",
     "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
     "install.sh": "9186f276eb858e008d9d6dd9f6753910b61f18347b64154059ec3bfe3f911606",
     "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
   },
   "topic": {
     "guide": {
-      "Actions": "Use the launcher for a new install. Create the first named user in Settings.",
-      "Inspect": "Check the host and whether an installation already exists.",
+      "Actions": "Use the launcher for a fresh full install. If the image supports offline setup and you use local sign-in, set the Admin password in the installer before services start. With browser OIDC, omit password options and use the issuer. On v26.4.1 and older local installs, follow the private first-login steps below.",
+      "Inspect": "Check the installed version and whether the server already has an account or browser OIDC. Keep the UI and API private.",
       "Prerequisites": "Docker Compose 2.20 or newer and curl.",
       "Purpose": "Install a single-host stack",
-      "Recovery": "If startup fails, use Diagnostics before rerunning the installer.",
-      "Verify": "Sign in as the first Admin and open Routes."
+      "Recovery": "Keep the database and pending markers. For missing or invalid password input, correct it and retry with the same installer and storage. For an existing installation, use the upgrade guide and keep existing credentials.",
+      "Verify": "Open /routes in a private browser window and check that sign-in is required. If the installer created the account, sign in as `admin` with the password you supplied."
     },
     "scope": "latest stable launcher; installer default verified locally",
     "sections": [
@@ -25,6 +25,22 @@
       },
       {
         "heading": "## One-line Install",
+        "source": "docs/src/getting-started/quick-start.md"
+      },
+      {
+        "anchor": "On a new full install the current installer checks",
+        "source": "docs/src/getting-started/quick-start.md"
+      },
+      {
+        "anchor": "When supported, the installer asks twice",
+        "source": "docs/src/getting-started/quick-start.md"
+      },
+      {
+        "anchor": "For unattended setup on a supported build",
+        "source": "docs/src/getting-started/quick-start.md"
+      },
+      {
+        "anchor": "The installer refuses explicit password input",
         "source": "docs/src/getting-started/quick-start.md"
       },
       {
@@ -46,10 +62,10 @@
 
 - **Purpose** — Install a single-host stack
 - **Prerequisites** — Docker Compose 2.20 or newer and curl.
-- **Inspect** — Check the host and whether an installation already exists.
-- **Actions** — Use the launcher for a new install. Create the first named user in Settings.
-- **Verify** — Sign in as the first Admin and open Routes.
-- **Recovery** — If startup fails, use Diagnostics before rerunning the installer.
+- **Inspect** — Check the installed version and whether the server already has an account or browser OIDC. Keep the UI and API private.
+- **Actions** — Use the launcher for a fresh full install. If the image supports offline setup and you use local sign-in, set the Admin password in the installer before services start. With browser OIDC, omit password options and use the issuer. On v26.4.1 and older local installs, follow the private first-login steps below.
+- **Verify** — Open /routes in a private browser window and check that sign-in is required. If the installer created the account, sign in as `admin` with the password you supplied.
+- **Recovery** — Keep the database and pending markers. For missing or invalid password input, correct it and retry with the same installer and storage. For an existing installation, use the upgrade guide and keep existing credentials.
 
 Source: docs/src/getting-started/quick-start.md
 
@@ -87,6 +103,22 @@ The launcher saves the mode in `.install-mode`. Repeat the command as the same u
 
 The installer creates one Docker Compose stack and stores data in `./data`.
 The web UI is included in the default install. The public launcher selects the stable release's matching installer and Compose assets, including its file-limit repair. Existing installs keep their saved version unless you set `FLUXOMNI_VERSION` explicitly. A saved `latest` continues following stable.
+
+Source: docs/src/getting-started/quick-start.md
+
+Stable v26.4.1 and older builds use the [private first-login procedure](../getting-started/first-stream.md#create-the-first-operator-account). Keep access restricted. Edge changes over time. On a new full install the current installer checks the pulled control-plane image for offline password setup. If the installer cannot recognize the command list, it stops before startup.
+
+Source: docs/src/getting-started/quick-start.md
+
+When supported, the installer asks twice for a hidden password before starting services. Save it in your password manager and sign in as `admin`. Use a strong password of at least six characters and at most 4096 UTF-8 bytes. Control characters and all-whitespace passwords are invalid. A single final LF or CRLF in the input is optional.
+
+Source: docs/src/getting-started/quick-start.md
+
+For unattended setup on a supported build, download the launcher first. Supply a regular file owned by the installing user with mode `0600` outside the installation directory. Use an absolute path. Alternatively, run the secret manager and installer as the same user. Pipe the secret manager's output through a private pipe to the downloaded script with `--admin-password-stdin`. Never put the password in arguments, environment variables, logs or `.env`.
+
+Source: docs/src/getting-started/quick-start.md
+
+The installer refuses explicit password input on unsupported builds. If input is missing or invalid on a supported build, services stay stopped. Correct the input and rerun the same installer with the same storage. Keep the pending markers and database intact. If existing users or legacy credentials block setup, preserve the data and follow the [upgrade procedure](../getting-started/capacity-upgrades.md). An existing password Admin keeps its password. A repeat run does not verify a supplied password. For browser OIDC, keep the issuer configuration and omit password options. Core validates the configuration on startup.
 
 Source: docs/src/getting-started/first-stream.md
 

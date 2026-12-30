@@ -141,6 +141,16 @@ Current releases use these main pages:
 
 ## Manual Install
 
+**The command block below is for a fresh v26.4.1 installation only.** Keep the UI and API private. Do not run it in an existing directory or change its pins to try a newer build. For a fresh installation on a build with offline Admin setup, use the [installer](#one-line-install) and follow [First Admin on supported builds](#first-admin-on-supported-builds). For an upgrade, follow [Capacity Ledger Upgrades](capacity-upgrades.md).
+
+Before starting a newer Compose bundle manually, verify all of the following in isolation:
+
+- Match the installer assets, control plane, frontend and every media node. Use the same non-root runtime UID and GID for setup and services. Check that the mounted data directory, SQLite database and media directories are writable by that identity. Protect the configuration and secrets.
+- Prepare the project's private volumes, including `control-secrets` and `local-node-secrets`, for the runtime identity before initializing credentials. Stop if storage is shared, populated with an unexpected owner or points at a different installation. Never delete volumes or recursively change ownership to force startup.
+- Before a non-loopback HTTP listener starts, use a password Admin or configured browser OIDC. For fresh local sign-in, bootstrap offline against the same database with all writers stopped. Supply the password through a private pipe or protected file. Keep it out of chat, command arguments, environment variables and logs. With browser OIDC, omit password options and verify issuer sign-in. A public host setting or loopback RPC port does not restrict the HTTP listener.
+
+These are prerequisites. Until you have rehearsed the complete procedure for the selected build, use the installer.
+
 ```bash
 ASSET_REF=v26.4.1 # v26.4.1 self-host assets.
 mkdir -p ~/fluxomni
@@ -182,7 +192,7 @@ touch data/state.db
 docker compose up -d
 ```
 
-Then open `http://<your-server-ip>/routes`.
+For this v26.4.1 example, open `/routes` over a private connection and [create and verify the first Admin](first-stream.md#create-the-first-operator-account) before allowing access over HTTPS.
 
 ## Auto-Updates
 
@@ -230,7 +240,8 @@ Credential rotation, recovery, and revocation are included in `v26.4.1`. Use tha
 
 ## Next Steps
 
-- Complete [First Stream](first-stream.md) to create an account, publish a route, add an output, and verify playback
+- Follow [First Stream](first-stream.md) to verify sign-in, publish a stream, add an output and check playback.
+- In the 26.4.2 preview, [encoder details](first-stream.md#create-an-rtmp-route) still open by default after you create a push route. To skip the dialog, turn off **Settings → General → This browser → Show encoder details after creating a route**. The change applies immediately in this browser only. See also [playlist scheduling](../user-guide/routes.md#playlist-programming).
 - Configure [authentication and settings](../user-guide/settings.md)
 - Set per-node playlist normalization budgets in [Offline Preparation Resource Limits](configuration.md#offline-preparation-resource-limits)
 - Use [private access and tunnels](private-access.md) for Tailscale or Cloudflare Tunnel deployments

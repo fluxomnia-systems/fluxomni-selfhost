@@ -4,7 +4,7 @@ Each route in Fluxomni is a separate streaming pipeline. It has its own stream i
 
 ## Flow Overview
 
-This video shows how to create an RTMP route, copy its publish URL into an encoder, wait for it to become live, check the HLS preview, and add an output such as YouTube.
+This video shows an earlier layout. It covers how to create an RTMP route, copy its publish URL into an encoder, wait for it to become live, check the HLS preview, and add an output such as YouTube.
 
 <video controls muted playsinline width="100%">
   <source src="../videos/user-guide/flow-overview.webm" type="video/webm">
@@ -83,7 +83,7 @@ The form is short:
   - **Pull from URL** — the route takes the stream from an RTMP address that you enter.
 - **Switch to a backup when the signal is lost** — on for a new route. The route then gets a second address for a backup encoder. Clear the checkbox when you do not need a backup.
 
-Fluxomni generates the publish key when the route is saved. The publish address is not in the form. You get it in the **Route created** dialog and later under **Sources** on the route page.
+For a push source, Fluxomni generates the publish key when you save the route. You can copy the address later under **Sources** on the route page.
 
 ### More settings
 
@@ -112,15 +112,11 @@ In the Classic look the same settings are in four sections: Route identity, Rout
 
    ![The New route form with the name filled in](../images/user-guide/flows/create-route-3-identity.jpg)
 
-4. Read the **Route created** dialog. For an RTMP route it shows the **Publish address** and the **Stream key** for your encoder, each with a copy button. The key stays hidden until you select **Show key**. For SRT and WebRTC, the address is one full URL with the key hidden inside it. If the route has no media node yet, the dialog says that the address is not ready. When the route has a backup, the dialog says that it also has a backup address. Select **Done** to close it.
+4. In the 26.4.2 preview, encoder details still open by default after you create a push route. To skip the dialog, turn off **Settings → General → This browser → Show encoder details after creating a route**. The change applies immediately in this browser only. The browser saves your choice locally unless storage is blocked. To open the details manually, select **Encoder setup** in the **Route created** notice once the route card appears and you can edit it.
 
-   ![The Route created dialog with the publish address and the hidden stream key](../images/user-guide/flows/create-route-4-connection.jpg)
+5. If you use an encoder, copy the RTMP **Publish address** and **Stream key** separately. For SRT or WebRTC, copy the full URL. You can copy without revealing the key. Select **Done** to close the dialog. A pull source needs no encoder address.
 
-5. Confirm that the created route appears.
-
-   ![The newly created route after the Create Route flow completes](../images/user-guide/flows/create-route-5-created.jpg)
-
-You can copy the same values later from the route actions or under **Sources** on the route page.
+If the address is not ready, check the media node assignment. Later, use **Route actions → Copy Primary publish URL** on the route card or select the primary source under **Sources**. See [First Stream](../getting-started/first-stream.md#create-an-rtmp-route).
 
 ## Route Page
 
@@ -232,6 +228,8 @@ Admins and operators can change the node, the switching mode, and the switching 
 
 ### Playlist
 
+In the 26.4.2 preview, the playlist header no longer shows **LIVE**. The active row and playback controls show what’s playing. Check the route header for delivery status. **Running** means the route carries media with no live outputs. **LIVE** means at least one output is live.
+
 Choose the **Playlist** or **Everything** view of the route page to manage file-based playout:
 
 - **Now playing** — current file, codec summary, progress, and transport controls.
@@ -241,29 +239,19 @@ Choose the **Playlist** or **Everything** view of the route page to manage file-
 
 ### Playlist programming
 
-This video opens planned timing, chooses a stinger, saves a weekday schedule, and shows the readiness checklist. It does not start playback.
+In the 26.4.2 preview, **Planned program** and the schedule control appear above the queue. On earlier builds, open **Playlist settings**. Each row can show its duration and offset. A looping playlist has no finite total. If media is unavailable, the total is unknown.
 
-<video controls muted playsinline width="100%">
-  <source src="../videos/user-guide/playlist-programming.webm" type="video/webm">
-</video>
+1. Select **Schedule** to set a start or **Edit** to change one. On phones the form opens inline above the queue.
+2. Under **Repeat**, choose **Once**, **Every day** or **Selected weekdays**. Set the date or days as needed, then check the time and time zone. Confirm replacement if you switch between a one-time and a recurring start.
+3. Select **Schedule** or **Save changes**. Check the start shown above the queue. In the preview, recurring schedules reopen with their saved repeat setting, days, time and time zone. A one-time start uses the browser’s time zone in both the summary and the reopened form, even if you canceled an edit in another zone. You can pause or resume a recurring schedule here.
 
-Open **Playlist settings** to see the planned program. Each queue row can show its planned duration and offset. The summary shows the finite total when every duration is known. Unknown durations and loops stay marked as uncertain.
+In Signal and Classic, the **Playlist actions** menu stays within reach while its button is visible. The menu closes if you scroll the button out of view or behind sticky controls. With the menu open, press **Tab** to reach the first available action or **Escape** to return focus to the visible button.
 
-![Planned playlist item timing and the program total](../images/user-guide/v264/playlist-timing.jpg)
-
-**Playlist stinger** holds an optional Library clip. **Choose clip** selects it, and **Enable** inserts that clip between completed content files during sequential playback. Manual controls skip it.
-
-![A library clip selected as the playlist stinger](../images/user-guide/v264/playlist-stinger.jpg)
-
-**Schedule playlist start** sets when sequential playback should start. Choose **Once**, **Every day**, or **Selected weekdays**, then set the time and an IANA time zone. The route shows the next start, including the zone. Pause, resume, and replacement of an existing schedule stay on this control.
-
-![A weekday playlist schedule with its time zone and next occurrence](../images/user-guide/v264/playlist-schedule.jpg)
+For a clip between files, expand **Stinger settings** below the queue. It starts collapsed. Select **Choose clip** and **Enable**. The stinger plays between completed files during sequential playback. Manual controls skip it.
 
 When playback is confirmed, **Edit playback time** opens the timestamp editor on the progress line. You can also scrub **Playback position**. Until playback is confirmed, the progress line stays idle and the timestamp editor is not available.
 
-![Playlist progress, including the timestamp editor when cueing is enabled](../images/user-guide/v264/playlist-cue.jpg)
-
-**Add** opens the Library picker. **Playback preparation** can prepare the selected videos, and the current queue, for the output format of the route. Checking **Prepare selected videos for the output format**, or choosing **Normalize files**, starts preparation. When a prepared playlist refuses a new video, the dialog says why and turns preparation on. Select **Add** again.
+**Add** opens the Library picker. **Playback preparation** can prepare the selected videos, and the current queue, for the output format of the route. Check **Prepare selected videos for the output format** in the picker. For the current queue, open **Playlist actions** and choose **Prepare files** in Signal or **Normalize files** in Classic. If the node loses its prepared copies, choose **Prepare again** and wait for readiness before playback. Preparation leaves the original Library files unchanged. When a prepared playlist refuses a new video, the dialog says why and turns preparation on. Select **Add** again.
 
 ![The playlist picker with preparation available and left unchecked](../images/user-guide/v264/playlist-prepare.jpg)
 
@@ -285,6 +273,14 @@ When the route runs on a [private node](../getting-started/private-nodes.md), th
 - too many previews are open. Close one to see this route;
 - this browser cannot play the live preview;
 - the server did not answer. The Monitor tries again.
+
+#### If WebRTC video breaks into squares
+
+WebRTC keeps delay low, leaving less time to recover late or missing packets. Blocky video can also come from compression at the source.
+
+- Compare the same scene at the encoder and the actual destination. If available, switch the Monitor to **HLS**. Its buffer can smooth out uneven delivery but usually adds delay. Switching the Monitor leaves your outputs unchanged.
+- If only WebRTC looks blocky, try a wired connection and pause competing downloads. In Chrome, open `chrome://webrtc-internals` before starting WebRTC. Check video `inbound-rtp` for rising `packetsLost` or spikes in `jitter` when blocks appear.
+- If the encoded source already looks blocky, test off air. Choose a resolution and frame rate that fit the bitrate your upload can sustain.
 
 ## Output Protocols
 

@@ -10,10 +10,10 @@ Scope: latest stable launcher; installer default verified locally
 
 - **Purpose** — Install a single-host stack
 - **Prerequisites** — Docker Compose 2.20 or newer and curl.
-- **Inspect** — Check the host and whether an installation already exists.
-- **Actions** — Use the launcher for a new install. Create the first named user in Settings.
-- **Verify** — Sign in as the first Admin and open Routes.
-- **Recovery** — If startup fails, use Diagnostics before rerunning the installer.
+- **Inspect** — Check the installed version and whether the server already has an account or browser OIDC. Keep the UI and API private.
+- **Actions** — Use the launcher for a fresh full install. If the image supports offline setup and you use local sign-in, set the Admin password in the installer before services start. With browser OIDC, omit password options and use the issuer. On v26.4.1 and older local installs, follow the private first-login steps below.
+- **Verify** — Open /routes in a private browser window and check that sign-in is required. If the installer created the account, sign in as `admin` with the password you supplied.
+- **Recovery** — Keep the database and pending markers. For missing or invalid password input, correct it and retry with the same installer and storage. For an existing installation, use the upgrade guide and keep existing credentials.
 
 Source: docs/src/getting-started/quick-start.md
 
@@ -51,6 +51,22 @@ The launcher saves the mode in `.install-mode`. Repeat the command as the same u
 
 The installer creates one Docker Compose stack and stores data in `./data`.
 The web UI is included in the default install. The public launcher selects the stable release's matching installer and Compose assets, including its file-limit repair. Existing installs keep their saved version unless you set `FLUXOMNI_VERSION` explicitly. A saved `latest` continues following stable.
+
+Source: docs/src/getting-started/quick-start.md
+
+Stable v26.4.1 and older builds use the [private first-login procedure](getting-started/first-stream.html#create-the-first-operator-account). Keep access restricted. Edge changes over time. On a new full install the current installer checks the pulled control-plane image for offline password setup. If the installer cannot recognize the command list, it stops before startup.
+
+Source: docs/src/getting-started/quick-start.md
+
+When supported, the installer asks twice for a hidden password before starting services. Save it in your password manager and sign in as `admin`. Use a strong password of at least six characters and at most 4096 UTF-8 bytes. Control characters and all-whitespace passwords are invalid. A single final LF or CRLF in the input is optional.
+
+Source: docs/src/getting-started/quick-start.md
+
+For unattended setup on a supported build, download the launcher first. Supply a regular file owned by the installing user with mode `0600` outside the installation directory. Use an absolute path. Alternatively, run the secret manager and installer as the same user. Pipe the secret manager's output through a private pipe to the downloaded script with `--admin-password-stdin`. Never put the password in arguments, environment variables, logs or `.env`.
+
+Source: docs/src/getting-started/quick-start.md
+
+The installer refuses explicit password input on unsupported builds. If input is missing or invalid on a supported build, services stay stopped. Correct the input and rerun the same installer with the same storage. Keep the pending markers and database intact. If existing users or legacy credentials block setup, preserve the data and follow the [upgrade procedure](getting-started/capacity-upgrades.html). An existing password Admin keeps its password. A repeat run does not verify a supplied password. For browser OIDC, keep the issuer configuration and omit password options. Core validates the configuration on startup.
 
 Source: docs/src/getting-started/first-stream.md
 
@@ -299,6 +315,8 @@ Source: docs/src/user-guide/routes.md
 
 ### Playlist
 
+In the 26.4.2 preview, the playlist header no longer shows **LIVE**. The active row and playback controls show what’s playing. Check the route header for delivery status. **Running** means the route carries media with no live outputs. **LIVE** means at least one output is live.
+
 Choose the **Playlist** or **Everything** view of the route page to manage file-based playout:
 
 - **Now playing** — current file, codec summary, progress, and transport controls.
@@ -310,15 +328,19 @@ Source: docs/src/user-guide/routes.md
 
 ### Playlist programming
 
-Open **Playlist settings** to see the planned program. Each queue row can show its planned duration and offset. The summary shows the finite total when every duration is known. Unknown durations and loops stay marked as uncertain.
+In the 26.4.2 preview, **Planned program** and the schedule control appear above the queue. On earlier builds, open **Playlist settings**. Each row can show its duration and offset. A looping playlist has no finite total. If media is unavailable, the total is unknown.
 
-**Playlist stinger** holds an optional Library clip. **Choose clip** selects it, and **Enable** inserts that clip between completed content files during sequential playback. Manual controls skip it.
+1. Select **Schedule** to set a start or **Edit** to change one. On phones the form opens inline above the queue.
+2. Under **Repeat**, choose **Once**, **Every day** or **Selected weekdays**. Set the date or days as needed, then check the time and time zone. Confirm replacement if you switch between a one-time and a recurring start.
+3. Select **Schedule** or **Save changes**. Check the start shown above the queue. In the preview, recurring schedules reopen with their saved repeat setting, days, time and time zone. A one-time start uses the browser’s time zone in both the summary and the reopened form, even if you canceled an edit in another zone. You can pause or resume a recurring schedule here.
 
-**Schedule playlist start** sets when sequential playback should start. Choose **Once**, **Every day**, or **Selected weekdays**, then set the time and an IANA time zone. The route shows the next start, including the zone. Pause, resume, and replacement of an existing schedule stay on this control.
+In Signal and Classic, the **Playlist actions** menu stays within reach while its button is visible. The menu closes if you scroll the button out of view or behind sticky controls. With the menu open, press **Tab** to reach the first available action or **Escape** to return focus to the visible button.
+
+For a clip between files, expand **Stinger settings** below the queue. It starts collapsed. Select **Choose clip** and **Enable**. The stinger plays between completed files during sequential playback. Manual controls skip it.
 
 When playback is confirmed, **Edit playback time** opens the timestamp editor on the progress line. You can also scrub **Playback position**. Until playback is confirmed, the progress line stays idle and the timestamp editor is not available.
 
-**Add** opens the Library picker. **Playback preparation** can prepare the selected videos, and the current queue, for the output format of the route. Checking **Prepare selected videos for the output format**, or choosing **Normalize files**, starts preparation. When a prepared playlist refuses a new video, the dialog says why and turns preparation on. Select **Add** again.
+**Add** opens the Library picker. **Playback preparation** can prepare the selected videos, and the current queue, for the output format of the route. Check **Prepare selected videos for the output format** in the picker. For the current queue, open **Playlist actions** and choose **Prepare files** in Signal or **Normalize files** in Classic. If the node loses its prepared copies, choose **Prepare again** and wait for readiness before playback. Preparation leaves the original Library files unchanged. When a prepared playlist refuses a new video, the dialog says why and turns preparation on. Select **Add** again.
 
 Open **Ready to go live?** (**Go-live readiness** in the Classic look) to see the findings for the selected flow. Choose **Playlist**, **Live source**, or **Relay** under **Flow**. Each line shows **Ready**, **Waiting**, or **Context**, and **Open** jumps to the panel that controls it. The checklist previews placement and capacity rules. It does not start streams.
 
@@ -446,11 +468,11 @@ Source: docs/src/user-guide/routes.md
 
 3. Submit the form with **Create route**.
 
-4. Read the **Route created** dialog. For an RTMP route it shows the **Publish address** and the **Stream key** for your encoder, each with a copy button. The key stays hidden until you select **Show key**. For SRT and WebRTC, the address is one full URL with the key hidden inside it. If the route has no media node yet, the dialog says that the address is not ready. When the route has a backup, the dialog says that it also has a backup address. Select **Done** to close it.
+4. In the 26.4.2 preview, encoder details still open by default after you create a push route. To skip the dialog, turn off **Settings → General → This browser → Show encoder details after creating a route**. The change applies immediately in this browser only. The browser saves your choice locally unless storage is blocked. To open the details manually, select **Encoder setup** in the **Route created** notice once the route card appears and you can edit it.
 
-5. Confirm that the created route appears.
+5. If you use an encoder, copy the RTMP **Publish address** and **Stream key** separately. For SRT or WebRTC, copy the full URL. You can copy without revealing the key. Select **Done** to close the dialog. A pull source needs no encoder address.
 
-You can copy the same values later from the route actions or under **Sources** on the route page.
+If the address is not ready, check the media node assignment. Later, use **Route actions → Copy Primary publish URL** on the route card or select the primary source under **Sources**. See [First Stream](getting-started/first-stream.html#create-an-rtmp-route).
 
 Source: docs/src/user-guide/routes.md
 

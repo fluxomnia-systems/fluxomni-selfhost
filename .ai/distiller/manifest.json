@@ -14,10 +14,10 @@
       "guide": {
         "Purpose": "Install a single-host stack",
         "Prerequisites": "Docker Compose 2.20 or newer and curl.",
-        "Inspect": "Check the host and whether an installation already exists.",
-        "Actions": "Use the launcher for a new install. Create the first named user in Settings.",
-        "Verify": "Sign in as the first Admin and open Routes.",
-        "Recovery": "If startup fails, use Diagnostics before rerunning the installer."
+        "Inspect": "Check the installed version and whether the server already has an account or browser OIDC. Keep the UI and API private.",
+        "Actions": "Use the launcher for a fresh full install. If the image supports offline setup and you use local sign-in, set the Admin password in the installer before services start. With browser OIDC, omit password options and use the issuer. On v26.4.1 and older local installs, follow the private first-login steps below.",
+        "Verify": "Open /routes in a private browser window and check that sign-in is required. If the installer created the account, sign in as `admin` with the password you supplied.",
+        "Recovery": "Keep the database and pending markers. For missing or invalid password input, correct it and retry with the same installer and storage. For an existing installation, use the upgrade guide and keep existing credentials."
       },
       "sections": [
         {
@@ -27,6 +27,22 @@
         {
           "source": "docs/src/getting-started/quick-start.md",
           "heading": "## One-line Install"
+        },
+        {
+          "source": "docs/src/getting-started/quick-start.md",
+          "anchor": "On a new full install the current installer checks"
+        },
+        {
+          "source": "docs/src/getting-started/quick-start.md",
+          "anchor": "When supported, the installer asks twice"
+        },
+        {
+          "source": "docs/src/getting-started/quick-start.md",
+          "anchor": "For unattended setup on a supported build"
+        },
+        {
+          "source": "docs/src/getting-started/quick-start.md",
+          "anchor": "The installer refuses explicit password input"
         },
         {
           "source": "docs/src/getting-started/first-stream.md",
