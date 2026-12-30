@@ -1,6 +1,6 @@
 # route-setup
 
-Release reference: v26.4.1
+Release reference: v26.4.2
 
 Scope: checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
 
@@ -25,7 +25,7 @@ Source: docs/src/user-guide/routes.md
 
 3. Submit the form with **Create route**.
 
-4. In the 26.4.2 preview, encoder details still open by default after you create a push route. To skip the dialog, turn off **Settings → General → This browser → Show encoder details after creating a route**. The change applies immediately in this browser only. The browser saves your choice locally unless storage is blocked. To open the details manually, select **Encoder setup** in the **Route created** notice once the route card appears and you can edit it.
+4. In 26.4.2, encoder details still open by default after you create a push route. To skip the dialog, turn off **Settings → General → This browser → Show encoder details after creating a route**. The change applies immediately in this browser only. The browser saves your choice locally unless storage is blocked. To open the details manually, select **Encoder setup** in the **Route created** notice once the route card appears and you can edit it.
 
 5. If you use an encoder, copy the RTMP **Publish address** and **Stream key** separately. For SRT or WebRTC, copy the full URL. You can copy without revealing the key. Select **Done** to close the dialog. A pull source needs no encoder address.
 

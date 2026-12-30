@@ -2,13 +2,13 @@
   "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
-    "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
-    "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
-    "docs/src/getting-started/backup.md": "2c7ac28ac5b0848d60142a903f0c646cfa300b595deb0b0c8fb9df9ee04cb442",
-    "docs/src/getting-started/capacity-upgrades.md": "fc89d4e0c7a0aff5af965f2c435e2748634189c5172cd81754b1786e473bdbc0",
-    "docs/src/release-manifest.json": "9cbcbfe95b81b440ec9f104961f1861eed400ddf87bced939973bb87fd655bce",
+    "docs/src/api/schema.graphql": "6979d8eb1f3a8c907393d0815b8312418f63b3d58655a058afafd0bc81b854c8",
+    "docs/src/api/workflows.md": "6f5f61ed0cff1b64db33ae6d8b99dfa26aad90030baa113f1759fdc549b25c67",
+    "docs/src/getting-started/backup.md": "6d7bbc27236003b0c795fdaf8d1ec0466c99da9ffa3dd16359714599e0cc519c",
+    "docs/src/getting-started/capacity-upgrades.md": "4802fd3426ea314012fa1669d6a3d85f7a43308e994c2c196b2f095c9104bf9f",
+    "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
     "docs/src/user-guide/fleet.md": "9526bbd84ba52db52a6dbd1c0b903d6cfe7527515d7b8a209cc2c2bfcbd2a293",
-    "scripts/generated-version-map.sh": "65c89d8839030d5471ec3669bab08cb2f468bc18864688cb143d332192754c7d"
+    "scripts/generated-version-map.sh": "03ec8709adccee4c439d16cb88064b41976483a24bac22afda368876afbea543"
   },
   "topic": {
     "contractFields": [
@@ -49,9 +49,9 @@
       "docs/src/release-manifest.json",
       "scripts/generated-version-map.sh"
     ],
-    "version": "v26.4.1"
+    "version": "v26.4.2"
   },
-  "version": "v26.4.1"
+  "version": "v26.4.2"
 }
 
 - **Purpose** — Review node maintenance and recovery
@@ -98,7 +98,7 @@ Source: docs/src/getting-started/backup.md
 
 ## Restore from backup
 
-For [Edge upgrades](../getting-started/quick-start.md#edge-builds-change-the-database), choose the backup by the build that wrote it. To recover v26.4.1, use a cold backup made on v26.4.1 before Edge first started. To recover a previous Edge build, use its own cold backup and saved image digests. The moving `edge` tag and schema number alone cannot identify that build. Rehearse recovery in isolation before relying on it.
+For [Edge upgrades](../getting-started/quick-start.md#edge-builds-change-the-database), choose the backup by the build that wrote it. To recover v26.4.1, use a cold backup made on v26.4.1 before v26.4.2 or Edge first started. To recover a previous Edge build, use its own cold backup and saved image digests. The moving `edge` tag and schema number alone cannot identify that build. Rehearse recovery in isolation before relying on it.
 
 Restore matching database, files, configuration and images through a separately reviewed recovery procedure. Stop all predecessor execution and deployment automation before restoring. Preserve the original backup and current runtime data until recovery is verified.
 

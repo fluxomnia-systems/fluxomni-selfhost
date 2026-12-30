@@ -1,8 +1,8 @@
 # obs-desk
 
-Release reference: v26.4.1
+Release reference: v26.4.2
 
-Scope: edge documentation only; OBS runtime contracts unavailable in self-host
+Scope: Self-Host OBS Desk guide for 26.4.2, verify the local OBS setup before use
 
 [Source hashes and content identity](manifest.json)
 
@@ -19,7 +19,7 @@ Source: docs/src/user-guide/obs-desk.md
 
 ## Add the dock to OBS
 
-On current Edge builds, sign in to Fluxomni and open **Settings → Connected apps**. In the **OBS Desk** card, select **Copy** to copy the dock URL. **Open OBS Desk** opens the same URL in a browser tab; it does not add the dock to OBS.
+In 26.4.2, sign in to Fluxomni and open **Settings → Connected apps**. In the **OBS Desk** card, select **Copy** to copy the dock URL. **Open OBS Desk** opens the same URL in a browser tab; it does not add the dock to OBS.
 
 If your build supports OBS Desk but does not show the card, add `/obs-desk` to your Fluxomni web address, for example `https://stream.example.com/obs-desk`. Use HTTPS for a remote server. If Fluxomni runs on the OBS computer, you can also use HTTP on `localhost` or `127.0.0.1` with the frontend port.
 

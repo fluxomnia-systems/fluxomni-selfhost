@@ -38,7 +38,7 @@ In v26.4.1, automatic placement can put a live publishing route on a private nod
 
 ## Node forwarding port
 
-> This feature is new in 26.4.2. Until that release is out, it is in the `edge` build. Releases up to 26.4.1 do not have it.
+> This feature is new in 26.4.2. Releases up to 26.4.1 do not have it.
 
 With this port, a private node sends a route directly to a route on a public node. You do not need a VPN and do not copy a publish key.
 
@@ -95,7 +95,7 @@ The publish address contains the publish key of the receiving route. Treat it as
 
 A media node can encode vertical outputs on an NVIDIA GPU. Everything else, such as playlist preparation, stays on the CPU. Original outputs copy the video, so a GPU does not change them.
 
-> This feature is new in 26.4.2. Until that release is out, it is in the `edge` build. Releases up to 26.4.1 encode on the CPU, and the installer refuses `--gpu on` for them.
+> This feature is new in 26.4.2. Releases up to 26.4.1 encode on the CPU, and the installer refuses `--gpu on` for them.
 
 1. Install the NVIDIA driver on the host. It must include the encoder library, for example `libnvidia-encode` on Ubuntu.
 2. Install the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) and configure Docker with it.

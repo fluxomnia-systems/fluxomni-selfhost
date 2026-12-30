@@ -1,6 +1,6 @@
-# Upgrade to 26.4.2 (preview)
+# Upgrade to 26.4.2
 
-**Edge preview for operators planning a move from v26.4.1.** Wait for the v26.4.2 release announcement, matching Self-Host installer assets and all three versioned images before running the upgrade commands. The candidate still needs a full upgrade and restore rehearsal. Do not substitute `edge` or `latest` for the version pin.
+**Upgrading from v26.4.1?** Rehearse the upgrade and cold restore on an isolated copy of your installation before scheduling downtime. Use the matching v26.4.2 installer assets and all three versioned images. Do not substitute `edge` or `latest` for the version pin.
 
 **Plan downtime.** The new control plane upgrades SQLite from schema 37 to 38 on startup. This is a one-way change. Before the first start, take a cold backup and retain the original images. Never run an older binary against a database the new control plane has opened, even after a failed start.
 
@@ -15,7 +15,7 @@ Use this procedure for an installer-managed v26.4.1 stack with an initialized ca
 
 ### Review changes before the maintenance window
 
-- Check the [draft release notes](../changelog.md#2642-preview-unreleased) for API changes. Regenerate GraphQL clients against the matching schema and test forwarding destinations, playlist loop modes and timestamp parsing.
+- Check the [release notes](../changelog.md#v2642---29-december-2026) for API changes. Regenerate GraphQL clients against the matching schema and test forwarding destinations, playlist loop modes and timestamp parsing.
 - Record backup priorities and preferred sources. If multiple live backups are enabled, startup keeps the enabled preferred backup or the first enabled one by priority and disables the rest. Check the new ten-second primary recovery hold on routes without a saved value.
 - Keep each media node’s data directory. On the first restart after upgrading, a node cannot yet prove its earlier processes stopped. Verify shutdown and reservations before restoring traffic.
 - If moving originals to S3, block public access to the bucket and check authenticated reads through the media relay. Keep storage changes separate from the version upgrade.
@@ -39,11 +39,11 @@ Only a fresh full installation using local sign-in on a supported build uses [of
 
 For a root-owned v26.4.1 installation without a runtime UID, also take a **full stopped server snapshot including Docker storage** before restarting anything. Allow space for another copy of the installation and local volumes. Restart the original full stack with its original images, without updaters, and verify health and zero reservations again. Keep other clients disconnected.
 
-Run the commands below as root on each affected Linux host. Use the existing directory even if it predates `/opt/fluxomni`. Leave installation mode and configuration overrides unset. The installer stops services, saves a private local copy, transfers runtime data to the service account and replaces the preparation unit where configured. Record the printed backup path. This copy cannot replace the server snapshot.
+Run the commands below as root on each affected Linux host. Use the existing directory even if it predates `/opt/fluxomni`. Leave installation mode and configuration overrides unset. The installer stops services, saves a private local copy, transfers runtime data to the service account and replaces the preparation unit where configured. Record the printed backup path. Allow extra maintenance time for the installer to read and compare local media in both the backup and the live directory while services are stopped. This copy cannot replace the server snapshot.
 
 See [cold migration from a root-owned server](capacity-upgrades.md#cold-migration-from-a-root-owned-v2641-server) for the ownership and recovery checks. Use the version pin below for this upgrade. If Garage is enabled, verify its configuration, credentials and object reads before migration. Resolve any failure on the old build first.
 
-## Upgrade after publication
+## Run the upgrade
 
 On each host, use a private working directory outside the installation. Download the launcher there and inspect it before use. Stop on any error. Leave `COMPOSE_FILE`, `COMPOSE_PROFILES`, `FLUXOMNI_INSTALL_MODE`, `FLUXOMNI_SELFHOST_REF` and `FLUXOMNI_REPO_RAW` unset. Replace the example paths with the absolute paths of the **existing** installations. Confirm each contains the expected `.env` and `docker-compose.yml`.
 

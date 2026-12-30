@@ -4,11 +4,11 @@ Operator-facing highlights from recent Fluxomni releases.
 
 The changelog is editorial release copy. Use `release-manifest.json` as the factual inventory for dates, module versions, images, and API client refs, but write the latest changelog entry by hand so it reads as operator-facing release notes instead of generated metadata.
 
-## 26.4.2 preview (unreleased)
+## v26.4.2 - 29 December 2026
 
 ### What's different from 26.4.1
 
-The 26.4.2 preview changes how you monitor routes, adds direct forwarding between routes and tightens startup and failover defaults. **Stable remains v26.4.1.** Wait for the release announcement and matching images before upgrading.
+26.4.2 changes how you monitor routes, adds direct forwarding between routes and tightens startup and failover defaults.
 
 **Plan downtime.** Startup migrates SQLite from schema 37 to 38. Drain routes, stop all writers and take a cold backup of the database, configuration, secrets and media. Test restoration in isolation. To roll back, restore that backup with the original images. **Never run older images against migrated data.** Follow the [26.4.2 upgrade guide](getting-started/upgrade-26.4.2.md).
 
@@ -22,8 +22,8 @@ The 26.4.2 preview changes how you monitor routes, adds direct forwarding betwee
 ### Route and playlist controls
 
 - **Encoder details** still open by default after you [create a push route](getting-started/first-stream.md#create-an-rtmp-route). To skip the dialog, turn off **Settings → General → This browser → Show encoder details after creating a route**. The change applies immediately in this browser only. Once the new route appears and you can edit it, select **Encoder setup** in the **Route created** notice to copy the RTMP address and masked key separately. As in 26.4.1, you can also copy the publish URL from the route workspace.
-- In 26.4.1, scheduling was under **Playlist settings**. The preview [playlist layout](user-guide/routes.md#playlist-programming) puts **Schedule** or **Edit** and planned timing above the queue. The form opens inline on phones, with **Stinger settings** collapsed below the queue. Recurring schedules reopen with their saved days, time and time zone. One-time starts display in the browser’s time zone.
-- In 26.4.1, the playlist header could show **LIVE** while a file played with no live outputs. The preview removes that badge. Check the active row and playback controls for what’s playing, and the route header for live outputs.
+- In 26.4.1, scheduling was under **Playlist settings**. The new [playlist layout](user-guide/routes.md#playlist-programming) puts **Schedule** or **Edit** and planned timing above the queue. The form opens inline on phones, with **Stinger settings** collapsed below the queue. Recurring schedules reopen with their saved days, time and time zone. One-time starts display in the browser’s time zone.
+- In 26.4.1, the playlist header could show **LIVE** while a file played with no live outputs. 26.4.2 removes that badge. Check the active row and playback controls for what’s playing, and the route header for live outputs.
 - In Signal and Classic, the **Playlist actions** menu stays within reach while its button is visible. The menu closes if you scroll the button out of view or behind sticky controls. With the menu open, press **Tab** to reach the first available action or **Escape** to return focus to the visible button.
 - **After cache loss.** As in 26.4.1, prepared copies live on the media node. If they’re missing, choose **Playlist actions → Prepare again** before playback. Your Library originals stay unchanged.
 
@@ -40,10 +40,10 @@ The 26.4.2 preview changes how you monitor routes, adds direct forwarding betwee
 - **Sign-in.** On supported fresh installs with local sign-in, [set the Admin password in the installer](getting-started/quick-start.md#first-admin-on-supported-builds) before opening the browser. In 26.4.1 the first user was created in the browser. Existing passwords stay unchanged. Non-loopback HTTP startup now requires a password Admin or configured browser OIDC.
 - **Google Drive.** JSON exports now omit the API key, even for Admins. An import without a key preserves the installed key. Protect older exports that may contain it and enter the key separately on a new installation.
 - **Fleet.** Upgrade the frontend, control plane and all media nodes together. Preserve node data and check Fleet before restoring traffic. On the first restart after upgrading, nodes cannot yet prove earlier processes exited.
-- **GraphQL output reads.** Regenerate clients. In 26.4.1, `Output.dst` was required in responses. In the preview, it is nullable. Check `Output.destinationKind` first. For `URL`, read `dst`. For `ROUTE`, `dst` is null. Treat `targetRoute` as nullable even for a route destination. The caller needs read access to both routes to see the target.
+- **GraphQL output reads.** Regenerate clients. In 26.4.1, `Output.dst` was required in responses. In 26.4.2, it is nullable. Check `Output.destinationKind` first. For `URL`, read `dst`. For `ROUTE`, `dst` is null. Treat `targetRoute` as nullable even for a route destination. The caller needs read access to both routes to see the target.
 - **GraphQL output writes.** As in 26.4.1, `routes.setOutput` requires a URL in `SetOutputInput.dst`. To send Program to another route, use the separate `routes.createForwarding` mutation.
 - **Other API changes.** Handle `RouteForwardingSource` in `SourceDefinition` and add `SourceInputKind.ROUTE_FORWARDING` to exhaustive matches. Replace `setPlaylistLoop` and `setPlaylistSingleLoop` with `setPlaylistLoopMode` (`OFF`, `SINGLE` or `PLAYLIST`). `PlaylistLoopModeInput` replaces both `PlaylistLoopInput` and `PlaylistSingleLoopInput`. Accept UTC timestamps ending in `Z` and nonzero fractional seconds.
-- **Licensing.** The proposed Fluxomni Terms of Use replace PolyForm Noncommercial and permit commercial operation on infrastructure you control. Review the terms before adopting the release.
+- **Licensing.** The Fluxomni Terms of Use replace PolyForm Noncommercial and permit commercial operation on infrastructure you control. Review the terms before adopting the release.
 
 ## v26.4.1 - 21 November 2026
 
