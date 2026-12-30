@@ -6,44 +6,66 @@ The changelog is editorial release copy. Use `release-manifest.json` as the fact
 
 ## v26.4.2 - 29 December 2026
 
-### What's different from 26.4.1
+This release introduces Signal, direct forwarding between routes, vertical video outputs and the OBS Desk browser dock. It also improves playlist programming, broadcast recovery, installation security and update guidance.
 
-26.4.2 changes how you monitor routes, adds direct forwarding between routes and tightens startup and failover defaults.
+### New broadcast workflows
 
-**Plan downtime.** Startup migrates SQLite from schema 37 to 38. Drain routes, stop all writers and take a cold backup of the database, configuration, secrets and media. Test restoration in isolation. To roll back, restore that backup with the original images. **Never run older images against migrated data.** Follow the [26.4.2 upgrade guide](getting-started/upgrade-26.4.2.md).
+- **Signal:** A new route workspace lets you follow the active source through Program to each destination and identify delivery problems. Signal is now the default for browsers without a saved preference. Classic remains available.
+- **Route forwarding:** Send Program directly to another route, as its primary or backup source, without manually configuring an external stream URL. A receiving route accepts one forwarded feed and cannot forward it again; allow one upload per receiver.
+- **Portrait Fit:** Produce a 720 × 1280 vertical video at 30 fps while preserving the full picture without cropping. New Instagram and TikTok destinations select this framing by default. Existing outputs retain their saved framing or Original. Compatible destinations can share a portrait encoder.
+- **OBS Desk:** Open the Library in a browser dock inside OBS Studio. Prepare a clip in Preview, take it live and return to your previous scene in Studio Mode. OBS remains in control of starting and stopping the stream.
 
-### Routes and delivery
+### Easier everyday operation
 
-- **Monitoring.** Signal becomes the default unless your browser saved another choice. Follow the active source through Program to each destination and spot failed deliveries in one view. Choose Classic for the previous sidebar layout. Monitor separates input, local playback and output delivery. Still check picture and sound at the receiver.
-- **Forwarding.** Alongside URL destinations, **Another route** sends Program directly to a receiving route. Backup preserves a healthy primary. Primary moves it to backup while linked. Each receiver accepts one forwarded feed and cannot forward it again. Both nodes need forwarding support. Allow one upload per receiver.
-- **Failover.** 26.4.1 allowed multiple live backups. New routes get one configurable live backup. For existing routes, startup keeps the enabled preferred backup or the first enabled one by priority. It disables the others without deleting them. Review priorities before upgrading. Automatic return to a healthy primary now waits ten seconds by default on routes without a saved hold. Set zero to disable the delay.
-- **Control plane outages.** A node with a valid assignment can switch to an approved backup or file fallback locally. A confirmed sequential playlist can continue on that node while authorized media is available. A missing required file or failed checkpoint stops playback.
+- **New encoder setup dialog:** After creating a push route, Fluxomni automatically opens its connection details. For RTMP, copy the publish address and stream key separately; the key is masked by default. Turn off the automatic dialog in Settings → General → This browser.
+- **Playlist scheduling:** Schedule or edit a start directly above the playlist queue, instead of opening Playlist settings. Recurring schedules retain their saved days, time and time zone; one-time starts display in the browser's time zone.
+- **Rundowns:** Save changes from a route playlist back to its saved Rundown, discard local edits or load the latest revision.
+- **Playback controls:** See which file is playing from its active row and playback controls, while the route header reports live output delivery. A misleading LIVE badge has been removed from the playlist header. Playlist action menus also stay accessible on smaller screens and support keyboard navigation.
+- **Media and monitoring:** Track file preparation progress, inspect media formats, and view video frames, audio levels and measured output bitrates. Monitor separates input, local playback and output delivery.
+- **Output processing:** Compatible outputs can share audio processing, and failed destinations can retry independently.
 
-### Route and playlist controls
+### Reliability and recovery
 
-- **Encoder details** still open by default after you [create a push route](getting-started/first-stream.md#create-an-rtmp-route). To skip the dialog, turn off **Settings → General → This browser → Show encoder details after creating a route**. The change applies immediately in this browser only. Once the new route appears and you can edit it, select **Encoder setup** in the **Route created** notice to copy the RTMP address and masked key separately. As in 26.4.1, you can also copy the publish URL from the route workspace.
-- In 26.4.1, scheduling was under **Playlist settings**. The new [playlist layout](user-guide/routes.md#playlist-programming) puts **Schedule** or **Edit** and planned timing above the queue. The form opens inline on phones, with **Stinger settings** collapsed below the queue. Recurring schedules reopen with their saved days, time and time zone. One-time starts display in the browser’s time zone.
-- In 26.4.1, the playlist header could show **LIVE** while a file played with no live outputs. 26.4.2 removes that badge. Check the active row and playback controls for what’s playing, and the route header for live outputs.
-- In Signal and Classic, the **Playlist actions** menu stays within reach while its button is visible. The menu closes if you scroll the button out of view or behind sticky controls. With the menu open, press **Tab** to reach the first available action or **Escape** to return focus to the visible button.
-- **After cache loss.** As in 26.4.1, prepared copies live on the media node. If they’re missing, choose **Playlist actions → Prepare again** before playback. Your Library originals stay unchanged.
+- A media node with a valid assignment can switch to an approved backup or file fallback during a control-plane outage. A confirmed sequential playlist can continue locally when its media is available.
+- After a restart, a confirmed playlist resumes at the beginning of the interrupted file. Stopped playlists stay stopped.
+- Routes now support one configurable live backup. On upgrade, the preferred enabled backup or the first enabled backup by priority is retained. Additional backups are disabled, not deleted.
+- Automatic return to a recovered primary waits ten seconds by default when no delay was saved. Set the delay to zero for immediate return.
+- If prepared files are lost from a media node, use Playlist actions → Prepare again. Library originals are retained.
 
-> **Known issue when switching from live HLS to a playlist.** In tests at 30 and 60 fps with **Smooth switching (Libav)**, the Program HLS recording missed about six seconds at the start of the first clip. Repeat tests captured all frames, but the cause remains unknown. For critical broadcasts, use **Standard (FFmpeg)** and rehearse the transition before going live.
+**Known issue:** When switching from live HLS to a playlist using Smooth switching (Libav), tests at both 30 and 60 fps missed approximately six seconds of the first clip in Program HLS. Repeated tests completed successfully, but the cause remains unresolved. For critical broadcasts, use Standard (FFmpeg) and rehearse the transition.
 
-### Optional workflows
+### Connect, Library and administration
 
-- **OBS Desk** moves from a standalone app to a [browser dock](user-guide/obs-desk.md). Sign in with a named account over HTTPS or localhost. In Studio Mode, preview a Library clip before taking it live. Start and stop streaming in OBS.
-- **[Connect](getting-started/connect.md)** already supported read access. Read only remains the default. Eligible users can grant project controls such as playlist replacement. Review permissions in **Settings → Connected apps**.
-- **[Object storage](getting-started/object-storage.md)** extends existing S3 support to Library originals from new uploads and completed imports. Back up the bucket and remaining local originals together.
+- **Connect:** Eligible users can grant optional project controls, including playlist replacement. Read-only access is still the default. Review permissions under Settings → Connected apps.
+- **Object storage:** Existing S3 support now extends to Library originals from new uploads and completed imports. Back up the bucket alongside any remaining local originals.
+- **Updates:** A dedicated Updates page checks for newer Stable releases and provides backup and manual upgrade instructions. System Health shows a compact version and update-status summary. Managed automatic upgrade is not enabled.
+- **Secure first startup:** Set the Admin password during installation before opening the browser. Outside loopback, the control plane requires a password administrator or configured browser OIDC. Existing passwords remain unchanged.
+- Configuration exports no longer include the Google Drive API key, even for administrators. Importing an export without a key preserves the installed key.
 
-### Installation and compatibility
+### Upgrading from 26.4.1
 
-- **Sign-in.** On supported fresh installs with local sign-in, [set the Admin password in the installer](getting-started/quick-start.md#first-admin-on-supported-builds) before opening the browser. In 26.4.1 the first user was created in the browser. Existing passwords stay unchanged. Non-loopback HTTP startup now requires a password Admin or configured browser OIDC.
-- **Google Drive.** JSON exports now omit the API key, even for Admins. An import without a key preserves the installed key. Protect older exports that may contain it and enter the key separately on a new installation.
-- **Fleet.** Upgrade the frontend, control plane and all media nodes together. Preserve node data and check Fleet before restoring traffic. On the first restart after upgrading, nodes cannot yet prove earlier processes exited.
-- **GraphQL output reads.** Regenerate clients. In 26.4.1, `Output.dst` was required in responses. In 26.4.2, it is nullable. Check `Output.destinationKind` first. For `URL`, read `dst`. For `ROUTE`, `dst` is null. Treat `targetRoute` as nullable even for a route destination. The caller needs read access to both routes to see the target.
-- **GraphQL output writes.** As in 26.4.1, `routes.setOutput` requires a URL in `SetOutputInput.dst`. To send Program to another route, use the separate `routes.createForwarding` mutation.
-- **Other API changes.** Handle `RouteForwardingSource` in `SourceDefinition` and add `SourceInputKind.ROUTE_FORWARDING` to exhaustive matches. Replace `setPlaylistLoop` and `setPlaylistSingleLoop` with `setPlaylistLoopMode` (`OFF`, `SINGLE` or `PLAYLIST`). `PlaylistLoopModeInput` replaces both `PlaylistLoopInput` and `PlaylistSingleLoopInput`. Accept UTC timestamps ending in `Z` and nonzero fractional seconds.
-- **Licensing.** The Fluxomni Terms of Use replace PolyForm Noncommercial and permit commercial operation on infrastructure you control. Review the terms before adopting the release.
+**Plan downtime.** SQLite migrates from schema 37 to 38 at startup. Review backup priorities, verify administrator access, drain routes, stop all writers and take a cold backup of the database, configuration, secrets and media. Retain the original images and rehearse restoration in isolation.
+
+Upgrade the frontend, control plane and every media node together. Verify Fleet, source assignments and playback before restoring traffic.
+
+**To roll back, restore the original cold backup with the matching 26.4.1 images. Never run older images against migrated data.**
+
+[Upgrade guide](https://docs.fluxomni.io/v26.4.2/getting-started/upgrade-26.4.2.html)
+
+### API compatibility and licensing
+
+- Regenerate GraphQL clients. `Output.dst` is nullable for route destinations. Inspect `destinationKind` first and handle a nullable `targetRoute`. Use `routes.createForwarding` for direct forwarding.
+- Handle `RouteForwardingSource` and `ROUTE_FORWARDING` in exhaustive matches. Replace the old playlist loop mutations and inputs with `setPlaylistLoopMode` and `PlaylistLoopModeInput` (`OFF`, `SINGLE`, `PLAYLIST`).
+- Accept UTC timestamps with a `Z` suffix and fractional seconds.
+- The Fluxomni Terms of Use replace PolyForm Noncommercial and permit commercial operation on infrastructure you control. Review the terms before adopting this release.
+
+[Documentation](https://docs.fluxomni.io/) · [Self-Host installer](https://github.com/fluxomnia-systems/fluxomni-selfhost/releases/tag/v26.4.2)
+
+To explicitly pin an installation to this release, use:
+
+```bash
+curl -fsSL https://install.fluxomni.io | FLUXOMNI_VERSION=v26.4.2 bash
+```
 
 ## v26.4.1 - 21 November 2026
 
