@@ -2574,7 +2574,11 @@ if [ "$FLUXOMNI_INSTALL_TARGET" = full ] && [ -n "$CAPACITY_UPGRADE_MODE" ]; the
 fi
 case "$CAPACITY_UPGRADE_MODE" in
   initial|drained)
-    python3 "$CAPACITY_HELPER" run --mode "$CAPACITY_UPGRADE_MODE" --database "$CAPACITY_DATABASE" --timeout "${FLUXOMNI_CAPACITY_UPGRADE_TIMEOUT_SECONDS:-90}" --docker "${DOCKER_CMD[@]}"
+    migration_args=()
+    if [ "$MIGRATING_SERVER" = 1 ]; then
+      migration_args=(--migration-verifier "$migration")
+    fi
+    python3 "$CAPACITY_HELPER" run --mode "$CAPACITY_UPGRADE_MODE" --database "$CAPACITY_DATABASE" "${migration_args[@]}" --timeout "${FLUXOMNI_CAPACITY_UPGRADE_TIMEOUT_SECONDS:-90}" --docker "${DOCKER_CMD[@]}"
     ;;
   node)
     "${DOCKER_CMD[@]}" compose stop --timeout 30 watchtower media-node
@@ -2650,10 +2654,6 @@ fi
 wait_for_media_node_registration "$MEDIA_NODE_CONTAINER_NAME" || exit 1
 verify_preparation_runtime
 if [ "${MIGRATING_SERVER:-0}" = 1 ]; then
-  if ! python3 "$migration" verify; then
-    "${DOCKER_CMD[@]}" compose --profile auto-update stop
-    exit 1
-  fi
   rm -f "$migration"
 fi
 

@@ -426,3 +426,112 @@ def test_hls_rejects_symlink_and_invalid_ledger(tmp_path):
     with pytest.raises(upgrade.UpgradeError):
         upgrade.isolate_restored_hls(tmp_path, node)
     assert ledger.exists() and (tmp_path / "other" / "stream.ts").exists()
+
+
+@pytest.mark.parametrize("refuse", [True, False])
+def test_drained_root_verify_before_restart(tmp_path, monkeypatch, refuse):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "data").mkdir()
+    path = tmp_path / "data/state.db"
+    write_ledger(path, initialized=True)
+    marker = tmp_path / ".migration-pending"
+    marker.write_text("backup")
+    verifier = tmp_path / "verify.py"
+    verifier.write_text(
+        "import sys\nfrom pathlib import Path\n"
+        "assert sys.argv[1:] == ['verify']\n"
+        "Path('verified').write_text(Path('.migration-pending').read_text())\n"
+        f"sys.exit({int(refuse)})\n"
+    )
+
+    class Migration(Lifecycle):
+        def stopped(self, service, *, require_owner=False):
+            if require_owner:
+                self.events.append(("check", service, Path("verified").exists()))
+            else:
+                super().stopped(service)
+
+    docker = Migration(path)
+    if refuse:
+        with pytest.raises(upgrade.UpgradeError, match="Cold migration verification failed"):
+            upgrade.maintenance(docker, "drained", str(path), str(verifier))
+    else:
+        upgrade.maintenance(docker, "drained", str(path), str(verifier))
+    assert Path("verified").read_text() == marker.read_text() == "backup"
+    start = docker.events.index(("candidate", False))
+    expected = [
+        ("candidate", False), ("api",), ("stop", "--timeout", "30", "control-plane"),
+        ("check", "control-plane", False), ("check", "media-node", False),
+    ]
+    if refuse:
+        expected.extend([
+            ("stop", "--timeout", "30", "control-plane"), ("check", "control-plane", True),
+            ("stop", "--timeout", "30", "media-node"), ("check", "media-node", True),
+        ])
+    else:
+        expected.extend([
+            ("check", "control-plane", True), ("check", "media-node", True),
+            ("candidate", False), ("api",),
+            ("up", "-d", "--no-deps", "media-node", "frontend"),
+        ])
+    assert docker.events[start:] == expected
+
+
+@pytest.mark.parametrize("ids,status", [("", "exited"), ("one two", "exited"),
+                                        ("one", "running"), ("one", "restarting")])
+def test_missing_or_active_migration_container_refused(monkeypatch, ids, status):
+    docker = upgrade.Docker(["docker"], 90)
+    monkeypatch.setattr(docker, "compose", lambda *args: ids)
+    monkeypatch.setattr(docker, "run", lambda *args: json.dumps(
+        [{"State": {"Status": status, "Running": status == "running"}}]))
+    with pytest.raises(upgrade.UpgradeError):
+        docker.stopped("control-plane", require_owner=True)
+
+
+@pytest.mark.parametrize("failure", ["drain", "media stop", "api", "storage", "cleanup"])
+def test_root_migration_failure_stops_both_writers(tmp_path, monkeypatch, failure):
+    monkeypatch.chdir(tmp_path)
+    path = tmp_path / "data/state.db"
+    path.parent.mkdir()
+    write_ledger(path, initialized=True)
+    marker = tmp_path / ".migration-pending"
+    marker.write_text("backup")
+    verifier = tmp_path / "verify.py"
+    verifier.write_text("raise AssertionError('verification reached')")
+
+    class Fault(Lifecycle):
+        started = False
+        failed_stop = False
+
+        def owner(self):
+            if self.started and failure == "storage":
+                return tmp_path / "other.db", self.environment
+            return super().owner()
+
+        def compose(self, *args, **kwargs):
+            super().compose(*args, **kwargs)
+            if args[0] == "stop" and args[-1] == "media-node" and failure == "media stop" and not self.failed_stop:
+                self.failed_stop = True
+                raise upgrade.UpgradeError("media stop failed")
+            if args[-1] == "control-plane" and self.started and failure == "cleanup":
+                raise upgrade.UpgradeError("stop failed")
+
+        def start_control_plane(self, config, acknowledgement=False):
+            self.started = True
+            super().start_control_plane(config, acknowledgement)
+
+        def stopped(self, service, *, require_owner=False):
+            self.events.append(("checked", service, require_owner))
+
+    docker = Fault(path, fail_api=failure in ("api", "cleanup"), grow_on_freeze=failure == "drain")
+    expected = {"drain": "zero", "media stop": "media stop failed", "api": "API not ready",
+                "storage": "storage differs", "cleanup": "Stop manually: control-plane"}
+    with pytest.raises(upgrade.UpgradeError, match=expected[failure]):
+        upgrade.maintenance(docker, "drained", str(path), str(verifier))
+    assert not any(event[0] in ("start", "up") for event in docker.events)
+    cleanup = [("stop", "--timeout", "30", "control-plane")]
+    if failure != "cleanup":
+        cleanup.append(("checked", "control-plane", True))
+    cleanup.extend([("stop", "--timeout", "30", "media-node"), ("checked", "media-node", True)])
+    assert docker.events[-len(cleanup):] == cleanup
+    assert marker.read_text() == "backup"
