@@ -203,6 +203,11 @@ on `main`. Keep its version and date heading identical to the tagged heading.
 The root keeps earlier entries from the tag. Versioned books always use the
 original tagged changelog.
 
+To correct pictures or text of a published release, merge the change to `main`
+first. Then add that commit and the changed paths to `CORRECTIONS` in
+`scripts/build-versioned-docs.py`. The root and the versioned book then use these
+files. The release tag does not change.
+
 Only entries in `releases` provide Self-Host installers. The historical Core aliases v26.1.0, v26.2.0–v26.2.4 and v26.3.1 have no published Self-Host bundle. The catalog preserves their metadata in `archivedCoreReleases`. For recovery, use your original saved images and matching cold backup.
 
 To publish stable docs, prepare the release sync outputs on a branch with the

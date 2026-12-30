@@ -22,6 +22,22 @@ def version_key(version):
     return tuple(map(int, version[1:].split(".")))
 
 
+# Corrections to a published book. The tag stays as released, so take these files
+# from one reviewed commit. Do not use main here: it can describe unreleased changes.
+CORRECTIONS = {
+    "v26.4.2": (
+        "95fd8bb13219c0cb14150715ad7e9cb1d93f9b63",
+        (
+            "images/user-guide",
+            "user-guide/artifacts.md",
+            "user-guide/export-import.md",
+            "user-guide/obs-desk.md",
+            "user-guide/settings.md",
+        ),
+    ),
+}
+
+
 def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT, text=True)
 
@@ -33,6 +49,21 @@ def snapshot(ref, dest):
         with tarfile.open(fileobj=archive) as files:
             files.extractall(dest, filter="data")
     return dest / "docs"
+
+
+def release_snapshot(version, ref, dest):
+    docs = snapshot(ref, dest)
+    if version in CORRECTIONS:
+        commit, paths = CORRECTIONS[version]
+        with tempfile.TemporaryDirectory() as work:
+            corrected = snapshot(commit, Path(work))
+            for path in paths:
+                source, target = corrected / "src" / path, docs / "src" / path
+                if source.is_dir():
+                    shutil.copytree(source, target, dirs_exist_ok=True)
+                else:
+                    shutil.copy2(source, target)
+    return docs
 
 
 def stable_changelog(tagged, editorial, version):
@@ -201,7 +232,7 @@ def main():
     with tempfile.TemporaryDirectory() as work:
         work = Path(work)
         site = work / "site"
-        stable = snapshot(refs[latest], work / "root")
+        stable = release_snapshot(latest, refs[latest], work / "root")
         changelog = stable / "src/changelog.md"
         if latest == manifest["latestStable"] and changelog.exists():
             editorial = (ROOT / "docs/src/changelog.md").read_text(encoding="utf-8")
@@ -210,7 +241,7 @@ def main():
         build(stable, site, base, refs[latest])
         write_discovery(site, base)
         for version in versions:
-            source = snapshot(refs[version], work / version)
+            source = release_snapshot(version, refs[version], work / version)
             build(source, site / version, base + version + "/", refs[version])
         build(ROOT / "docs", site / "edge", base + "edge/", None)
         add_navigation(site, books, latest, manifest)
