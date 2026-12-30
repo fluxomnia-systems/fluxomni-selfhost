@@ -47,7 +47,7 @@ Read the [release notes](changelog.md#v2642---29-december-2026) for changes to S
 
 Moving from v26.4.1 changes the database one way. Use the [upgrade guide](getting-started/upgrade-26.4.2.md) to plan downtime and a cold restore.
 
-The walkthrough below shows an earlier layout. 26.4.2 includes these changes.
+The video below is a short tour of 26.4.2. This release includes these changes.
 
 - a new design named **Signal**, the default look: a menu at the top, **System health**, color themes, and routes drawn as lines from the sources to every output. The **Signal look** switch brings the Classic look with the side menu back;
 - a short form for a new route with a backup checkbox and **Pull from URL**, and a route page with one **Sources** list;
@@ -57,7 +57,7 @@ The walkthrough below shows an earlier layout. 26.4.2 includes these changes.
 - live Monitor video, output preview and recordings for routes on private nodes;
 - the **Private node** choice in Add Node, the node forwarding port and GPU encoding. See [Private Media Nodes](getting-started/private-nodes.md).
 
-<video controls muted playsinline width="100%">
+<video controls playsinline preload="metadata" width="100%" poster="images/user-guide/v2642-overview-poster.jpg">
   <source src="videos/user-guide/v2642-overview.webm" type="video/webm">
 </video>
 
