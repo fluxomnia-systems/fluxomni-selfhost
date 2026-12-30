@@ -26,7 +26,7 @@ def version_key(version):
 # from one reviewed commit. Do not use main here: it can describe unreleased changes.
 CORRECTIONS = {
     "v26.4.2": (
-        "203443e1cdd633abd225660ed5b7d4963868c841",
+        "06a45529c81a85ec103bae0bb559745f2db8113f",
         (
             "README.md",
             "images/user-guide",

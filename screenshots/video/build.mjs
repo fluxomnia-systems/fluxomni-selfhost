@@ -17,6 +17,9 @@ const REPO_DIR = resolve(VIDEO_DIR, '../..');
 const FPS = 30;
 const FADE_SECONDS = 0.2;
 const PARALLEL = 3;
+// The clips and cards come from JPEG frames, which use full-range BT.601 colors.
+// Hardware decoders can fail on that in a WebM. BT.709 with the limited range is the normal format for HD video.
+const HD_COLORS = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];
 
 const args = process.argv.slice(2);
 const preview = args.includes('--preview');
@@ -75,11 +78,11 @@ async function buildVideo(name) {
         ? ['-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart']
         : ['-c:v', 'libvpx-vp9', '-crf', '30', '-b:v', '0', '-row-mt', '1', '-tile-columns', '2', '-threads', '6',
            '-deadline', 'good', '-cpu-used', '4', '-g', '150', '-pix_fmt', 'yuv420p', '-c:a', 'libopus', '-b:a', '96k']),
-      '-shortest', output,
+      ...HD_COLORS, '-shortest', output,
     ]);
     if (!preview) {
       const poster = join(REPO_DIR, plan.poster);
-      await ffmpeg(['-ss', String(plan.posterAt ?? 1.2), '-i', silent, '-frames:v', '1', '-q:v', '3', poster]);
+      await ffmpeg(['-ss', String(plan.posterAt ?? 1.2), '-i', silent, '-frames:v', '1', '-vf', 'scale=in_color_matrix=bt709:out_range=pc:out_color_matrix=bt601', '-q:v', '3', poster]);
     }
     console.log(`${output}: ${total.toFixed(1)} s`);
   } finally {
@@ -163,7 +166,9 @@ async function drawCaptions(browser, captions) {
 
 async function encodeScene(scene, output) {
   const size = preview ? '1280:720' : '1920:1080';
-  const finish = `scale=${size}:flags=lanczos,fps=${FPS},format=yuv420p,setsar=1`;
+  const finish =
+    `scale=${size}:flags=lanczos:in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709,` +
+    `fps=${FPS},format=yuv420p,setsar=1`;
   const inputs = scene.card
     ? ['-i', scene.file]
     : ['-ss', String(scene.from), '-t', String(scene.seconds), '-i', scene.file];
@@ -182,7 +187,7 @@ async function encodeScene(scene, output) {
   filter += `[v${captions.length}]${finish}[out]`;
   await ffmpeg([
     ...inputs, '-filter_complex', filter, '-map', '[out]', '-t', String(scene.seconds), '-an',
-    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-r', String(FPS), '-video_track_timescale', '15360', output,
+    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', ...HD_COLORS, '-r', String(FPS), '-video_track_timescale', '15360', output,
   ]);
 }
 
