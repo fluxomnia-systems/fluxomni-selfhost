@@ -38,8 +38,20 @@ npm run capture:v264:headed
 | `FLUXOMNI_ADMIN_PASSWORD` | _(empty)_ | Admin password, required when auth is enabled |
 | `FLUXOMNI_VIDEO_OUTPUT_DIR` | suite default | Optional directory for guided and v26.4.0 WebMs |
 | `FLUXOMNI_CAPTURE_MEDIA_NODE_CONTAINER` | _(empty)_ | Name of the local media node container. When set, the Signal outputs go live |
+| `FLUXOMNI_CAPTURE_OBS_PASSWORD` | _(empty)_ | Password of the OBS WebSocket server. Required for `obs-desk.png` |
+| `FLUXOMNI_CAPTURE_OBS_PORT` | `4455` | Port of the OBS WebSocket server on this machine |
 
-Regenerating images and videos requires a reachable Fluxomni instance. v26.4.0 stills and WebMs require a **v26.4.0** or newer instance. The current stills show the `edge` build of `main` in the Signal look, which is the default, with the Plum colors that a new browser starts with. `routes-list.jpg` and `route-workspace.jpg` show the Classic look; their captures set it in the browser storage. `login.jpg` is captured only when sign-in is enabled. Passwords, enrollment codes, stream keys, and Tailscale-only hosts stay in the environment or on the live page; they are not written into this repository. When `FLUXOMNI_URL` is unset, the suite tries `http://localhost`. If that instance is down or returns an error, the capture run skips instead of failing, so docs CI does not need a live stack.
+Regenerating images and videos requires a reachable Fluxomni instance. v26.4.0 stills and WebMs require a **v26.4.0** or newer instance. The current stills show the published **26.4.2** release in the Signal look, which is the default, with the Plum colors that a new browser starts with. `routes-list.jpg` and `route-workspace.jpg` show the Classic look; their captures set it in the browser storage. `login.jpg` is captured in a new browser context without a session, and only when the instance asks for sign-in. Passwords, enrollment codes, stream keys, and Tailscale-only hosts stay in the environment or on the live page; they are not written into this repository. When `FLUXOMNI_URL` is unset, the suite tries `http://localhost`. If that instance is down or returns an error, the capture run skips instead of failing, so docs CI does not need a live stack.
+
+### Check the end of the run
+
+A skipped or failed capture leaves the old picture in the docs. At the end of each run the suite prints the list **Not captured. The docs keep the old file, if there is one**, with the reason for each image. Read this list before you commit. An image on it can still show an old release.
+
+Three images need more than a running stack:
+
+- `login.jpg` needs an instance with named-user sign-in.
+- `v264/fleet-preparation.jpg` needs a media node with hard preparation limits. The host must use cgroup v2. See [Preparation limits](#preparation-limits).
+- `obs-desk.png` needs a running OBS. See [OBS Desk](#obs-desk).
 
 ## Signal scenario with live outputs
 
@@ -53,7 +65,31 @@ FLUXOMNI_CAPTURE_MEDIA_NODE_CONTAINER=fluxomni-media-node FLUXOMNI_URL=http://co
 
 The helper then adds the platform host names to `/etc/hosts` inside that container. They point at the Docker host. A local FFmpeg receiver takes every output. No stream leaves the machine when the named container is the node that runs the routes. The helper needs `docker` and `ffmpeg` on the capture machine. Use it only with a test stack: the container cannot reach the real platforms until it is created again.
 
+## OBS Desk
+
+`captures/obs-desk.spec.ts` opens the dock page at the size of an OBS dock and connects to a real OBS on the same machine:
+
+```bash
+FLUXOMNI_URL=http://localhost FLUXOMNI_ADMIN_PASSWORD=secret FLUXOMNI_CAPTURE_OBS_PASSWORD=obs-secret \
+  npx playwright test obs-desk
+```
+
+- Turn on the WebSocket server in OBS. The current image was made with OBS 32.1. OBS 30.0 is too old for the dock.
+- Open Fluxomni through HTTPS or `localhost`. The dock does not connect to OBS from another plain HTTP address.
+- Use a test profile in OBS. The capture changes its stream service. It does not start a stream or a recording.
+
+## Preparation limits
+
+The Fleet page shows preparation figures only when the media node enforces hard limits. Set them up as in [Offline Preparation Resource Limits](../docs/src/getting-started/configuration.md#offline-preparation-resource-limits) on a Linux host with cgroup v2, then run:
+
+```bash
+npx playwright test v264-fleet --grep preparation
+```
+
+On an instance without these limits the capture is skipped and the old picture stays.
+
 ## Callouts
+
 
 All captures draw callouts with `addCallout` from `helpers/pacing.ts`. A thin frame marks the target. The label stands outside the target, in the place that covers the least other content, and the arrow stops at the frame, so a callout does not cover a small block. Inside an open dialog the callout is drawn in the dialog.
 
@@ -80,7 +116,10 @@ These replace the top-level images referenced from the user-guide pages in `docs
 - `settings-media-profiles.jpg`
 - `settings-security.jpg`
 - `settings-users.jpg`
+- `export-import.jpg`
+- `export-import-preview.jpg` (previews an import with one renamed route and does not apply it)
 - `login.jpg`
+- `obs-desk.png` (from `captures/obs-desk.spec.ts`)
 
 ### Guided flows
 
@@ -121,7 +160,7 @@ Stills are written to `docs/src/images/user-guide/v264/` when the UI can be driv
 - `playlist-stinger.jpg` — stinger clip selected from the library
 - `playlist-schedule.jpg` — weekday schedule, IANA zone, and next occurrence
 - `playlist-cue.jpg` — timestamp editor when cueing is enabled, otherwise the idle progress line
-- `playlist-prepare.jpg` — unchecked "Prepare selected videos" option in the playlist picker; the suite does not choose it or run **Normalize files**
+- `playlist-prepare.jpg` — unchecked "Prepare selected videos for the output format" option in the playlist picker; the suite does not choose it or run **Normalize files**
 - `route-readiness.jpg` — readiness checklist for the playlist flow
 - `artifacts-slideshow.jpg` — photo order and five-second timing, before render
 - `artifacts-thumbnails.jpg` — thumbnail state for an uploaded video

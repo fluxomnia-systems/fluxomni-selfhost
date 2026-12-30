@@ -9,7 +9,6 @@ import { waitForAppReady, waitForThumbnails } from '../helpers/readiness';
 import { saveRecordedVideo } from '../helpers/video';
 import {
   captureStill,
-  expandPlaylistSettings,
   openPlaylistWorkspace,
   openRecordedPage,
   v264VideoDir,
@@ -85,7 +84,6 @@ test('rundown-apply.jpg — apply revision to an idle suite route', async ({ pag
   const data = requiredScenario();
   await editRundown(page, data);
   await openPlaylistWorkspace(page, data.applyRoute.id);
-  await expandPlaylistSettings(page);
   const summary = page.locator('summary').filter({ hasText: 'Rundowns' }).first();
   await summary.scrollIntoViewIfNeeded();
   const settings = summary.locator('xpath=ancestor::details[1]');

@@ -5,14 +5,16 @@ import { expect, test, type Page } from '@playwright/test';
 import { createAuthenticatedApi } from '../helpers/auth';
 import { captureUnavailableReason, gateCapture, skipIfCaptureUnavailable } from '../helpers/instance';
 import { holdCallout, smoothClick } from '../helpers/pacing';
+import { waitForThumbnails } from '../helpers/readiness';
 import { saveRecordedVideo } from '../helpers/video';
 import {
   captureStill,
-  expandPlaylistSettings,
   futureSchedule,
   openPlaylistWorkspace,
   openRecordedPage,
+  openStingerSettings,
   v264VideoDir,
+  waitForPlaylistTiming,
 } from '../helpers/v264-ui';
 import {
   cleanupV264,
@@ -67,23 +69,16 @@ test.afterAll(async () => {
 test('playlist-timing.jpg — planned durations and total', async ({ page }) => {
   const data = requiredScenario();
   await openPlaylistWorkspace(page, data.programRoute.id);
-  await expandPlaylistSettings(page);
+  await waitForPlaylistTiming(page);
   await expect(page.getByTestId('playlist-item-timing').first()).toBeVisible({ timeout: 15_000 });
-  // Show the rows together with the total under them.
-  const total = page.getByText(/Planned program/i).first();
-  if (await total.isVisible().catch(() => false)) {
-    await total.evaluate((node) => node.scrollIntoView({ block: 'end' }));
-    await page.mouse.wheel(0, 80);
-    await page.waitForTimeout(400);
-  }
   await captureStill(page, 'playlist-timing');
 });
 
 test('playlist-stinger.jpg — choose a boundary clip', async ({ page }) => {
   const data = requiredScenario();
   await openPlaylistWorkspace(page, data.programRoute.id);
-  await expandPlaylistSettings(page);
-  const stinger = page.getByLabel('Playlist stinger');
+  await openStingerSettings(page);
+  const stinger = page.getByLabel('Playlist stinger', { exact: true });
   await stinger.scrollIntoViewIfNeeded();
   await expect(stinger).toBeVisible({ timeout: 15_000 });
   const choose = stinger.getByRole('button', { name: /choose clip|change clip/i });
@@ -95,13 +90,14 @@ test('playlist-stinger.jpg — choose a boundary clip', async ({ page }) => {
   const enable = stinger.getByLabel('Enable playlist stinger');
   if (!(await enable.isChecked())) await enable.check();
   await expect(enable).toBeChecked();
+  await stinger.evaluate((node) => node.scrollIntoView({ block: 'center' }));
   await captureStill(page, 'playlist-stinger');
 });
 
 test('playlist-schedule.jpg — weekday schedule, zone, and next start', async ({ page }) => {
   const data = requiredScenario();
   await openPlaylistWorkspace(page, data.programRoute.id);
-  await expandPlaylistSettings(page);
+  await waitForPlaylistTiming(page);
   await armWeekdaySchedule(page, data.programRoute.id);
   await expect(page.getByTestId('route-playlist-schedule-banner')).toBeVisible({
     timeout: 15_000,
@@ -160,21 +156,12 @@ test('playlist-prepare.jpg — preparation option, job not started', async ({ pa
   await expect(page.getByRole('heading', { name: 'Add to playlist' })).toBeVisible({
     timeout: 10_000,
   });
-  const preparation = page.locator('details').filter({ hasText: 'Playback preparation' }).first();
-  if (!(await preparation.isVisible().catch(() => false))) {
-    test.info().annotations.push({
-      type: 'gap',
-      description:
-        'Playback preparation stays hidden until the route has a baseline profile. The checkbox was not checked, and Normalize files was not used.',
-    });
-    test.skip(true, 'Playback preparation is not available for this route.');
-  }
-  if (!(await preparation.evaluate((node) => (node as HTMLDetailsElement).open))) {
-    await preparation.locator('summary').click();
-  }
-  const checkbox = preparation.getByRole('checkbox');
-  await expect(checkbox).not.toBeChecked();
-  await expect(preparation.getByText('Prepare selected videos for this baseline')).toBeVisible();
+  const preparation = page.getByTestId('artifact-picker-preparation');
+  await expect(preparation).toBeVisible({ timeout: 10_000 });
+  await expect(preparation.getByRole('checkbox')).not.toBeChecked();
+  // Signal and Classic name the option differently.
+  await expect(preparation.getByText(/^Prepare selected videos for /)).toBeVisible();
+  await waitForThumbnails(page);
   await preparation.scrollIntoViewIfNeeded();
   await captureStill(page, 'playlist-prepare');
   await page.keyboard.press('Escape');
@@ -187,9 +174,9 @@ test('playlist-programming.webm — stinger, timing, and schedule', async ({ bro
   const { context, page } = await openRecordedPage(browser, videoDir);
   try {
     await openPlaylistWorkspace(page, data.programRoute.id);
-    await expandPlaylistSettings(page);
+    await openStingerSettings(page);
     await page.waitForTimeout(800);
-    const stinger = page.getByLabel('Playlist stinger');
+    const stinger = page.getByLabel('Playlist stinger', { exact: true });
     await holdCallout(page, stinger, 'Optional stinger', 'left', 900);
     const choose = stinger.getByRole('button', { name: /choose clip|change clip/i });
     await smoothClick(page, choose);

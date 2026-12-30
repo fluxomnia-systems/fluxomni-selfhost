@@ -307,7 +307,8 @@ test.describe('Create Route flow', () => {
       await closeRouteCreatedDialog(page);
     }
     await selectExpandedView(page);
-    const routeCard = page.getByText(`Main Broadcast ${SEED_PREFIX}`).first();
+    // The exact name skips the "Route created" notice above the list.
+    const routeCard = page.getByText(`Main Broadcast ${SEED_PREFIX}`, { exact: true }).last();
     await routeCard.waitFor({ timeout: 10_000 });
     await captureWithCallout(
       page,
@@ -434,7 +435,7 @@ test.describe('Guided videos', () => {
     await closeRouteCreatedDialog(page, 2_000);
     await expect(dialog).toBeHidden({ timeout: 10_000 });
     await selectExpandedView(page);
-    const routeLabel = page.getByText(`Main Broadcast ${SEED_PREFIX}`).first();
+    const routeLabel = page.getByText(`Main Broadcast ${SEED_PREFIX}`, { exact: true }).last();
     await expect(routeLabel).toBeVisible({
       timeout: 10_000,
     });

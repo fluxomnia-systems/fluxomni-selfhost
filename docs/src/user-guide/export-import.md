@@ -8,6 +8,8 @@ Open **Settings**, then **Export / Import**. Use it to back up all routes and to
 
 Choose the export scope, then download or copy the generated JSON. Store exported files securely: route definitions can contain destination addresses and operational configuration.
 
+![The Export / Import settings section with the export scope and the route definitions as JSON](../images/user-guide/export-import.jpg)
+
 Use an export before changing many routes or when preparing a migration. The export contains route-definition data; it does not create accounts or restore passwords on import.
 
 From 26.4.2 the export does not hold the Google Drive API key. The key stays on the server. After an import into another Fluxomni, enter the key again in [Settings → Artifacts → Google Drive](settings.md#google-drive).
@@ -20,6 +22,8 @@ From 26.4.2 the export does not hold the Google Drive API key. The key stays on 
 4. Review every route, settings change, warning, and error before applying.
 
 The preview simulates changes before Fluxomni saves them. Outputs are matched by destination URL, so changing a destination can appear as one output removed and another created. When the pasted text is the same as the state now, a line says that there is nothing to import.
+
+![The import preview with one changed route, before Apply](../images/user-guide/export-import-preview.jpg)
 
 An import always takes the sources of a route from the text. A backup that is not in the text is removed, and its address and key stop working.
 

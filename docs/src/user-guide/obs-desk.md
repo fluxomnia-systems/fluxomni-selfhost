@@ -15,7 +15,7 @@ If your build supports OBS Desk but does not show the card, add `/obs-desk` to y
 
 The dock connects directly to OBS on this computer. You do not need a relay or a public WebSocket port. Only enter the password on a Fluxomni site you trust.
 
-![OBS Desk in OBS with a selected Route, collapsed Show branding, empty preview and layout controls](../images/user-guide/obs-desk.png)
+![OBS Desk in OBS with a selected Route, collapsed Show branding, a prepared video in the preview and layout controls](../images/user-guide/obs-desk.png)
 
 ## Rehearse a cue
 

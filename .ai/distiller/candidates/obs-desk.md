@@ -3,7 +3,7 @@
   "scope": "Self-Host OBS Desk guide for 26.4.2, verify the local OBS setup before use",
   "sources": {
     "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
-    "docs/src/user-guide/obs-desk.md": "c1e4de7f3d0c149cd662f4fd362d3ac3261aa2ef1be5871be42d6acb1b350142",
+    "docs/src/user-guide/obs-desk.md": "96cdd5f1ec0fb6ef9d4ee90b664a7c5486681f65128c96d6d465336e4ea0f35e",
     "scripts/generated-version-map.sh": "03ec8709adccee4c439d16cb88064b41976483a24bac22afda368876afbea543"
   },
   "topic": {

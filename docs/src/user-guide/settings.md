@@ -96,7 +96,7 @@ Use this section when a route, playlist item, or artifact row shows a **Compatib
 
 The **Security** section shows authentication settings for the current browser session.
 
-![The Security settings section of an installation that has no administrator account yet](../images/user-guide/settings-security.jpg)
+![The Security settings section with the signed-in administrator and the password form](../images/user-guide/settings-security.jpg)
 
 ### Access posture
 
@@ -122,7 +122,7 @@ Creating the first saved admin user enables named-user sign-in on a new open-she
 
 The **Users** section is admin-only and manages local accounts plus route ownership.
 
-![The Users settings section with local account creation and the admin section list](../images/user-guide/settings-users.jpg)
+![The Users settings section with the Create user form and the directory of local accounts](../images/user-guide/settings-users.jpg)
 
 ### Create user
 
