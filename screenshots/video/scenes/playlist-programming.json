@@ -1,0 +1,12 @@
+{
+  "output": "docs/src/videos/user-guide/playlist-programming.webm",
+  "poster": "docs/src/images/user-guide/playlist-programming-poster.jpg",
+  "posterAt": 1,
+  "scenes": [
+    {
+      "card": { "title": "Playlist programming", "subtitle": "Stinger, schedule and readiness" },
+      "seconds": 1.4
+    },
+    { "clip": "playlist-programming" }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "seconds": 19.65,
+  "captions": [
+    {
+      "text": "Name the program",
+      "from": 1.74,
+      "to": 3.94
+    },
+    {
+      "text": "Add videos from the Library",
+      "from": 5.8,
+      "to": 8
+    },
+    {
+      "text": "See the planned length",
+      "from": 9.1,
+      "to": 11.3
+    },
+    {
+      "text": "Duplicate it to make another version",
+      "from": 12.97,
+      "to": 15.17
+    },
+    {
+      "text": "The copy does not change the original",
+      "from": 16.85,
+      "to": 19.65
+    }
+  ]
+}

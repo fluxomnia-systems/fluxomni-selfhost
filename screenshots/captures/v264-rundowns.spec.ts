@@ -1,20 +1,17 @@
-import { resolve } from 'node:path';
-
 import { expect, test, type Page } from '@playwright/test';
 
 import { createAuthenticatedApi } from '../helpers/auth';
+import { ClipRecorder, openClipPage } from '../helpers/clip';
 import { captureUnavailableReason, gateCapture, skipIfCaptureUnavailable } from '../helpers/instance';
-import { holdCallout, smoothClick, smoothFill } from '../helpers/pacing';
+import { glideTo, smoothClick, smoothFill } from '../helpers/pacing';
 import { waitForAppReady, waitForThumbnails } from '../helpers/readiness';
-import { saveRecordedVideo, startRecordingClock } from '../helpers/video';
 import {
   captureStill,
   openPlaylistWorkspace,
-  openRecordedPage,
-  v264VideoDir,
   warmThumbnails,
 } from '../helpers/v264-ui';
 import {
+  cleanupSeededRundowns,
   cleanupV264,
   probeV264Api,
   seedV264Scenario,
@@ -28,6 +25,9 @@ import {
  */
 
 gateCapture();
+
+// The viewer sees this name. The capture deletes rundowns with it.
+const VIDEO_RUNDOWN_NAME = 'Friday evening demo';
 
 let scenario: V264Scenario | undefined;
 let seeded = false;
@@ -47,6 +47,7 @@ test.beforeAll(async () => {
       throw error;
     }
     await cleanupV264(api);
+    await cleanupSeededRundowns(api, VIDEO_RUNDOWN_NAME);
     scenario = await seedV264Scenario(api);
     seeded = true;
   } finally {
@@ -59,6 +60,7 @@ test.afterAll(async () => {
   const api = await createAuthenticatedApi(process.env.FLUXOMNI_URL ?? 'http://localhost');
   try {
     await cleanupV264(api);
+    await cleanupSeededRundowns(api, VIDEO_RUNDOWN_NAME);
   } finally {
     await api.dispose();
   }
@@ -105,38 +107,28 @@ test('rundown-apply.jpg — apply revision to an idle suite route', async ({ pag
   await captureStill(page, 'rundown-apply');
 });
 
-test('rundowns.webm — create, save, and duplicate a rundown', async ({ browser }) => {
-  test.setTimeout(300_000);
+test('rundowns.mp4 — clip of the Rundowns video: create, save, and duplicate', async ({ browser }) => {
+  test.setTimeout(600_000);
   const data = requiredScenario();
-  const videoDir = test.info().outputPath('videos');
   await warmThumbnails(browser);
-  const { context, page } = await openRecordedPage(browser, videoDir);
-  const seconds = startRecordingClock();
-  let start = 0;
+  const { page, close } = await openClipPage();
+  let clip: ClipRecorder | undefined;
   try {
     await page.goto('/rundowns');
     await waitForAppReady(page);
-    start = seconds();
-    await editRundown(page, data, {
-      paced: true,
-      name: `${V264_RUNDOWN_NAME} walkthrough`,
-    });
+    await expect(page.getByText('System healthy').first()).toBeVisible({ timeout: 30_000 });
+    clip = await ClipRecorder.start(page, 'rundowns');
+    const name = VIDEO_RUNDOWN_NAME;
+    await createRundown(page, data, name, clip);
     const duplicate = page.getByRole('button', { name: 'Duplicate', exact: true });
-    await holdCallout(page, duplicate, 'Duplicate the revision', 'left', 1500);
+    await clip.caption(duplicate, 'Duplicate it to make another version');
     await smoothClick(page, duplicate);
     await expect(page.getByText(/independent copy created/i)).toBeVisible({ timeout: 15_000 });
-    await holdCallout(
-      page,
-      page.getByText(`${V264_RUNDOWN_NAME} walkthrough copy`).first(),
-      'Independent copy',
-      'right',
-      1800,
-    );
-    await page.waitForTimeout(800);
+    await clip.caption(page.getByText(`${name} copy`).first(), 'The copy does not change the original', 2800);
+    await clip.save();
   } finally {
-    await saveRecordedVideo(page, context, resolve(v264VideoDir(), 'rundowns.webm'), {
-      trimStartSeconds: start,
-    });
+    clip?.dispose();
+    await close();
   }
 });
 
@@ -145,51 +137,53 @@ function requiredScenario(): V264Scenario {
   return scenario;
 }
 
-async function editRundown(
-  page: Page,
-  data: V264Scenario,
-  options: { paced?: boolean; name?: string } = {},
-) {
-  const rundownName = options.name ?? V264_RUNDOWN_NAME;
+async function editRundown(page: Page, data: V264Scenario) {
   await page.goto('/rundowns');
   await waitForAppReady(page);
   await expect(page.getByRole('link', { name: /^rundowns$/i })).toBeVisible();
-  const existing = page.getByText(rundownName, { exact: true }).first();
-  if (await existing.isVisible().catch(() => false)) {
-    await existing.click();
-    await expect(page.getByLabel('Program order')).toBeVisible();
-    return;
-  }
-  {
-    const create = page.getByRole('button', { name: 'New rundown' }).first();
-    if (options.paced) await holdCallout(page, create, 'New rundown', 'left', 1500);
-    await create.click();
-    const name = page.getByPlaceholder('Friday evening program');
-    await expect(name).toBeVisible();
-    if (options.paced) {
-      await holdCallout(page, name, 'Name the program', 'right', 1500);
-      await smoothFill(page, name, rundownName);
-    } else {
-      await name.fill(rundownName);
-    }
-    const library = page.locator('details').filter({ hasText: 'Add Library media' }).first();
-    const list = library.getByTestId('artifact-picker-library');
-    for (const fileName of data.videoNames) {
-      // Adding a clip closes this panel. Open it again before the next row.
-      if (!(await library.evaluate((node) => (node as HTMLDetailsElement).open))) {
-        await library.locator('> summary').click();
-      }
-      await library.scrollIntoViewIfNeeded();
-      const row = list.getByText(fileName, { exact: true }).first();
-      await row.scrollIntoViewIfNeeded();
-      await expect(row).toBeVisible({ timeout: 15_000 });
-      await row.click();
-    }
-    await expect(page.getByLabel('Planned program duration')).toBeVisible();
-    const save = page.getByRole('button', { name: 'Save rundown' });
-    if (options.paced) await holdCallout(page, save, 'Save rundown', 'left', 1500);
-    await save.click();
-    await expect(page.getByText(/rundown saved/i)).toBeVisible({ timeout: 15_000 });
-  }
+  const existing = page.getByText(V264_RUNDOWN_NAME, { exact: true }).first();
+  if (await existing.isVisible().catch(() => false)) await existing.click();
+  else await createRundown(page, data, V264_RUNDOWN_NAME);
   await expect(page.getByLabel('Program order')).toBeVisible();
+}
+
+/** Creates and saves a rundown on the open Rundowns page. With a clip it moves slowly and adds captions. */
+async function createRundown(page: Page, data: V264Scenario, rundownName: string, clip?: ClipRecorder) {
+  const create = page.getByRole('button', { name: 'New rundown' }).first();
+  if (clip) await smoothClick(page, create);
+  else await create.click();
+  const name = page.getByPlaceholder('Friday evening program');
+  await expect(name).toBeVisible();
+  if (clip) {
+    await clip.caption(name, 'Name the program');
+    await smoothFill(page, name, rundownName);
+  } else {
+    await name.fill(rundownName);
+  }
+  const library = page.locator('details').filter({ hasText: 'Add Library media' }).first();
+  const list = library.getByTestId('artifact-picker-library');
+  for (const [index, fileName] of data.videoNames.entries()) {
+    // Adding a clip closes this panel. Open it again before the next row.
+    if (!(await library.evaluate((node) => (node as HTMLDetailsElement).open))) {
+      const summary = library.locator('> summary');
+      if (clip) await smoothClick(page, summary);
+      else await summary.click();
+    }
+    await library.scrollIntoViewIfNeeded();
+    const row = list.getByText(fileName, { exact: true }).first();
+    await row.scrollIntoViewIfNeeded();
+    await expect(row).toBeVisible({ timeout: 15_000 });
+    if (clip && index === 0) await clip.caption(row, 'Add videos from the Library');
+    if (clip) await glideTo(page, row, 400);
+    await row.click();
+  }
+  await expect(page.getByLabel('Planned program duration')).toBeVisible();
+  const save = page.getByRole('button', { name: 'Save rundown' });
+  if (clip) {
+    await clip.caption(page.getByLabel('Planned program duration'), 'See the planned length');
+    await smoothClick(page, save);
+  } else {
+    await save.click();
+  }
+  await expect(page.getByText(/rundown saved/i)).toBeVisible({ timeout: 15_000 });
 }

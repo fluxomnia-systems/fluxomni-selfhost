@@ -206,18 +206,28 @@ export async function holdCallout(
   await clearCallouts(page);
 }
 
-async function moveTo(page: Page, target: Locator) {
+const pointerAt = new WeakMap<Page, { x: number; y: number }>();
+
+/** Moves the pointer to the target at a speed that a viewer can follow. */
+export async function glideTo(page: Page, target: Locator, durationMs = 650) {
   await target.first().scrollIntoViewIfNeeded({ timeout: 10_000 });
   const box = await target.first().boundingBox();
   if (!box) return;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
-    steps: 24,
-  });
+  const from = pointerAt.get(page) ?? { x: 640, y: 500 };
+  const to = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const startedAt = Date.now();
+  for (let part = 0; part < 1; ) {
+    part = Math.min(1, (Date.now() - startedAt) / durationMs);
+    const eased = part < 0.5 ? 4 * part ** 3 : 1 - (-2 * part + 2) ** 3 / 2;
+    await page.mouse.move(from.x + (to.x - from.x) * eased, from.y + (to.y - from.y) * eased);
+    await page.waitForTimeout(12);
+  }
+  pointerAt.set(page, to);
 }
 
 export async function smoothClick(page: Page, target: Locator) {
   await expect(target.first()).toBeVisible({ timeout: 10_000 });
-  await moveTo(page, target);
+  await glideTo(page, target);
   await page.waitForTimeout(250);
   await target.first().click();
   await page.waitForTimeout(650);
@@ -225,7 +235,7 @@ export async function smoothClick(page: Page, target: Locator) {
 
 export async function smoothFill(page: Page, target: Locator, value: string) {
   await expect(target.first()).toBeVisible({ timeout: 10_000 });
-  await moveTo(page, target);
+  await glideTo(page, target);
   await page.waitForTimeout(200);
   await target.first().click();
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A');

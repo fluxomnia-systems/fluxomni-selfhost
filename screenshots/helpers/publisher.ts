@@ -1,4 +1,6 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { createAuthenticatedApi } from './auth';
 import { requestGraphql } from './graphql';
@@ -106,8 +108,19 @@ export async function waitForPublishUrlFromApi(label: string): Promise<string> {
   throw new Error(`Could not build an RTMP publish URL for route "${label}"`);
 }
 
+const CAMERA_FILE = resolve(dirname(fileURLToPath(import.meta.url)), '../video/camera.mp4');
+
+/** Sends a drawn camera picture in a loop. Use it for videos. */
+export function startCameraPublisher(url: string): ChildProcessWithoutNullStreams {
+  return startPublisher([
+    '-hide_banner', '-loglevel', 'error', '-re', '-stream_loop', '-1',
+    '-i', CAMERA_FILE, '-c', 'copy', '-f', 'flv', url,
+  ]);
+}
+
+/** Sends a test pattern with a tone. */
 export function startRtmpPublisher(url: string): ChildProcessWithoutNullStreams {
-  const publisher = spawn('ffmpeg', [
+  return startPublisher([
     '-hide_banner',
     '-loglevel',
     'error',
@@ -136,6 +149,10 @@ export function startRtmpPublisher(url: string): ChildProcessWithoutNullStreams 
     'flv',
     url,
   ]);
+}
+
+function startPublisher(options: string[]): ChildProcessWithoutNullStreams {
+  const publisher = spawn('ffmpeg', options);
 
   // Without this listener a missing ffmpeg stops the whole run.
   publisher.once('error', (error) => {

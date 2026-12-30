@@ -1,19 +1,15 @@
-import { resolve } from 'node:path';
-
 import { expect, test, type Page } from '@playwright/test';
 
 import { createAuthenticatedApi } from '../helpers/auth';
+import { ClipRecorder, openClipPage } from '../helpers/clip';
 import { captureUnavailableReason, gateCapture, skipIfCaptureUnavailable } from '../helpers/instance';
-import { holdCallout, smoothClick } from '../helpers/pacing';
+import { smoothClick } from '../helpers/pacing';
 import { waitForThumbnails } from '../helpers/readiness';
-import { saveRecordedVideo, startRecordingClock } from '../helpers/video';
 import {
   captureStill,
   futureSchedule,
   openPlaylistWorkspace,
-  openRecordedPage,
   openStingerSettings,
-  v264VideoDir,
   waitForPlaylistTiming,
   warmThumbnails,
 } from '../helpers/v264-ui';
@@ -168,52 +164,46 @@ test('playlist-prepare.jpg — preparation option, job not started', async ({ pa
   await page.keyboard.press('Escape');
 });
 
-test('playlist-programming.webm — stinger, timing, and schedule', async ({ browser }) => {
-  test.setTimeout(300_000);
+test('playlist-programming.mp4 — clip of the playlist video: stinger, schedule, readiness', async ({ browser }) => {
+  test.setTimeout(600_000);
   const data = requiredScenario();
-  const videoDir = test.info().outputPath('videos');
   await warmThumbnails(browser);
-  const { context, page } = await openRecordedPage(browser, videoDir);
-  const seconds = startRecordingClock();
-  let start = 0;
+  const { page, close } = await openClipPage();
+  let clip: ClipRecorder | undefined;
   try {
     await openPlaylistWorkspace(page, data.programRoute.id);
-    start = seconds();
+    // The health and the planned length load after the page.
+    await expect(page.getByText('System healthy').first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('playlist-timing-summary')).toContainText(/\d:\d\d/, { timeout: 30_000 });
+    clip = await ClipRecorder.start(page, 'playlist-programming');
+    await clip.caption(page.getByTestId('playlist-timing-summary'), 'See the planned length of the program');
     await openStingerSettings(page);
-    await page.waitForTimeout(800);
     const stinger = page.getByLabel('Playlist stinger', { exact: true });
-    await holdCallout(page, stinger, 'Optional stinger', 'left', 1800);
     const choose = stinger.getByRole('button', { name: /choose clip|change clip/i });
+    await clip.caption(choose, 'A stinger plays between the videos');
     await smoothClick(page, choose);
     const picker = page.getByTestId('playlist-stinger-picker');
     await expect(picker).toBeVisible();
-    const clip = picker.getByText(data.videoNames[0], { exact: true }).first();
-    await expect(clip).toBeVisible({ timeout: 15_000 });
-    await waitForThumbnails(page);
-    await holdCallout(page, clip, 'Pick a clip from the Library', 'right', 1500);
-    await clip.click();
-    const selected = stinger.getByText(data.videoNames[0]).first();
-    await expect(selected).toBeVisible({ timeout: 15_000 });
-    await holdCallout(page, selected, 'Stinger selected', 'left', 1800);
+    const video = picker.getByText(data.videoNames[0], { exact: true }).first();
+    await expect(video).toBeVisible({ timeout: 15_000 });
+    await clip.skip(() => waitForThumbnails(page));
+    await clip.caption(video, 'Choose it from the Library');
+    await video.click();
+    await expect(stinger.getByText(data.videoNames[0]).first()).toBeVisible({ timeout: 15_000 });
     if (await picker.isVisible().catch(() => false)) await page.keyboard.press('Escape');
-    await armWeekdaySchedule(page, data.programRoute.id);
-    await holdCallout(
-      page,
-      page.getByTestId('route-playlist-schedule-banner'),
-      'Next occurrence',
-      'left',
-      1800,
-    );
+    const enable = stinger.getByLabel('Enable playlist stinger');
+    await clip.caption(enable, 'Turn it on', 1600);
+    if (!(await enable.isChecked())) await enable.check();
+    await expect(enable).toBeChecked();
+    await page.waitForTimeout(900);
+    await armWeekdaySchedule(page, data.programRoute.id, clip);
+    await clip.caption(page.getByTestId('route-playlist-schedule-banner'), 'The route shows the next start', 2600);
     const checklist = await openReadinessChecklist(page);
-    await holdCallout(page, checklist, 'Readiness checklist', 'right', 1800);
-    await page.waitForTimeout(700);
+    await clip.caption(checklist, 'Check that the route is ready', 2800);
+    await clip.save();
   } finally {
-    await saveRecordedVideo(
-      page,
-      context,
-      resolve(v264VideoDir(), 'playlist-programming.webm'),
-      { trimStartSeconds: start },
-    );
+    clip?.dispose();
+    await close();
   }
 });
 
@@ -238,7 +228,7 @@ async function openReadinessChecklist(page: Page) {
   return checklist;
 }
 
-async function armWeekdaySchedule(page: Page, routeId: string) {
+async function armWeekdaySchedule(page: Page, routeId: string, clip?: ClipRecorder) {
   const details = page.locator('details.playlist-schedule-details').first();
   await details.scrollIntoViewIfNeeded();
   if (!(await details.evaluate((node) => (node as HTMLDetailsElement).open))) {
@@ -246,6 +236,7 @@ async function armWeekdaySchedule(page: Page, routeId: string) {
   }
   const repeat = page.locator(`[id="schedule-repeat-${cssAttr(routeId)}"]`);
   await expect(repeat).toBeVisible({ timeout: 10_000 });
+  if (clip) await clip.caption(repeat, 'Start it on the days you choose');
   await repeat.selectOption({ label: 'Selected weekdays' });
   const zone = page.locator(`[id="playlist-schedule-zone-${cssAttr(routeId)}"]`);
   const preferredZone = 'Europe/Bratislava';
@@ -269,7 +260,8 @@ async function armWeekdaySchedule(page: Page, routeId: string) {
     if (!(await monday.isChecked())) await monday.check();
   }
   const save = details.getByRole('button', { name: /^(Schedule|Save changes)$/ });
-  await save.click();
+  if (clip) await smoothClick(page, save);
+  else await save.click();
   await expect(page.getByText(/unable to update the schedule/i)).toHaveCount(0);
 }
 

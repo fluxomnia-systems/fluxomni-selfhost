@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Draws the section cards. build.mjs calls drawCard for every frame. -->
+<style>
+  @font-face { font-family: Card; src: url(card-font.woff2); font-weight: 100 700; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1920px; height: 1080px; overflow: hidden; background: #1d0f2b; color: #fff; font-family: Card, sans-serif; }
+  .full { position: absolute; inset: 0; }
+  #shade { background: radial-gradient(ellipse 62% 48% at 50% 50%, #1d0f2bf5 40%, #1d0f2b00); }
+  #text { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; text-align: center; }
+  #badge { background: #ffb648; color: #23112f; font-weight: 700; font-size: 38px; padding: 8px 26px; border-radius: 14px; }
+  #title { line-height: 1.08; font-weight: 700; letter-spacing: -2px; }
+  #subtitle { font-size: 42px; font-weight: 500; color: #d9cfe3; }
+</style>
+<svg id="lines" class="full" width="1920" height="1080"></svg>
+<div id="shade" class="full"></div>
+<div id="text" class="full"><div id="badge"></div><div id="title"></div><div id="subtitle"></div></div>
+<script>
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const easeOut = (x) => 1 - (1 - clamp(x)) ** 4;
+
+  function drawCard({ title, subtitle = '', badge = '', titleSize = 104 }, time, duration) {
+    // Lines from one source to many outputs, the same picture as in Signal.
+    let paths = '';
+    for (let i = 0; i < 9; i += 1) {
+      const y = 140 + i * 100;
+      const shown = easeOut((time - 0.02 * i) / (duration * 0.55));
+      paths +=
+        `<path d="M-20 540 H520 C900 540 1050 ${y} 1400 ${y} H1960" fill="none" stroke="#65e6b1" ` +
+        `stroke-width="${i === 4 ? 7 : 4}" opacity="${0.2 + 0.1 * Math.sin(i * 2 + time * 3)}" ` +
+        `pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1 - shown}"/>`;
+    }
+    document.getElementById('lines').innerHTML = paths;
+
+    const entered = easeOut(time / 0.28);
+    const text = document.getElementById('text');
+    text.style.opacity = clamp(entered * 1.6);
+    text.style.transform = `translateY(${(1 - entered) * 34}px)`;
+    for (const [id, value] of Object.entries({ badge, title, subtitle })) {
+      const node = document.getElementById(id);
+      node.textContent = value;
+      node.style.display = value ? '' : 'none';
+    }
+    document.getElementById('title').style.fontSize = `${titleSize}px`;
+  }
+</script>

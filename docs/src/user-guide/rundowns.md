@@ -4,9 +4,9 @@ A rundown is a saved program order. Open **Rundowns** in the menu of the Fluxomn
 
 ## Create and save
 
-This video creates a rundown, adds Library media, saves it, and duplicates the saved revision.
+This video creates a rundown, adds Library media, saves it, and duplicates the saved revision. It has captions on the picture and background music.
 
-<video controls muted playsinline width="100%">
+<video controls playsinline preload="metadata" width="100%" poster="../images/user-guide/rundowns-poster.jpg">
   <source src="../videos/user-guide/rundowns.webm" type="video/webm">
 </video>
 

@@ -13,12 +13,6 @@ export const V264_IMAGES_DIR = resolve(
   '../../docs/src/images/user-guide/v264',
 );
 
-export function v264VideoDir(): string {
-  return process.env.FLUXOMNI_VIDEO_OUTPUT_DIR
-    ? resolve(process.env.FLUXOMNI_VIDEO_OUTPUT_DIR)
-    : resolve(__dirname, '../../docs/src/videos/user-guide');
-}
-
 export async function captureStill(page: Page, name: string) {
   await page.waitForTimeout(300);
   await redactLabSecrets(page);
@@ -69,23 +63,9 @@ export async function openStingerSettings(page: Page) {
   await expect(page.getByLabel('Playlist stinger', { exact: true })).toBeVisible({ timeout: 10_000 });
 }
 
-export async function openRecordedPage(browser: Browser, videoDir: string) {
-  const context = await browser.newContext({
-    baseURL: process.env.FLUXOMNI_URL ?? 'http://localhost',
-    storageState: resolve(__dirname, '../auth-state.json'),
-    viewport: { width: 1280, height: 720 },
-    recordVideo: {
-      dir: videoDir,
-      size: { width: 1280, height: 720 },
-    },
-  });
-  const page = await context.newPage();
-  return { context, page };
-}
-
 /**
  * Loads the Library pictures before a recording, so the video shows no spinner.
- * The media node can take more than a minute to start the job for a second file.
+ * The media node can take more than four minutes to start a thumbnail job.
  */
 export async function warmThumbnails(browser: Browser) {
   const context = await browser.newContext({
@@ -96,7 +76,8 @@ export async function warmThumbnails(browser: Browser) {
     const page = await context.newPage();
     await page.goto('/artifacts');
     await waitForAppReady(page);
-    await waitForThumbnails(page, 180_000);
+    await waitForThumbnails(page, 420_000);
+    await expect(page.locator('[aria-label="Preparing thumbnail"]'), 'Library thumbnails are ready').toHaveCount(0);
   } finally {
     await context.close();
   }

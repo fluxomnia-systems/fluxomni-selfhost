@@ -1,0 +1,15 @@
+{
+  "seconds": 5.41,
+  "captions": [
+    {
+      "text": "The route waits for the stream",
+      "from": 0.01,
+      "to": 2.21
+    },
+    {
+      "text": "The route is live when the stream arrives",
+      "from": 2.21,
+      "to": 5.41
+    }
+  ]
+}
