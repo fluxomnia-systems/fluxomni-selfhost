@@ -1,6 +1,6 @@
 # first-run
 
-Release reference: v26.4.1
+Release reference: v26.4.2
 
 Scope: latest stable launcher; installer default verified locally
 
@@ -41,11 +41,11 @@ For a new install, the launcher asks for a mode on a terminal. To skip the promp
 - **Server** — Run as root on Linux. Unattended root installs, including cloud-init, use this mode. The launcher creates a `fluxomni` system account without a login shell or home directory. It owns the new data directories under `/opt/fluxomni`. Root owns the Compose files and private configuration. The installer gives the account no sudo or Docker group access.
 - **Personal** — Run as your regular user. Unattended installs by a regular user use this mode. Setup uses `~/fluxomni` and creates no account.
 
-The edge installer runs all Compose services under the selected account’s numeric user and group. Docker and host setup still need elevated access. The optional Watchtower profile has access to the Docker socket and is off by default. The default release channel is `latest`.
+The v26.4.2 installer runs all Compose services under the selected account’s numeric user and group. Docker and host setup still need elevated access. The optional Watchtower profile has access to the Docker socket and is off by default. The default release channel is `latest`.
 
 For a full install, Docker runs a temporary root helper for each project volume. It has no network or Docker socket and mounts only that volume. It assigns empty root-owned volumes to the runtime user and refuses to take over populated volumes owned by another user. Docker removes the helper when it exits. Docker Desktop can prepare volumes inside its VM, but preparation limits require a supported Linux host.
 
-Before switching to Edge or updating Edge, [take a cold backup](getting-started/quick-start.html#edge-builds-change-the-database). For a root-owned v26.4.1 server, follow the [cold migration procedure](getting-started/capacity-upgrades.html#cold-migration-from-a-root-owned-v2641-server).
+For an existing v26.4.1 installation, [follow the 26.4.2 upgrade guide](getting-started/upgrade-26.4.2.html). Before switching to Edge or updating Edge, [take a cold backup](getting-started/quick-start.html#edge-builds-change-the-database). For a root-owned v26.4.1 server, follow the [cold migration procedure](getting-started/capacity-upgrades.html#cold-migration-from-a-root-owned-v2641-server).
 
 The launcher saves the mode in `.install-mode`. Repeat the command as the same user. Existing installations without a marker keep their path and ownership. If you have multiple installations or use a custom path, set `FLUXOMNI_DIR`. Changing modes requires a separate migration.
 
@@ -54,7 +54,7 @@ The web UI is included in the default install. The public launcher selects the s
 
 Source: docs/src/getting-started/quick-start.md
 
-Stable v26.4.1 and older builds use the [private first-login procedure](getting-started/first-stream.html#create-the-first-operator-account). Keep access restricted. Edge changes over time. On a new full install the current installer checks the pulled control-plane image for offline password setup. If the installer cannot recognize the command list, it stops before startup.
+Version 26.4.1 and older builds use the [private first-login procedure](getting-started/first-stream.html#create-the-first-operator-account). Keep access restricted. On a new full install the current installer checks the pulled control-plane image for offline password setup. If the installer cannot recognize the command list, it stops before startup.
 
 Source: docs/src/getting-started/quick-start.md
 
@@ -74,9 +74,9 @@ Source: docs/src/getting-started/first-stream.md
 
 If the [installer created the first Admin](getting-started/quick-start.html#first-admin-on-supported-builds), sign in as `admin` with the password you supplied. Verify that a private browser window requires sign-in before opening access over HTTPS. For browser OIDC, use your configured issuer.
 
-On Stable v26.4.1 and older builds with local sign-in, an **Open shell** gives anyone who can reach the UI Admin access. Keep the UI and API private. If you already see a sign-in screen, use your existing account. Otherwise:
+On v26.4.1 and older builds with local sign-in, an **Open shell** gives anyone who can reach the UI Admin access. Keep the UI and API private. If you already see a sign-in screen, use your existing account. Otherwise:
 
-1. Open **Settings → Users**. On a narrow Edge screen, tap **Menu**, open **Settings**, then tap the current section title (**Switch section**) and choose **Users**.
+1. Open **Settings → Users**. On a narrow screen, tap **Menu**, open **Settings**, then tap the current section title (**Switch section**) and choose **Users**.
 2. Enter a username, optional display name, and a strong password.
 3. Select **Create user**.
 
@@ -84,9 +84,9 @@ The first saved user becomes an Admin and enables named-user sign-in. Save the c
 
 # obs-desk
 
-Release reference: v26.4.1
+Release reference: v26.4.2
 
-Scope: edge documentation only; OBS runtime contracts unavailable in self-host
+Scope: Self-Host OBS Desk guide for 26.4.2, verify the local OBS setup before use
 
 [Source hashes and content identity](agent-context/manifest.json)
 
@@ -103,7 +103,7 @@ Source: docs/src/user-guide/obs-desk.md
 
 ## Add the dock to OBS
 
-On current Edge builds, sign in to Fluxomni and open **Settings → Connected apps**. In the **OBS Desk** card, select **Copy** to copy the dock URL. **Open OBS Desk** opens the same URL in a browser tab; it does not add the dock to OBS.
+In 26.4.2, sign in to Fluxomni and open **Settings → Connected apps**. In the **OBS Desk** card, select **Copy** to copy the dock URL. **Open OBS Desk** opens the same URL in a browser tab; it does not add the dock to OBS.
 
 If your build supports OBS Desk but does not show the card, add `/obs-desk` to your Fluxomni web address, for example `https://stream.example.com/obs-desk`. Use HTTPS for a remote server. If Fluxomni runs on the OBS computer, you can also use HTTP on `localhost` or `127.0.0.1` with the frontend port.
 
@@ -157,7 +157,7 @@ For manual setup or a different protocol, see [First Stream](getting-started/fir
 
 # diagnostics
 
-Release reference: v26.4.1
+Release reference: v26.4.2
 
 Scope: checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
 
@@ -296,7 +296,7 @@ Marking an issue as known does not repair the cause. Use **Restore** on the **Kn
 
 # playlist-management
 
-Release reference: v26.4.1
+Release reference: v26.4.2
 
 Scope: checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
 
@@ -315,7 +315,7 @@ Source: docs/src/user-guide/routes.md
 
 ### Playlist
 
-In the 26.4.2 preview, the playlist header no longer shows **LIVE**. The active row and playback controls show what’s playing. Check the route header for delivery status. **Running** means the route carries media with no live outputs. **LIVE** means at least one output is live.
+In 26.4.2, the playlist header no longer shows **LIVE**. The active row and playback controls show what’s playing. Check the route header for delivery status. **Running** means the route carries media with no live outputs. **LIVE** means at least one output is live.
 
 Choose the **Playlist** or **Everything** view of the route page to manage file-based playout:
 
@@ -328,11 +328,11 @@ Source: docs/src/user-guide/routes.md
 
 ### Playlist programming
 
-In the 26.4.2 preview, **Planned program** and the schedule control appear above the queue. On earlier builds, open **Playlist settings**. Each row can show its duration and offset. A looping playlist has no finite total. If media is unavailable, the total is unknown.
+In 26.4.2, **Planned program** and the schedule control appear above the queue. On earlier builds, open **Playlist settings**. Each row can show its duration and offset. A looping playlist has no finite total. If media is unavailable, the total is unknown.
 
 1. Select **Schedule** to set a start or **Edit** to change one. On phones the form opens inline above the queue.
 2. Under **Repeat**, choose **Once**, **Every day** or **Selected weekdays**. Set the date or days as needed, then check the time and time zone. Confirm replacement if you switch between a one-time and a recurring start.
-3. Select **Schedule** or **Save changes**. Check the start shown above the queue. In the preview, recurring schedules reopen with their saved repeat setting, days, time and time zone. A one-time start uses the browser’s time zone in both the summary and the reopened form, even if you canceled an edit in another zone. You can pause or resume a recurring schedule here.
+3. Select **Schedule** or **Save changes**. Check the start shown above the queue. In 26.4.2, recurring schedules reopen with their saved repeat setting, days, time and time zone. A one-time start uses the browser’s time zone in both the summary and the reopened form, even if you canceled an edit in another zone. You can pause or resume a recurring schedule here.
 
 In Signal and Classic, the **Playlist actions** menu stays within reach while its button is visible. The menu closes if you scroll the button out of view or behind sticky controls. With the menu open, press **Tab** to reach the first available action or **Escape** to return focus to the visible button.
 
@@ -419,7 +419,7 @@ never confirmed. Report the route ID, epochs and readiness message for
 the ledger. Before planned restarts, disable routes and wait for reservations
 to clear while the node is still connected.
 
-On Edge builds that expose execution holds, add these fields inside
+In 26.4.2, add these execution hold fields inside
 `readiness` after checking the running schema. Older releases can use the
 query above.
 
@@ -443,7 +443,7 @@ and destination receipt separately.
 
 # route-setup
 
-Release reference: v26.4.1
+Release reference: v26.4.2
 
 Scope: checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
 
@@ -468,7 +468,7 @@ Source: docs/src/user-guide/routes.md
 
 3. Submit the form with **Create route**.
 
-4. In the 26.4.2 preview, encoder details still open by default after you create a push route. To skip the dialog, turn off **Settings → General → This browser → Show encoder details after creating a route**. The change applies immediately in this browser only. The browser saves your choice locally unless storage is blocked. To open the details manually, select **Encoder setup** in the **Route created** notice once the route card appears and you can edit it.
+4. In 26.4.2, encoder details still open by default after you create a push route. To skip the dialog, turn off **Settings → General → This browser → Show encoder details after creating a route**. The change applies immediately in this browser only. The browser saves your choice locally unless storage is blocked. To open the details manually, select **Encoder setup** in the **Route created** notice once the route card appears and you can edit it.
 
 5. If you use an encoder, copy the RTMP **Publish address** and **Stream key** separately. For SRT or WebRTC, copy the full URL. You can copy without revealing the key. Select **Done** to close the dialog. A pull source needs no encoder address.
 
@@ -526,7 +526,7 @@ The [Routes guide](user-guide/routes.html) explains the route page, output state
 
 # add-media-node
 
-Release reference: v26.4.1
+Release reference: v26.4.2
 
 Scope: checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
 
@@ -672,7 +672,7 @@ Source: docs/src/getting-started/private-nodes.md
 
 A media node can encode vertical outputs on an NVIDIA GPU. Everything else, such as playlist preparation, stays on the CPU. Original outputs copy the video, so a GPU does not change them.
 
-> This feature is new in 26.4.2. Until that release is out, it is in the `edge` build. Releases up to 26.4.1 encode on the CPU, and the installer refuses `--gpu on` for them.
+> This feature is new in 26.4.2. Releases up to 26.4.1 encode on the CPU, and the installer refuses `--gpu on` for them.
 
 1. Install the NVIDIA driver on the host. It must include the encoder library, for example `libnvidia-encode` on Ubuntu.
 2. Install the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) and configure Docker with it.
@@ -735,7 +735,7 @@ In v26.4.1 the output only shows **Idle**. From 26.4.2, it shows the reason. See
 
 # fleet-recovery
 
-Release reference: v26.4.1
+Release reference: v26.4.2
 
 Scope: checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
 
@@ -787,7 +787,7 @@ Source: docs/src/getting-started/backup.md
 
 ## Restore from backup
 
-For [Edge upgrades](getting-started/quick-start.html#edge-builds-change-the-database), choose the backup by the build that wrote it. To recover v26.4.1, use a cold backup made on v26.4.1 before Edge first started. To recover a previous Edge build, use its own cold backup and saved image digests. The moving `edge` tag and schema number alone cannot identify that build. Rehearse recovery in isolation before relying on it.
+For [Edge upgrades](getting-started/quick-start.html#edge-builds-change-the-database), choose the backup by the build that wrote it. To recover v26.4.1, use a cold backup made on v26.4.1 before v26.4.2 or Edge first started. To recover a previous Edge build, use its own cold backup and saved image digests. The moving `edge` tag and schema number alone cannot identify that build. Rehearse recovery in isolation before relying on it.
 
 Restore matching database, files, configuration and images through a separately reviewed recovery procedure. Stop all predecessor execution and deployment automation before restoring. Preserve the original backup and current runtime data until recovery is verified.
 
@@ -795,7 +795,7 @@ Do not delete the capacity ledger, reset initialized state, or use the initial a
 
 # agent-access
 
-Release reference: v26.4.1
+Release reference: v26.4.2
 
 Scope: checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
 

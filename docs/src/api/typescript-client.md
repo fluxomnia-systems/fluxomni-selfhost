@@ -5,7 +5,7 @@
 Install it in your automation project:
 
 ```bash
-npm install @fluxomni/api-client@26.4.1
+npm install @fluxomni/api-client@26.4.2
 ```
 
 ## Login And Query

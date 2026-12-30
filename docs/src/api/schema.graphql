@@ -194,31 +194,36 @@ Origin of an independently applied route queue.
 """
 type AppliedRundownSnapshot {
 	rundownId: RundownId!
+	modified: Boolean!
 	revision: String!
 }
 
 """
-Explicit snapshot application to an unchanged destination queue.
+Revision checks for a route queue and a saved rundown.
 """
 input ApplyRundownInput {
+	"""
+	Operation to perform. Defaults to APPLY.
+	"""
+	action: RundownAction! = APPLY
 	"""
 	Stable identity reused only for an identical command retry.
 	"""
 	requestId: UUID!
 	"""
-	Saved definition to copy.
+	Saved rundown identifier.
 	"""
 	rundownId: RundownId!
 	"""
-	Saved definition revision to copy.
+	Saved revision for APPLY or the linked revision for SAVE and REVERT.
 	"""
 	expectedRundownRevision: String!
 	"""
-	Destination route identifier.
+	Route that owns the queue.
 	"""
 	routeId: RouteId!
 	"""
-	Current destination queue revision.
+	Current route queue revision.
 	"""
 	expectedQueueRevision: String!
 }
@@ -321,6 +326,10 @@ input ArtifactLibraryPolicyInput {
 Explicit lifecycle metadata for a catalog entry.
 """
 type ArtifactLifecycleMetadata {
+	"""
+	Whether deletion started and cleanup has not been confirmed.
+	"""
+	deletionPending: Boolean!
 	"""
 	Policy describing how long this artifact should remain addressable.
 	"""
@@ -467,6 +476,7 @@ type ArtifactPublishMetadata {
 }
 
 type ArtifactsMutation {
+	createMediaPlaybackLink(id: FileId!): MediaPlaybackLink!
 	retrySlideshow(operationId: String!, requestId: UUID!): SlideshowMutationResult!
 	saveSlideshow(input: SaveSlideshowInput!): SlideshowMutationResult!
 	cancelSlideshow(operationId: String!, requestId: UUID!): SlideshowMutationResult!
@@ -531,7 +541,7 @@ type ArtifactsMutation {
 	"""
 	recordDerivedArtifact(input: RecordDerivedArtifactInput!): LibraryFileMutationResult!
 	"""
-	Deletes unused reusable library files.
+	Deletes unused files added by the caller or recordings on writable routes. Admins may delete any unused library file.
 	"""
 	deleteLibraryFiles(ids: [FileId!]!): LibraryDeleteResult!
 	"""
@@ -560,6 +570,14 @@ type ArtifactsQuery {
 	Durable progress and result for a canonical recording preservation.
 	"""
 	recordingPreservation(recordingId: FileId!): RecordingPreservation
+	"""
+	Reads preservation status for up to 200 recordings in input order.
+	"""
+	recordingPreservationPage(recordingIds: [FileId!]!): [RecordingPreservationRead!]!
+	"""
+	Counts prepared copies, which `libraryFiles` leaves out, and lists those without an original.
+	"""
+	preparedCopies: PreparedCopySummary!
 	"""
 	Returns a bounded page of library files; filters apply to the whole catalog.
 	"""
@@ -1324,6 +1342,28 @@ enum ChangeHistoryValueKind {
 }
 
 """
+A color theme that every user can choose.
+"""
+type ColorTheme {
+	"""
+	Stable theme id.
+	"""
+	id: UUID!
+	"""
+	Name in the list of themes.
+	"""
+	name: String!
+	"""
+	Page color as `#rrggbb`.
+	"""
+	background: String!
+	"""
+	Color of live lines and main buttons as `#rrggbb`.
+	"""
+	lines: String!
+}
+
+"""
 New named saved program order.
 """
 input CreateRundownInput {
@@ -1505,6 +1545,10 @@ type FailoverPolicy {
 	Minimum seconds to stay on a source before switching back.
 	"""
 	stickinessSecs: Int
+	"""
+	Continuous ready seconds before automatic return to primary. Unset uses 10 seconds; zero disables the hold.
+	"""
+	primaryRecoveryHoldSecs: Int
 	"""
 	Seconds before retrying a source after it failed.
 	"""
@@ -2182,6 +2226,38 @@ enum FleetRouteDeliveryState {
 }
 
 """
+An authorized Route that participates in forwarding.
+"""
+type ForwardingRoute {
+	"""
+	Stable Route identity.
+	"""
+	id: RouteId!
+	"""
+	Current display label.
+	"""
+	label: Label
+}
+
+"""
+A Route that can take a managed input, with its current availability.
+"""
+type ForwardingTarget {
+	"""
+	Stable Route identity.
+	"""
+	id: RouteId!
+	"""
+	Current display label.
+	"""
+	label: Label
+	"""
+	Why a link to this Route cannot run now. Null means it can be selected.
+	"""
+	unavailableReason: String
+}
+
+"""
 Drive authorization chosen by an operator for an import.
 """
 enum GoogleDriveAccess {
@@ -2639,6 +2715,10 @@ type LibraryDeleteResult {
 }
 
 type LibraryFile {
+	"""
+	Actions the current viewer is authorized to attempt on this file.
+	"""
+	viewerPermissions: LibraryFileViewerPermissions!
 	thumbnail: LibraryThumbnail
 	"""
 	Same-origin authenticated preview URL for node-owned recordings.
@@ -2656,6 +2736,10 @@ type LibraryFile {
 	tags: [String!]!
 	references: [LibraryFileReference!]!
 	artifact: ArtifactCatalogEntry
+	"""
+	Copies that media nodes prepared from this file for playlist playback.
+	"""
+	preparedCopies: [PreparedCopy!]!
 }
 
 input LibraryFileFilter {
@@ -2749,6 +2833,16 @@ enum LibraryFileSort {
 input LibraryFileTagsInput {
 	fileIds: [FileId!]!
 	tags: [String!]!
+}
+
+"""
+Permissions for the current viewer on a library file.
+"""
+type LibraryFileViewerPermissions {
+	"""
+	Whether the viewer is authorized to request deletion. The mutation checks current access, usage, and references.
+	"""
+	canDelete: Boolean!
 }
 
 type LibraryTag {
@@ -3058,6 +3152,12 @@ enum MediaNodeState {
 	DRAINING
 }
 
+type MediaPlaybackLink {
+	url: String!
+	kind: String!
+	expiresIn: Int!
+}
+
 type Mixin {
 	"""
 	Unique ID of this mixin.
@@ -3276,6 +3376,100 @@ input NormalizePlaylistInput {
 	fileIds: [FileId!]!
 }
 
+type ObsDeskArtwork {
+	id: FileId
+	name: String
+	unavailable: Boolean!
+}
+
+"""
+Crop, zoom and position percentages for a single panel.
+"""
+type ObsDeskFrame {
+	zoom: Int!
+	x: Int!
+	y: Int!
+	left: Int!
+	right: Int!
+	top: Int!
+	bottom: Int!
+}
+
+"""
+Crop, zoom and position percentages for a single panel.
+"""
+input ObsDeskFrameInput {
+	zoom: Int!
+	x: Int!
+	y: Int!
+	left: Int!
+	right: Int!
+	top: Int!
+	bottom: Int!
+}
+
+"""
+Dock layouts with independent saved settings.
+"""
+enum ObsDeskLayout {
+	"""
+	Smaller presenter beside the main media.
+	"""
+	PRESENTATION
+	"""
+	Equal panels.
+	"""
+	BALANCED
+	"""
+	Larger presenter panel.
+	"""
+	PRESENTER_FOCUS
+	"""
+	Presenter over the media.
+	"""
+	PICTURE_IN_PICTURE
+	"""
+	Vertical media beside the presenter.
+	"""
+	PORTRAIT
+}
+
+type ObsDeskPreset {
+	layout: ObsDeskLayout!
+	presenter: ObsDeskFrame!
+	media: ObsDeskFrame!
+	background: ObsDeskArtwork
+	logo: ObsDeskArtwork
+}
+
+"""
+Saved settings for one layout. Artwork is resolved on each read.
+"""
+input ObsDeskPresetInput {
+	"""
+	Studio panel framing.
+	"""
+	presenter: ObsDeskFrameInput!
+	"""
+	Library media framing.
+	"""
+	media: ObsDeskFrameInput!
+	"""
+	Optional background image.
+	"""
+	background: FileId
+	"""
+	Optional logo image.
+	"""
+	logo: FileId
+}
+
+type ObsDeskPresets {
+	account: UUID!
+	canSave: Boolean!
+	presets: [ObsDeskPreset!]!
+}
+
 """
 Operator-facing active source details observed by a media node.
 """
@@ -3406,9 +3600,17 @@ type Output {
 	"""
 	id: OutputId!
 	"""
-	Downstream URL to stream a live stream onto.
+	Destination URL for URL outputs. Route destinations have no URL.
 	"""
-	dst: OutputDstUrl!
+	dst: OutputDstUrl
+	"""
+	Whether the destination is a URL or another Route.
+	"""
+	destinationKind: OutputDestinationKind!
+	"""
+	Current target Route for callers who can read both ends of the link.
+	"""
+	targetRoute: ForwardingRoute
 	"""
 	Optional label of this output.
 	"""
@@ -3426,6 +3628,10 @@ type Output {
 	"""
 	audioSelection: OutputAudioSelection!
 	"""
+	Video framing sent to this destination.
+	"""
+	framing: VideoFraming!
+	"""
 	Mixins to mix this output with before streaming.
 	"""
 	mixins: [Mixin!]!
@@ -3437,6 +3643,11 @@ type Output {
 	Operator-facing presentation of this output's current runtime state.
 	"""
 	presentation: OutputPresentation!
+	"""
+	Data rate sent to the destination in the last seconds, in kilobits per
+	second. Null when the output does not send or was not measured yet.
+	"""
+	bitrateKbps: Int
 }
 
 """
@@ -3487,6 +3698,20 @@ enum OutputAudioSelectionMode {
 	Keep an audio stream but replace origin samples with silence before mix-ins.
 	"""
 	MUTED
+}
+
+"""
+Kind of output destination.
+"""
+enum OutputDestinationKind {
+	"""
+	An external or file destination.
+	"""
+	URL
+	"""
+	A managed destination in this installation.
+	"""
+	ROUTE
 }
 
 """
@@ -3700,7 +3925,7 @@ type Playlist {
 	"""
 	id: PlaylistId!
 	"""
-	Saved revision copied into this independent queue, if it has not been structurally edited.
+	Saved revision and local edit state of the independent queue.
 	"""
 	appliedRundown: AppliedRundownSnapshot
 	"""
@@ -3711,6 +3936,10 @@ type Playlist {
 	Selected use, separate from its source file.
 	"""
 	selectedPlacementId: PlacementId
+	"""
+	Number of queued placements, including repeated uses of the same file.
+	"""
+	queueCount: Int!
 	"""
 	List of video files in this playlist.
 	"""
@@ -3924,15 +4153,33 @@ type PlaylistItemTiming {
 	state: PlaylistTimingState!
 }
 
-input PlaylistLoopInput {
+"""
+What playlist playback repeats.
+"""
+enum PlaylistLoopMode {
+	"""
+	Play the rest of the queue once. A file started alone stops at its end.
+	"""
+	OFF
+	"""
+	Repeat the current file.
+	"""
+	SINGLE
+	"""
+	Repeat the whole queue.
+	"""
+	PLAYLIST
+}
+
+input PlaylistLoopModeInput {
 	"""
 	ID of the Route.
 	"""
 	routeId: RouteId!
 	"""
-	Enable looping.
+	What to repeat after the current file ends.
 	"""
-	isLooping: Boolean!
+	mode: PlaylistLoopMode!
 }
 
 """
@@ -3954,9 +4201,9 @@ type PlaylistMutation {
 	"""
 	stopPlayingFileFromPlaylist(input: PlaylistRouteInput!): PlaylistMutationResult!
 	"""
-	Sets the looping state for playlist playback.
+	Sets the loop mode. The file on air continues, and the mode applies when it ends.
 	"""
-	setPlaylistLoop(input: PlaylistLoopInput!): PlaylistMutationResult!
+	setPlaylistLoopMode(input: PlaylistLoopModeInput!): PlaylistMutationResult!
 	"""
 	Sets or clears the scheduled UTC timestamp for sequential playback.
 	"""
@@ -3965,10 +4212,6 @@ type PlaylistMutation {
 	Creates, edits, pauses, resumes or removes the route's recurring schedule.
 	"""
 	setPlaylistRecurringSchedule(input: PlaylistRecurringScheduleInput!): PlaylistMutationResult!
-	"""
-	Sets the looping state for single-file playback.
-	"""
-	setPlaylistSingleLoop(input: PlaylistSingleLoopInput!): PlaylistMutationResult!
 	"""
 	Sets sequential playback mode (Play All) for the playlist.
 	"""
@@ -4043,8 +4286,24 @@ type PlaylistNormalizationFileStatus {
 	fileId: FileId!
 	variantId: FileId
 	ready: Boolean!
+	"""
+	`PENDING`, `QUEUED`, `ASSIGNED`, `RUNNING`, `READY`, `FAILED` or `NOT_PREPARED`.
+	`RUNNING` starts when the media node reports work on the file.
+	"""
 	state: String!
+	"""
+	Reason of a failed preparation that will not be tried again.
+	"""
 	error: String
+	"""
+	Encoded part measured by the media node, 0 to 99. Absent for a waiting
+	file and when progress reports are lost.
+	"""
+	progressPercent: Int
+	"""
+	Measured time left for this file. Absent until speed is measured.
+	"""
+	remainingSeconds: Int
 }
 
 """
@@ -4055,6 +4314,14 @@ type PlaylistNormalizationStatus {
 	mediaNodeId: MediaNodeId!
 	ready: Boolean!
 	error: String
+	"""
+	Done part of all files in work, 0 to 100. Absent when no file is in work.
+	"""
+	progressPercent: Int
+	"""
+	Measured time left for all files in work. Absent until speed is measured.
+	"""
+	remainingSeconds: Int
 	files: [PlaylistNormalizationFileStatus!]!
 }
 
@@ -4147,17 +4414,6 @@ input PlaylistSequentialInput {
 	Enable sequential playback.
 	"""
 	isPlayingAll: Boolean!
-}
-
-input PlaylistSingleLoopInput {
-	"""
-	ID of the Route.
-	"""
-	routeId: RouteId!
-	"""
-	Enable single file looping.
-	"""
-	isSingleLooping: Boolean!
 }
 
 """
@@ -4306,6 +4562,78 @@ type PreparationResourceInfo {
 	Number of attempts waiting for the node compute permit.
 	"""
 	waitingAttempts: Int!
+}
+
+"""
+A copy of a Library file that a media node prepared for playlist playback.
+"""
+type PreparedCopy {
+	id: FileId!
+	name: String!
+	"""
+	Library file from which the copy was made.
+	"""
+	sourceFileId: FileId!
+	"""
+	Bytes of one stored copy, serialized as a String to stay 64-bit safe.
+	"""
+	size: String!
+	streamStat: StreamStatistics!
+	state: PreparedCopyState!
+	"""
+	Media nodes that store the copy.
+	"""
+	nodes: [PreparedCopyNode!]!
+	"""
+	Visible routes whose playlist needs this copy.
+	"""
+	references: [LibraryFileReference!]!
+	viewerPermissions: LibraryFileViewerPermissions!
+}
+
+"""
+A media node that stores a prepared copy.
+"""
+type PreparedCopyNode {
+	id: MediaNodeId!
+	name: String!
+	online: Boolean!
+}
+
+"""
+Where the bytes of a prepared copy are now.
+"""
+enum PreparedCopyState {
+	"""
+	At least one online media node stores the copy.
+	"""
+	STORED
+	"""
+	Only offline media nodes store the copy.
+	"""
+	NODE_OFFLINE
+	"""
+	No media node stores the copy. Prepare the playlist again to create it.
+	"""
+	MISSING
+}
+
+"""
+All prepared copies, which Library file counts leave out.
+"""
+type PreparedCopySummary {
+	"""
+	Number of prepared copies in the catalog.
+	"""
+	count: Int!
+	"""
+	Bytes used on all media nodes, serialized as a String to stay 64-bit safe.
+	"""
+	storedBytes: String!
+	"""
+	Copies whose original is no longer in the Library.
+	"""
+	withoutOriginal: [PreparedCopy!]!
 }
 
 """
@@ -4460,6 +4788,12 @@ type RecordingPreservation {
 	canRetry: Boolean!
 }
 
+type RecordingPreservationRead {
+	recordingId: FileId!
+	operation: RecordingPreservation
+	error: String
+}
+
 enum RecordingPreservationStatus {
 	QUEUED
 	TRANSFERRING
@@ -4554,6 +4888,10 @@ type Route {
 	"""
 	label: Label
 	"""
+	Program switch engine selection for this route.
+	"""
+	switchEngine: SwitchEngine!
+	"""
 	Explicit media-node placement constraint for this route.
 	"""
 	pinnedMediaNodeId: MediaNodeId
@@ -4569,6 +4907,10 @@ type Route {
 	Outputs that a live stream is re-streamed to.
 	"""
 	outputs: [Output!]!
+	"""
+	Writable Routes that can take a managed input from this Route.
+	"""
+	forwardingTargets: [ForwardingTarget!]!
 	"""
 	Whether this route is enabled.
 	"""
@@ -4625,6 +4967,124 @@ type Route {
 	Publish credentials (pk_ tokens) issued for this route's sources.
 	"""
 	publishCredentials: [PublishCredential!]!
+}
+
+"""
+Display identity of an affected source or destination.
+"""
+type RouteAlertEndpoint {
+	"""
+	Source or destination identity.
+	"""
+	id: String!
+	"""
+	Optional operator label. Connection addresses are not included.
+	"""
+	label: String
+}
+
+"""
+Route health facts used in alert descriptions and idle suppression.
+"""
+type RouteAlertHealth {
+	"""
+	Directed health issues for this route.
+	"""
+	issues: [HealthIssue!]!
+	"""
+	Display labels for endpoints with issues.
+	"""
+	problematicEndpoints: [RouteAlertEndpoint!]!
+	"""
+	Whether incompatible stream parameters were detected.
+	"""
+	hasMismatchedStreams: Boolean!
+	"""
+	Parameter differences and probe summaries used to explain mismatches.
+	"""
+	streamMismatchDetails: StreamMismatchDetails
+	"""
+	Number of offline endpoints.
+	"""
+	offlineCount: Int!
+	"""
+	Number of endpoints considered for route health.
+	"""
+	totalCount: Int!
+}
+
+"""
+Inputs needed to render one visible route's health alerts.
+"""
+type RouteAlertInputs {
+	"""
+	Affected route.
+	"""
+	id: RouteId!
+	"""
+	Operator label for the route.
+	"""
+	label: Label
+	"""
+	Whether this route has a destination enabled.
+	"""
+	hasEnabledOutputs: Boolean!
+	"""
+	File count outside the route baseline, without files in preparation.
+	"""
+	playlistMismatchCount: Int!
+	"""
+	File count with a download or stream probe error.
+	"""
+	playlistErrorCount: Int!
+	"""
+	Source labels used to name issue and mismatch endpoints.
+	"""
+	sources: [RouteAlertSource!]!
+	"""
+	Current route issue inputs.
+	"""
+	healthSummary: RouteAlertHealth!
+	"""
+	Phase, selected source and last error shown alongside an alert.
+	"""
+	presentation: RouteAlertPresentation!
+}
+
+"""
+Current operator-facing context for a route alert.
+"""
+type RouteAlertPresentation {
+	"""
+	Operator-facing phase label.
+	"""
+	label: String!
+	"""
+	Operator-facing label for the selected source, if any.
+	"""
+	activeSourceLabel: String
+	"""
+	Operator-safe last error, if any.
+	"""
+	lastErrorCopy: String
+}
+
+"""
+Source identity and display labels, without its connection settings.
+"""
+type RouteAlertSource {
+	"""
+	Configured source identity.
+	"""
+	id: RouteSourceId!
+	"""
+	Operator label assigned to the source.
+	"""
+	label: Label
+	"""
+	Source role used as a fallback label.
+	"""
+	role: SourceRole!
 }
 
 """
@@ -4784,6 +5244,30 @@ type RouteEndpoint {
 }
 
 """
+Outstanding execution evidence for this visible route.
+"""
+type RouteExecutionHold {
+	"""
+	Withdrawal epoch or upper retirement epoch, in decimal.
+	"""
+	epoch: String!
+	"""
+	False for output-only scope.
+	"""
+	wholeRoute: Boolean!
+}
+
+"""
+Input managed by the upstream forwarding output.
+"""
+type RouteForwardingSource {
+	"""
+	Indicates that the input is owned by an upstream output.
+	"""
+	managed: Boolean!
+}
+
+"""
 Health summary for a route, providing insights into potential issues.
 """
 type RouteHealthSummary {
@@ -4825,6 +5309,22 @@ type RouteHealthSummary {
 Unique identifier for a Route.
 """
 scalar RouteId
+
+"""
+Display labels that matched a list search.
+
+Labels are operator text only. Endpoints and secrets are not included.
+"""
+type RouteLabelMatch {
+	"""
+	Route that owns the matching labels.
+	"""
+	id: RouteId!
+	"""
+	Matching route, source, and destination labels.
+	"""
+	labels: [String!]!
+}
 
 """
 One backend-owned media endpoint record.
@@ -4987,8 +5487,11 @@ type RouteMutation {
 		consumerId: String!
 	): RouteMutationResult!
 	"""
-	Removes a Route by its ID.
+	Removes a Route by its ID, together with its forwarding link.
+	
+	The linked Route stays and loses its forwarding output or managed input.
 	Returns a `RouteMutationResult` with `status` set to `UPDATED` or `NOT_FOUND`.
+	A refused or failed removal returns an error.
 	"""
 	removeRoute(
 		"""
@@ -5297,6 +5800,10 @@ type RouteMutation {
 		ids: [OutputId!]!
 	): BulkOutputMutationResult!
 	"""
+	Forward Program to another Route as Backup, or swap its primary input when requested.
+	"""
+	createForwarding(routeId: RouteId!, targetRouteId: RouteId!, primary: Boolean! = false, label: Label): OutputMutationResult!
+	"""
 	Sets a new Output or updates an existing one (if `id` is specified).
 	
 	Idempotent if `id` is specified. Otherwise is non-idempotent, always creates a new Output
@@ -5403,6 +5910,15 @@ type RoutePresentation {
 	Viewer-facing status tone.
 	"""
 	tone: StatusTone!
+	"""
+	Time since which the running source carries the route without a
+	break, by the control plane clock. Empty when the phase is not
+	`RUNNING`, and when the start is not known: soon after a control
+	plane start or a lost node connection.
+	Given only by `Route.presentation`; the other places that show a
+	route presentation leave it empty.
+	"""
+	sourceRunningSince: DateTime
 	"""
 	Operator-safe detail sentence.
 	"""
@@ -5522,6 +6038,13 @@ type RouteQuery {
 	Get all routes.
 	"""
 	allRoutes: [Route!]!
+	"""
+	Find routes by operator-facing labels.
+	
+	The result has route ids and matching display labels. It does not
+	include endpoints or secrets.
+	"""
+	routeLabelMatches(text: String!): [RouteLabelMatch!]!
 	"""
 	Get current server information (CPU, memory, network stats).
 	"""
@@ -5714,6 +6237,14 @@ type RouteReadinessReport {
 	Applicable prerequisites and context, classified by the backend.
 	"""
 	findings: [RouteReadinessFinding!]!
+	"""
+	Withdrawals without a committed shutdown receipt. Null if the snapshot changed.
+	"""
+	pendingWithdrawals: [RouteExecutionHold!]
+	"""
+	Capacity awaiting shutdown proof. Null if the snapshot changed.
+	"""
+	retiringReservations: [RouteExecutionHold!]
 }
 
 """
@@ -5776,6 +6307,10 @@ type RouteSource {
 	"""
 	kind: SourceInputKind!
 	"""
+	Current upstream Route for a managed input when both ends are readable.
+	"""
+	upstreamRoute: ForwardingRoute
+	"""
 	Fully resolved operator-facing endpoint URL for this source.
 	"""
 	endpointUrl: String
@@ -5809,6 +6344,10 @@ input RouteSourceFailoverPolicyInput {
 	Seconds before retrying a source after it failed.
 	"""
 	cooldownSecs: Int
+	"""
+	Continuous ready seconds before automatic return to primary.
+	"""
+	primaryRecoveryHoldSecs: Int
 }
 
 """
@@ -6081,6 +6620,102 @@ type RouteStatusSummary {
 	Route counts bucketed by presentation phase.
 	"""
 	routeCountsByPhase: RoutePhaseCounts!
+	"""
+	Changes when a visible route label or owner changes.
+	"""
+	configurationToken: String!
+}
+
+"""
+Operator-facing row for a route list.
+
+This row has no publish token, endpoint, or playlist body.
+"""
+type RouteSummary {
+	"""
+	Stable route id.
+	"""
+	id: RouteId!
+	"""
+	Operator label. Null when the route has no label.
+	"""
+	label: String
+	"""
+	Whether the route is enabled.
+	"""
+	enabled: Boolean!
+	"""
+	Operator-facing phase.
+	"""
+	phase: RoutePresentationPhase!
+	"""
+	Configured source count.
+	"""
+	sourceCount: Int!
+	"""
+	Configured destination count.
+	"""
+	destinationCount: Int!
+	"""
+	Enabled destination count.
+	"""
+	enabledDestinationCount: Int!
+	"""
+	One when the phase needs attention, otherwise zero.
+	"""
+	warningCount: Int!
+	"""
+	Whether the current principal can change this route.
+	"""
+	canMutate: Boolean!
+}
+
+"""
+One ordered list event.
+"""
+type RouteSummaryEvent {
+	"""
+	Snapshot, upsert, or removal.
+	"""
+	kind: RouteSummaryEventKind!
+	"""
+	Changes when the client should replace its list from a new snapshot.
+	"""
+	epoch: String!
+	"""
+	Revision of this event. The first snapshot is 1.
+	"""
+	revision: Int!
+	"""
+	Revision the client must already have. Null on a snapshot.
+	"""
+	previousRevision: Int
+	"""
+	Rows for a snapshot or upsert. Empty for a removal.
+	"""
+	summaries: [RouteSummary!]!
+	"""
+	Route ids removed by this event. Empty for a snapshot or upsert.
+	"""
+	removedIds: [RouteId!]!
+}
+
+"""
+Kind of one list event.
+"""
+enum RouteSummaryEventKind {
+	"""
+	Replace the list with these rows.
+	"""
+	SNAPSHOT
+	"""
+	Insert or replace these rows.
+	"""
+	UPSERT
+	"""
+	Remove these route ids.
+	"""
+	REMOVE
 }
 
 """
@@ -6248,6 +6883,24 @@ type RtmpPushSource {
 }
 
 """
+Operation on a route queue and a saved rundown.
+"""
+enum RundownAction {
+	"""
+	Copy the specified saved revision to an idle, unscheduled route.
+	"""
+	APPLY
+	"""
+	Save local queue edits to the linked revision without changing playback.
+	"""
+	SAVE
+	"""
+	Restore the applied order on an idle, unscheduled route.
+	"""
+	REVERT
+}
+
+"""
 Safe committed result retained for identical retries.
 """
 type RundownCommandResult {
@@ -6288,7 +6941,7 @@ type RundownMutation {
 	"""
 	deleteRundown(input: DeleteRundownInput!): RundownMutationResult!
 	"""
-	Copies an exact saved revision into an idle, unscheduled route.
+	Apply a rundown, save queue edits or restore the applied order.
 	"""
 	applyRundown(input: ApplyRundownInput!): RundownMutationResult!
 }
@@ -6362,6 +7015,25 @@ type RundownQuery {
 	rundown(id: RundownId!): ProgramRundown
 }
 
+input SaveColorThemeInput {
+	"""
+	Theme to change. Leave it out for a new theme.
+	"""
+	id: UUID
+	"""
+	Name with 1 to 40 characters. Two themes cannot have the same name.
+	"""
+	name: String!
+	"""
+	Page color as `#rrggbb`.
+	"""
+	background: String!
+	"""
+	Color of live lines and main buttons as `#rrggbb`.
+	"""
+	lines: String!
+}
+
 """
 Complete edit with optimistic revision checking.
 """
@@ -6426,7 +7098,7 @@ input SetOutputInput {
 	"""
 	routeId: RouteId!
 	"""
-	Destination URL to stream a live stream onto.
+	Destination URL for this output.
 	"""
 	dst: OutputDstUrl!
 	"""
@@ -6441,6 +7113,10 @@ input SetOutputInput {
 	Origin audio selection applied before mix-ins.
 	"""
 	audioSelection: OutputAudioSelectionInput! = {mode: DEFAULT, index: null}
+	"""
+	Omit to keep existing framing. New outputs use Original.
+	"""
+	framing: VideoFraming
 	"""
 	Optional `MixinSrcUrl`s to mix into this Output.
 	"""
@@ -6461,6 +7137,12 @@ input SetPlaylistInput {
 	"""
 	placements: [PlaylistPlacementInput!]!
 	expectedQueueRevision: String!
+	"""
+	A file that this request adds. Its probed format becomes the route
+	baseline in the same commit. Refused while the route is on air. Only
+	the added files must match it; files already in the queue are kept.
+	"""
+	baselineFileId: FileId
 }
 
 """
@@ -6475,6 +7157,10 @@ input SetRouteInput {
 	Route-source definition for the Route.
 	"""
 	routeSources: RouteSourcesInput!
+	"""
+	Omit to keep the current preference. `NODE_DEFAULT` clears a route override.
+	"""
+	switchEngine: SwitchEngine
 	"""
 	Optional media node id to hard-pin the Route onto.
 	"""
@@ -6597,6 +7283,10 @@ type SettingsInfo {
 	"""
 	baselineProfilePresets: [BaselineProfilePreset!]!
 	"""
+	Color themes that every user can choose.
+	"""
+	colorThemes: [ColorTheme!]!
+	"""
 	Whether the control surface requires a browser sign-in password.
 	"""
 	passwordEnabled: Boolean!
@@ -6623,6 +7313,7 @@ type Slideshow {
 	name: String!
 	profileId: String!
 	status: SlideshowStatus!
+	renderPercent: Int
 	error: String
 	resultFileId: FileId
 	slides: [SlideshowSlide!]!
@@ -6692,7 +7383,7 @@ enum SlideshowStatus {
 """
 Protocol or file-backed source definition for a route source.
 """
-union SourceDefinition = RtmpPushSource | RtmpPullSource | SrtPushSource | WebRtcPushSource | FileSource
+union SourceDefinition = RtmpPushSource | RtmpPullSource | SrtPushSource | WebRtcPushSource | FileSource | RouteForwardingSource
 
 """
 Enumeration of source input kinds based on the protocol type.
@@ -6718,6 +7409,10 @@ enum SourceInputKind {
 	File-based source.
 	"""
 	FILE
+	"""
+	Managed input from another Route.
+	"""
+	ROUTE_FORWARDING
 }
 
 """
@@ -6807,6 +7502,30 @@ type SrtPushSource {
 Server health information.
 """
 type StatisticsServerInfo {
+	"""
+	Opaque identifier shared by services on the same host boot.
+	"""
+	hostKey: String
+	"""
+	Service CPU use in cores.
+	"""
+	containerCpuCores: Float
+	"""
+	Service CPU limit in cores.
+	"""
+	containerCpuLimit: Float
+	"""
+	Service memory use in MiB.
+	"""
+	containerMemoryMib: Float
+	"""
+	Service memory limit in MiB.
+	"""
+	containerMemoryLimitMib: Float
+	"""
+	Sample time in Unix seconds.
+	"""
+	sampledAtSeconds: Float
 	"""
 	Total CPU usage, percent.
 	"""
@@ -7118,7 +7837,20 @@ type StreamStatistics {
 	error: String
 }
 
+"""
+Program switch engine. Failed attempts retry the selected engine.
+"""
+enum SwitchEngine {
+	"""
+	Use the assigned media node's default.
+	"""
+	NODE_DEFAULT
+	FFMPEG
+	LIBAV
+}
+
 type SystemSettingsMutation {
+	saveObsDeskPreset(account: UUID!, layout: ObsDeskLayout!, preset: ObsDeskPresetInput!): ObsDeskLayout!
 	"""
 	Validates and replaces the installation service account.
 	"""
@@ -7193,6 +7925,24 @@ type SystemSettingsMutation {
 		input: SetBaselineProfilePresetsInput!
 	): SettingsMutationResult!
 	"""
+	Save a color theme for all users. An edit keeps the theme id.
+	"""
+	saveColorTheme(
+		"""
+		Name and colors of the theme.
+		"""
+		input: SaveColorThemeInput!
+	): ColorTheme!
+	"""
+	Remove a saved color theme. Its users get the default theme.
+	"""
+	removeColorTheme(
+		"""
+		Theme id
+		"""
+		id: UUID!
+	): SettingsMutationResult!
+	"""
 	Import routes configuration from JSON.
 	
 	This will merge or replace the current configuration with the imported one.
@@ -7252,6 +8002,7 @@ type SystemSettingsMutation {
 }
 
 type SystemSettingsQuery {
+	obsDeskPresets: ObsDeskPresets!
 	"""
 	Returns credential presence and account email, never the credential or token.
 	"""
@@ -7420,6 +8171,19 @@ all authenticated users, with fleet subscriptions restricted to Admin only.
 """
 type UnifiedSubscription {
 	"""
+	Subscribe to route list summaries.
+	
+	The first event is a snapshot. Later events contain only changed rows.
+	A heartbeat with no route-visible change sends nothing.
+	"""
+	routeSummaryEvents: RouteSummaryEvent!
+	"""
+	Subscribe to the current inputs for route health alerts.
+	
+	The first payload is a snapshot. Later snapshots replace it when alert inputs change.
+	"""
+	routeAlertInputs: [RouteAlertInputs!]!
+	"""
 	Subscribe to all routes.
 	"""
 	allRoutes: [Route!]!
@@ -7579,6 +8343,14 @@ enum UserRole {
 	Read-only viewer.
 	"""
 	VIEWER
+}
+
+"""
+Video framing for an output.
+"""
+enum VideoFraming {
+	ORIGINAL
+	PORTRAIT_FIT
 }
 
 """

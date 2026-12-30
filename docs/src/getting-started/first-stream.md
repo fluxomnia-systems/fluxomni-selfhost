@@ -12,9 +12,9 @@ This tutorial uses the default single-host media node. If you are deploying behi
 
 If the [installer created the first Admin](quick-start.md#first-admin-on-supported-builds), sign in as `admin` with the password you supplied. Verify that a private browser window requires sign-in before opening access over HTTPS. For browser OIDC, use your configured issuer.
 
-On Stable v26.4.1 and older builds with local sign-in, an **Open shell** gives anyone who can reach the UI Admin access. Keep the UI and API private. If you already see a sign-in screen, use your existing account. Otherwise:
+On v26.4.1 and older builds with local sign-in, an **Open shell** gives anyone who can reach the UI Admin access. Keep the UI and API private. If you already see a sign-in screen, use your existing account. Otherwise:
 
-1. Open **Settings → Users**. On a narrow Edge screen, tap **Menu**, open **Settings**, then tap the current section title (**Switch section**) and choose **Users**.
+1. Open **Settings → Users**. On a narrow screen, tap **Menu**, open **Settings**, then tap the current section title (**Switch section**) and choose **Users**.
 2. Enter a username, optional display name, and a strong password.
 3. Select **Create user**.
 
@@ -30,7 +30,7 @@ The first saved user becomes an Admin and enables named-user sign-in. Save the c
 
 ![The New route form](../images/user-guide/create-route.jpg)
 
-In the 26.4.2 preview, encoder details still open by default after you create the route. To skip the dialog, turn off **Settings → General → This browser → Show encoder details after creating a route**. The change applies immediately in this browser only. The browser saves your choice locally unless storage is blocked. To open the details manually, select **Encoder setup** in the **Route created** notice once the route card appears and you can edit it.
+In 26.4.2, encoder details still open by default after you create the route. To skip the dialog, turn off **Settings → General → This browser → Show encoder details after creating a route**. The change applies immediately in this browser only. The browser saves your choice locally unless storage is blocked. To open the details manually, select **Encoder setup** in the **Route created** notice once the route card appears and you can edit it.
 
 Use **Copy address** for the **Publish address** and **Copy key** for the **Stream key**. The key stays hidden unless you select **Show key**. Select **Done** when finished. If the address is not ready, check that the route has a media node.
 

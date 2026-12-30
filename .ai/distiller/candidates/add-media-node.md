@@ -2,11 +2,11 @@
   "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
-    "docs/src/getting-started/private-nodes.md": "5c3f420e8d613ac091643b08a122d0e08b79830cf27c19335fd040db1b536e81",
-    "docs/src/getting-started/quick-start.md": "1a868198fcdbb3a406dd406f5a2e72458856ddd3f27cd605210c0f37b147b0ac",
+    "docs/src/getting-started/private-nodes.md": "dd2a7cc44f4f58ccc16cf435ce12e30e49bfdec9829a38f103ad987f011567bd",
+    "docs/src/getting-started/quick-start.md": "d8c5105bd34ea9b366a5a655d6ad77a2df6dd0f67d77ed0edfeedc4f5e7ba65d",
     "docs/src/getting-started/troubleshooting.md": "7df7a6e9b44ca66ebaf6b2163eeb6d2b0664264496a51987e7e9806dc20fed0f",
-    "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-    "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
+    "docs/src/release-manifest.json": "3995ae88395b27f2e2c94933d80e75f3a6a50f88f9f78eefe8d3d2b57517129e",
+    "scripts/generated-version-map.sh": "4aafa11e49d5e32405b7e452d8a78e571d23a008ab140fb2fe64dd4a79f623da"
   },
   "topic": {
     "guide": {
@@ -59,9 +59,9 @@
       "docs/src/release-manifest.json",
       "scripts/generated-version-map.sh"
     ],
-    "version": "v26.4.1"
+    "version": "v26.4.2"
   },
-  "version": "v26.4.1"
+  "version": "v26.4.2"
 }
 
 - **Purpose** — Add a media node on another machine
@@ -202,7 +202,7 @@ Source: docs/src/getting-started/private-nodes.md
 
 A media node can encode vertical outputs on an NVIDIA GPU. Everything else, such as playlist preparation, stays on the CPU. Original outputs copy the video, so a GPU does not change them.
 
-> This feature is new in 26.4.2. Until that release is out, it is in the `edge` build. Releases up to 26.4.1 encode on the CPU, and the installer refuses `--gpu on` for them.
+> This feature is new in 26.4.2. Releases up to 26.4.1 encode on the CPU, and the installer refuses `--gpu on` for them.
 
 1. Install the NVIDIA driver on the host. It must include the encoder library, for example `libnvidia-encode` on Ubuntu.
 2. Install the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html) and configure Docker with it.

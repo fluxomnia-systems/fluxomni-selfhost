@@ -1,6 +1,6 @@
 # playlist-management
 
-Release reference: v26.4.1
+Release reference: v26.4.2
 
 Scope: checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
 
@@ -19,7 +19,7 @@ Source: docs/src/user-guide/routes.md
 
 ### Playlist
 
-In the 26.4.2 preview, the playlist header no longer shows **LIVE**. The active row and playback controls show what’s playing. Check the route header for delivery status. **Running** means the route carries media with no live outputs. **LIVE** means at least one output is live.
+In 26.4.2, the playlist header no longer shows **LIVE**. The active row and playback controls show what’s playing. Check the route header for delivery status. **Running** means the route carries media with no live outputs. **LIVE** means at least one output is live.
 
 Choose the **Playlist** or **Everything** view of the route page to manage file-based playout:
 
@@ -32,11 +32,11 @@ Source: docs/src/user-guide/routes.md
 
 ### Playlist programming
 
-In the 26.4.2 preview, **Planned program** and the schedule control appear above the queue. On earlier builds, open **Playlist settings**. Each row can show its duration and offset. A looping playlist has no finite total. If media is unavailable, the total is unknown.
+In 26.4.2, **Planned program** and the schedule control appear above the queue. On earlier builds, open **Playlist settings**. Each row can show its duration and offset. A looping playlist has no finite total. If media is unavailable, the total is unknown.
 
 1. Select **Schedule** to set a start or **Edit** to change one. On phones the form opens inline above the queue.
 2. Under **Repeat**, choose **Once**, **Every day** or **Selected weekdays**. Set the date or days as needed, then check the time and time zone. Confirm replacement if you switch between a one-time and a recurring start.
-3. Select **Schedule** or **Save changes**. Check the start shown above the queue. In the preview, recurring schedules reopen with their saved repeat setting, days, time and time zone. A one-time start uses the browser’s time zone in both the summary and the reopened form, even if you canceled an edit in another zone. You can pause or resume a recurring schedule here.
+3. Select **Schedule** or **Save changes**. Check the start shown above the queue. In 26.4.2, recurring schedules reopen with their saved repeat setting, days, time and time zone. A one-time start uses the browser’s time zone in both the summary and the reopened form, even if you canceled an edit in another zone. You can pause or resume a recurring schedule here.
 
 In Signal and Classic, the **Playlist actions** menu stays within reach while its button is visible. The menu closes if you scroll the button out of view or behind sticky controls. With the menu open, press **Tab** to reach the first available action or **Escape** to return focus to the visible button.
 
@@ -123,7 +123,7 @@ never confirmed. Report the route ID, epochs and readiness message for
 the ledger. Before planned restarts, disable routes and wait for reservations
 to clear while the node is still connected.
 
-On Edge builds that expose execution holds, add these fields inside
+In 26.4.2, add these execution hold fields inside
 `readiness` after checking the running schema. Older releases can use the
 query above.
 

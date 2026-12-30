@@ -2,7 +2,7 @@
   "baseCommit": "df03470ff6d3b0d6a197a13981f58b63944b5c9e",
   "topics": {
     "first-run": {
-      "version": "v26.4.1",
+      "version": "v26.4.2",
       "scope": "latest stable launcher; installer default verified locally",
       "sources": [
         "docs/src/getting-started/quick-start.md",
@@ -51,8 +51,8 @@
       ]
     },
     "obs-desk": {
-      "version": "v26.4.1",
-      "scope": "edge documentation only; OBS runtime contracts unavailable in self-host",
+      "version": "v26.4.2",
+      "scope": "Self-Host OBS Desk guide for 26.4.2, verify the local OBS setup before use",
       "sources": [
         "docs/src/user-guide/obs-desk.md",
         "docs/src/release-manifest.json",
@@ -86,7 +86,7 @@
       }
     },
     "diagnostics": {
-      "version": "v26.4.1",
+      "version": "v26.4.2",
       "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
       "sources": [
         "docs/src/getting-started/troubleshooting.md",
@@ -135,7 +135,7 @@
       }
     },
     "playlist-management": {
-      "version": "v26.4.1",
+      "version": "v26.4.2",
       "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
       "sources": [
         "docs/src/user-guide/routes.md",
@@ -188,7 +188,7 @@
       }
     },
     "route-setup": {
-      "version": "v26.4.1",
+      "version": "v26.4.2",
       "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
       "sources": [
         "docs/src/getting-started/first-stream.md",
@@ -230,7 +230,7 @@
       }
     },
     "add-media-node": {
-      "version": "v26.4.1",
+      "version": "v26.4.2",
       "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
       "sources": [
         "docs/src/getting-started/quick-start.md",
@@ -283,7 +283,7 @@
       }
     },
     "fleet-recovery": {
-      "version": "v26.4.1",
+      "version": "v26.4.2",
       "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
       "sources": [
         "docs/src/user-guide/fleet.md",
@@ -324,7 +324,7 @@
       }
     },
     "agent-access": {
-      "version": "v26.4.1",
+      "version": "v26.4.2",
       "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
       "sources": [
         "docs/src/api/mcp.md",

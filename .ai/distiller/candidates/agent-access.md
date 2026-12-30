@@ -4,11 +4,11 @@
   "sources": {
     "docs/src/api/auth.md": "dca2a06a6faa6e4b2a741a0d3879a679e90fa3b52b2ad81e51028674f0e99278",
     "docs/src/api/errors.md": "58d5b9806244fe693637bfff1cd35f3edfb6147d191ddd4bea4f66f33479daa0",
-    "docs/src/api/mcp.md": "dd2be8d60281e5fd3a2c96a9d55e760d8c25d86fa03201594205fd10aa3d6e21",
-    "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
-    "docs/src/getting-started/connect.md": "df4bc12ca9c2ed81cc398428e2c8d7d0e063305dc261d48733f9d9fa706bc599",
-    "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
-    "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
+    "docs/src/api/mcp.md": "1a6c5594e6424bbf3554fa0b47c6c96ead7576eee14036eb9d4d9838332dbbfb",
+    "docs/src/api/workflows.md": "6f5f61ed0cff1b64db33ae6d8b99dfa26aad90030baa113f1759fdc549b25c67",
+    "docs/src/getting-started/connect.md": "c5a790e9bf8c3c72d7882b2ee91043dfecfddcdbcf3082edde353668c9b3de9b",
+    "docs/src/release-manifest.json": "3995ae88395b27f2e2c94933d80e75f3a6a50f88f9f78eefe8d3d2b57517129e",
+    "scripts/generated-version-map.sh": "4aafa11e49d5e32405b7e452d8a78e571d23a008ab140fb2fe64dd4a79f623da"
   },
   "topic": {
     "guide": {
@@ -67,9 +67,9 @@
       "scripts/generated-version-map.sh",
       "docs/src/getting-started/connect.md"
     ],
-    "version": "v26.4.1"
+    "version": "v26.4.2"
   },
-  "version": "v26.4.1"
+  "version": "v26.4.2"
 }
 
 - **Purpose** — Connect an agent for read access
