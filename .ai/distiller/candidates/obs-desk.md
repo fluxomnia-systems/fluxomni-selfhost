@@ -2,9 +2,9 @@
   "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "edge documentation only; OBS runtime contracts unavailable in self-host",
   "sources": {
-    "docs/src/release-manifest.json": "2d6612a93c195c4feff5c8f98532eecb1bde435f396a9c39300ef2963f8e7518",
+    "docs/src/release-manifest.json": "9cbcbfe95b81b440ec9f104961f1861eed400ddf87bced939973bb87fd655bce",
     "docs/src/user-guide/obs-desk.md": "8d67367320d4dfa16475a967a7129c8c7b4ff957b84d9aeb777bf5175e2effcc",
-    "scripts/generated-version-map.sh": "6a310fce8b0807062342dad69610755b7a49be815a5a33721df292d3a63ba2d4"
+    "scripts/generated-version-map.sh": "65c89d8839030d5471ec3669bab08cb2f468bc18864688cb143d332192754c7d"
   },
   "topic": {
     "guide": {

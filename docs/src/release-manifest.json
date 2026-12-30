@@ -1,28 +1,16 @@
 {
-  "edge": {
-    "coreRef": "main",
-    "docsPath": "/edge/",
-    "imageTag": "edge"
-  },
-  "latestStable": "v26.4.1",
-  "releases": {
+  "archivedCoreReleases": {
     "v26.1.0": {
       "coreVersion": "v0.10.0",
-      "installerPath": "install.sh",
-      "releasedAt": "2026-04-14",
-      "selfhostRef": "v26.1.0"
+      "releasedAt": "2026-04-14"
     },
     "v26.2.0": {
       "coreVersion": "v0.10.1",
-      "installerPath": "install.sh",
-      "releasedAt": "2026-04-19",
-      "selfhostRef": "v26.2.0"
+      "releasedAt": "2026-04-19"
     },
     "v26.2.1": {
       "coreVersion": "v0.10.2",
-      "installerPath": "install.sh",
-      "releasedAt": "2026-04-26",
-      "selfhostRef": "v26.2.1"
+      "releasedAt": "2026-04-26"
     },
     "v26.2.2": {
       "api": {
@@ -34,8 +22,6 @@
       },
       "coreCommit": "6a9cad830913856ab8d08f2655683be5114f06e2",
       "coreVersion": "v0.11.0",
-      "docsStablePath": "/",
-      "docsVersionPath": "/v26.2.2/",
       "highlights": [
         {
           "area": "Add a reusable artifact library",
@@ -68,9 +54,7 @@
         "frontend": "ghcr.io/fluxomnia-systems/fluxomni-frontend:v0.11.0",
         "mediaNode": "ghcr.io/fluxomnia-systems/fluxomni-media-node:v0.11.0"
       },
-      "installerPath": "install.sh",
       "releasedAt": "2026-05-06",
-      "selfhostRef": "v26.2.2",
       "source": {
         "coreTag": "v0.11.0",
         "generatedFrom": "6a9cad830"
@@ -87,8 +71,6 @@
       },
       "coreCommit": "6c799101cc336b624832e18664be3ed404647b0c",
       "coreVersion": "v0.12.0",
-      "docsStablePath": "/",
-      "docsVersionPath": "/v26.2.3/",
       "highlights": [
         {
           "area": "Public GraphQL automation now uses Route and Artifacts vocabulary with a session-aware `@fluxomni/api-client` transport",
@@ -121,9 +103,7 @@
         "frontend": "ghcr.io/fluxomnia-systems/fluxomni-frontend:v0.12.0",
         "mediaNode": "ghcr.io/fluxomnia-systems/fluxomni-media-node:v0.12.0"
       },
-      "installerPath": "install.sh",
       "releasedAt": "2026-05-20",
-      "selfhostRef": "v26.2.3",
       "source": {
         "coreTag": "v0.12.0",
         "generatedFrom": "6c799101"
@@ -140,8 +120,6 @@
       },
       "coreCommit": "b4721f6972f1de02a477b98901e2ad89adde530d",
       "coreVersion": "v0.13.0",
-      "docsStablePath": "/",
-      "docsVersionPath": "/v26.2.4/",
       "highlights": [
         {
           "area": "Public GraphQL automation now uses Route and Artifacts vocabulary with a session-aware `@fluxomni/api-client` transport",
@@ -179,9 +157,7 @@
         "frontend": "ghcr.io/fluxomnia-systems/fluxomni-frontend:v0.13.0",
         "mediaNode": "ghcr.io/fluxomnia-systems/fluxomni-media-node:v0.13.0"
       },
-      "installerPath": "install.sh",
       "releasedAt": "2026-05-29",
-      "selfhostRef": "v26.2.4",
       "source": {
         "coreTag": "v0.13.0",
         "generatedFrom": "b4721f697"
@@ -198,8 +174,6 @@
       },
       "coreCommit": "688175a8e",
       "coreVersion": "v26.3.1",
-      "docsStablePath": "/",
-      "docsVersionPath": "/v26.3.1/",
       "highlights": [
         {
           "area": "Coordinated source-session contract upgrade",
@@ -237,15 +211,21 @@
         "frontend": "ghcr.io/fluxomnia-systems/fluxomni-frontend:v26.3.1",
         "mediaNode": "ghcr.io/fluxomnia-systems/fluxomni-media-node:v26.3.1"
       },
-      "installerPath": "install.sh",
       "releasedAt": "2026-09-14",
-      "selfhostRef": "v26.3.1",
       "source": {
         "coreTag": "v26.3.1",
         "generatedFrom": "688175a8e"
       },
       "summary": "Source-session contract upgrade, recoverable WebSocket connections, WebRTC program playback with route authorization, media-node compatibility versioning, hardened API boundaries, reliable live takeover, and atomic state persistence."
-    },
+    }
+  },
+  "edge": {
+    "coreRef": "main",
+    "docsPath": "/edge/",
+    "imageTag": "edge"
+  },
+  "latestStable": "v26.4.1",
+  "releases": {
     "v26.3.2": {
       "api": {
         "automationDocsPath": "/api/",
