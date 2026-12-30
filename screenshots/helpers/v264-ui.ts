@@ -22,6 +22,11 @@ export function v264VideoDir(): string {
 export async function captureStill(page: Page, name: string) {
   await page.waitForTimeout(300);
   await redactLabSecrets(page);
+  // scrollIntoView can also move the outer page, which cuts the top menu.
+  await page.evaluate(() => {
+    let node: Element | null = document.querySelector('header');
+    for (; node; node = node.parentElement) node.scrollTop = 0;
+  });
   await page.screenshot({
     path: resolve(V264_IMAGES_DIR, `${name}.jpg`),
     type: 'jpeg',

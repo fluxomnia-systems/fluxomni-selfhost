@@ -243,7 +243,7 @@ async function openWorkspaceFromRoutesLink(page: Page, routeId: string) {
 // ---------------------------------------------------------------------------
 
 test.describe('Create Route flow', () => {
-  test('step-by-step route creation', async ({ page }) => {
+  test('create-route-1-open.jpg, create-route-2-dialog.jpg, create-route-3-identity.jpg, create-route-4-connection.jpg, create-route-5-created.jpg — step-by-step route creation', async ({ page }) => {
     // Step 1: Navigate to routes list (empty or with existing routes)
     await page.goto('/routes');
     await waitForAppReady(page);
@@ -325,7 +325,7 @@ test.describe('Create Route flow', () => {
 // ---------------------------------------------------------------------------
 
 test.describe('Add Output flow', () => {
-  test('step-by-step output addition', async ({ page }) => {
+  test('add-output-1-workspace.jpg, add-output-2-dialog.jpg, add-output-3-connection.jpg, add-output-4-added.jpg — step-by-step output addition', async ({ page }) => {
     const baseURL = process.env.FLUXOMNI_URL ?? 'http://localhost';
     const api = await createAuthenticatedApi(baseURL);
 

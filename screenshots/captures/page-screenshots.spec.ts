@@ -339,7 +339,7 @@ test('login.jpg — Sign-in page', async ({ browser, baseURL }) => {
   }
 });
 
-test('routes-signal.jpg — Routes page', async ({ page }) => {
+test('routes-signal.jpg, signal-look.jpg — Routes page', async ({ page }) => {
   await page.goto('/routes');
   await waitForAppReady(page);
   // The small picture and the sound level of a live route need two measurements.

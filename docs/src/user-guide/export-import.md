@@ -6,9 +6,9 @@ Open **Settings**, then **Export / Import**. Use it to back up all routes and to
 
 ## Export route definitions
 
-Choose the export scope, then download or copy the generated JSON. Store exported files securely: route definitions can contain destination addresses and operational configuration.
+The **Export** tab shows all routes and settings as JSON. Select **Copy JSON** or **Download JSON**. Store exported files securely: route definitions can contain destination addresses and operational configuration.
 
-![The Export / Import settings section with the export scope and the route definitions as JSON](../images/user-guide/export-import.jpg)
+![The Export / Import settings section with all routes and settings as JSON](../images/user-guide/export-import.jpg)
 
 Use an export before changing many routes or when preparing a migration. The export contains route-definition data; it does not create accounts or restore passwords on import.
 

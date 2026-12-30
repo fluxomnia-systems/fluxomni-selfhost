@@ -2,7 +2,8 @@ import type { Reporter, TestCase, TestResult } from '@playwright/test/reporter';
 
 import { captureUnavailableReason } from './instance';
 
-const IMAGE_TITLE = /^([\w-]+\.(?:jpg|png|webm)) — /;
+/** A test title starts with the files it writes: "a.jpg, b.jpg — what they show". */
+const FILE_NAME = /[\w-]+\.(?:jpg|png|webm)/g;
 
 /**
  * Lists the images that this run did not replace. A skipped or failed capture
@@ -13,13 +14,13 @@ export default class KeptImagesReporter implements Reporter {
   private readonly kept: string[] = [];
 
   onTestEnd(test: TestCase, result: TestResult) {
-    const image = IMAGE_TITLE.exec(test.title)?.[1];
-    if (!image || result.status === 'passed') return;
+    if (result.status === 'passed') return;
+    const files = test.title.split(' — ')[0].match(FILE_NAME) ?? [];
     const reason =
       test.annotations.find((annotation) => annotation.type === 'skip')?.description ??
       result.error?.message?.split('\n')[0] ??
-      result.status;
-    this.kept.push(`  ${image}: ${reason}`);
+      (result.status === 'skipped' ? 'skipped after an earlier error' : result.status);
+    for (const file of files) this.kept.push(`  ${file}: ${reason}`);
   }
 
   onEnd() {

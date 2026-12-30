@@ -47,9 +47,10 @@ Regenerating images and videos requires a reachable Fluxomni instance. v26.4.0 s
 
 A skipped or failed capture leaves the old picture in the docs. At the end of each run the suite prints the list **Not captured. The docs keep the old file, if there is one**, with the reason for each image. Read this list before you commit. An image on it can still show an old release.
 
-Three images need more than a running stack:
+Some images need more than a running stack:
 
 - `login.jpg` needs an instance with named-user sign-in.
+- `v264/artifacts-slideshow.jpg` needs object storage. A default server install has it.
 - `v264/fleet-preparation.jpg` needs a media node with hard preparation limits. The host must use cgroup v2. See [Preparation limits](#preparation-limits).
 - `obs-desk.png` needs a running OBS. See [OBS Desk](#obs-desk).
 
@@ -89,7 +90,6 @@ npx playwright test v264-fleet --grep preparation
 On an instance without these limits the capture is skipped and the old picture stays.
 
 ## Callouts
-
 
 All captures draw callouts with `addCallout` from `helpers/pacing.ts`. A thin frame marks the target. The label stands outside the target, in the place that covers the least other content, and the arrow stops at the frame, so a callout does not cover a small block. Inside an open dialog the callout is drawn in the dialog.
 
