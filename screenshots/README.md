@@ -124,6 +124,16 @@ A scene list in `video/scenes/` has two kinds of scenes:
 
 In a capture, use `ClipRecorder` from `helpers/clip.ts`. `caption` moves the pointer to an element and saves the text. `skip` runs a long wait that the clip does not show. Record on an empty test instance, because the Routes page shows every route.
 
+### Check a docs video
+
+Run `make docs.lint.videos` from the repository root. It needs Python 3.10 or later and `ffprobe` from FFmpeg. The same check runs in `make docs.lint.ci`. It reads the published files without rebuilding them. Source clips, preview files and raw guided-flow recordings stay outside `docs/src/`.
+
+For each WebM in `docs/src/videos/`, keep one scene list in `screenshots/video/scenes/`. Set `output` to the video path and `poster` to the matching JPEG in `docs/src/images/`. Keep the same subdirectory and change `.webm` to `-poster.jpg`. The check requires 1920×1080 VP9 at 30 fps, `yuv420p`, a BT.709 color matrix, limited range and Opus audio. It also checks for a positive duration.
+
+The 26.4.0 changelog uses an older recording, `user-guide/v264-overview.webm` (720p VP8 at 25 fps). It has no scene list or poster. Only the original file at that path passes by SHA-256. A replacement must meet the current format.
+
+The builder normalizes audio to −22 LUFS. The metadata check does not decode the full audio track. Listen to the mix and review the picture, captions and timing before publishing.
+
 After a video is published, play it on the live docs page in Chrome. A local file can play with the software decoder and hide an error of the hardware decoder. The build writes BT.709 colors with the limited range, because hardware decoders can fail on other formats.
 
 Write captions as short, true statements about the release. Check each clip for real addresses and keys before you commit it.

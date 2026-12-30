@@ -10,6 +10,7 @@ on:
       - "Makefile"
       - "scripts/**"
       - "docs/**"
+      - "screenshots/video/scenes/**"
       - "portal/**"
       - ".markdownlint-cli2.yaml"
       - ".github/workflows/docs.yml"
@@ -21,6 +22,7 @@ on:
       - "Makefile"
       - "scripts/**"
       - "docs/**"
+      - "screenshots/video/scenes/**"
       - "portal/**"
       - ".markdownlint-cli2.yaml"
       - ".github/workflows/docs.yml"
@@ -65,8 +67,8 @@ jobs:
       - name: Install markdownlint
         run: npm install -g markdownlint-cli2
 
-      - name: Install ripgrep
-        run: sudo apt-get update && sudo apt-get install -y ripgrep
+      - name: Install ripgrep and ffprobe
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep ffmpeg
 
       - name: Run docs lint
         run: make docs.lint.ci
