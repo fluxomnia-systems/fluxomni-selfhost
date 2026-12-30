@@ -1,0 +1,22 @@
+{
+  "output": "docs/src/videos/user-guide/flow-overview.webm",
+  "poster": "docs/src/images/user-guide/flow-overview-poster.jpg",
+  "posterAt": 1,
+  "scenes": [
+    {
+      "card": { "title": "Create a route" },
+      "seconds": 1.1
+    },
+    { "clip": "flow-create" },
+    {
+      "card": { "title": "Connect a source" },
+      "seconds": 1.1
+    },
+    { "clip": "flow-connect" },
+    {
+      "card": { "title": "Add an output" },
+      "seconds": 1.1
+    },
+    { "clip": "flow-output" }
+  ]
+}

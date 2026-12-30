@@ -3,7 +3,7 @@ import type { Reporter, TestCase, TestResult } from '@playwright/test/reporter';
 import { captureUnavailableReason } from './instance';
 
 /** A test title starts with the files it writes: "a.jpg, b.jpg — what they show". */
-const FILE_NAME = /[\w-]+\.(?:jpg|png|webm)/g;
+const FILE_NAME = /[\w-]+\.(?:jpg|png|webm|mp4)/g;
 
 /**
  * Lists the images that this run did not replace. A skipped or failed capture

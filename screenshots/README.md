@@ -18,8 +18,9 @@ FLUXOMNI_URL=http://192.168.1.100 npm run capture
 # Capture against an auth-enabled instance
 FLUXOMNI_URL=http://192.168.1.100 FLUXOMNI_ADMIN_PASSWORD=secret npm run capture
 
-# Capture only the short landing/product overview video
+# Record the clips of the Routes video, then build the video
 FLUXOMNI_URL=http://192.168.1.100 FLUXOMNI_ADMIN_PASSWORD=secret npm run capture:overview
+npm run video -- flow-overview
 
 # Capture v26.4.0 operator surfaces (rundowns, playlist, library, fleet)
 FLUXOMNI_URL=http://192.168.1.100 FLUXOMNI_ADMIN_PASSWORD=secret npm run capture:v264
@@ -36,7 +37,8 @@ npm run capture:v264:headed
 | `FLUXOMNI_URL` | `http://localhost` | Base URL of the Fluxomni instance |
 | `FLUXOMNI_ADMIN_USER` | `admin` | Admin username for login |
 | `FLUXOMNI_ADMIN_PASSWORD` | _(empty)_ | Admin password, required when auth is enabled |
-| `FLUXOMNI_VIDEO_OUTPUT_DIR` | suite default | Optional directory for guided and v26.4.0 WebMs |
+| `FLUXOMNI_VIDEO_OUTPUT_DIR` | suite default | Optional directory for the guided-flow WebMs |
+| `FLUXOMNI_CAPTURE_BROWSER` | `chrome` | Browser channel for video clips. Chrome must be installed |
 | `FLUXOMNI_CAPTURE_MEDIA_NODE_CONTAINER` | _(empty)_ | Name of the local media node container. When set, the Signal outputs go live |
 | `FLUXOMNI_CAPTURE_OBS_PASSWORD` | _(empty)_ | Password of the OBS WebSocket server. Required for `obs-desk.png` |
 | `FLUXOMNI_CAPTURE_OBS_PORT` | `4455` | Port of the OBS WebSocket server on this machine |
@@ -91,7 +93,40 @@ On an instance without these limits the capture is skipped and the old picture s
 
 ## Callouts
 
-All captures draw callouts with `addCallout` from `helpers/pacing.ts`. A thin frame marks the target. The label stands outside the target, in the place that covers the least other content, and the arrow stops at the frame, so a callout does not cover a small block. Inside an open dialog the callout is drawn in the dialog.
+Pictures and the guided-flow recordings draw callouts with `addCallout` from `helpers/pacing.ts`. A thin frame marks the target. The label stands outside the target, in the place that covers the least other content, and the arrow stops at the frame, so a callout does not cover a small block. Inside an open dialog the callout is drawn in the dialog.
+
+## Docs videos
+
+Each video on the docs pages is made in two steps:
+
+1. A capture records clean 1920x1080 clips into `video/clips/`. The clips have the mouse pointer, but no labels. The captions and their times are saved beside each clip in a `.json` file. This step needs a running Fluxomni, FFmpeg and Chrome.
+2. `npm run video` adds section cards, captions and music, and writes the WebM and its poster into the docs. This step needs FFmpeg and [uv](https://docs.astral.sh/uv/), but no Fluxomni.
+
+| Video | Scene list | Clips come from |
+| --- | --- | --- |
+| `v2642-overview.webm` | `overview-26.4.2` | saved clips, no capture script |
+| `flow-overview.webm` | `flow-overview` | `captures/overview-flow.spec.ts` |
+| `rundowns.webm` | `rundowns` | `captures/v264-rundowns.spec.ts` |
+| `playlist-programming.webm` | `playlist-programming` | `captures/v264-playlist.spec.ts` |
+
+```bash
+npm run video -- flow-overview --preview   # 720p MP4 in video/preview/, not committed
+npm run video -- flow-overview             # WebM and poster in the docs
+npm run video -- rundowns playlist-programming
+```
+
+Look at the preview before you build the docs files. To change a caption, a card or the order, edit the scene list or the clip notes and build again. No new recording is needed.
+
+A scene list in `video/scenes/` has two kinds of scenes:
+
+- `card`: `title`, and optional `subtitle`, `badge` and `titleSize`. `seconds` is 1.1 when it is not set. Keep section cards at 1.1 to 1.4 seconds.
+- `clip`: the file name in `video/clips/`. `from` and `to` cut it. `captions` replace the captions from the clip notes. Their times are seconds of the uncut clip.
+
+In a capture, use `ClipRecorder` from `helpers/clip.ts`. `caption` moves the pointer to an element and saves the text. `skip` runs a long wait that the clip does not show. Record on an empty test instance, because the Routes page shows every route.
+
+Write captions as short, true statements about the release. Check each clip for real addresses and keys before you commit it.
+
+`music.py` makes the music from plain math, so it has no license limits. The card font is a subset of IBM Plex Sans under the SIL Open Font License, see `video/card-font-LICENSE.txt`. `video/camera.mp4` is a drawn demo camera.
 
 ## What the suite captures
 
@@ -140,13 +175,8 @@ Set `FLUXOMNI_VIDEO_OUTPUT_DIR` to place the recordings somewhere else:
 
 - `create-route.webm`
 - `add-output.webm`
-- `flow-overview.webm`
 
 The videos start from the loaded Routes page, then use mouse movement, short pauses, and delayed typing for readable pacing. Each flow asserts the important intermediate UI state is visible, then returns to the Routes page before ending.
-
-`docs/src/videos/user-guide/v2642-overview.webm` is edited by hand from screen recordings, with section cards, captions and music. No capture script writes it.
-
-`flow-overview.webm` is the landing-oriented overview. It creates an RTMP route through the UI, reads the generated publish URL, starts an FFmpeg publisher, waits for the route to become live, opens the HLS preview, adds a YouTube-style output, and saves the recorded browser interaction. The wait between the start of the publisher and the first picture is cut from the video.
 
 ### v26.4.0 operator surfaces
 
@@ -171,12 +201,12 @@ Stills are written to `docs/src/images/user-guide/v264/` when the UI can be driv
 - `fleet-preparation.jpg` — preparation CPU, memory, task, and queue figures
 - `fleet-enroll.jpg` — Add Node enrollment form, with secrets masked
 
-Short WebMs use the same callout pacing as the guided flows. Before the recording, the suite waits until the Library thumbnails are ready. This can take more than a minute. By default they are written where the user guide embeds them, `docs/src/videos/user-guide/`:
+The clips of the Rundowns and playlist videos are written to `video/clips/`. Before the recording, the suite waits until the Library thumbnails are ready. This can take some minutes.
 
-- `rundowns.webm` — create, save, and duplicate a rundown
-- `playlist-programming.webm` — timing, stinger, weekday schedule, and readiness
+- `rundowns.mp4` — create, save, and duplicate a rundown
+- `playlist-programming.mp4` — planned length, stinger, weekday schedule, and readiness
 
-Stills from this command are already under `docs/src/images/user-guide/v264/`. Leave `FLUXOMNI_VIDEO_OUTPUT_DIR` unset so the two WebMs land in `docs/src/videos/user-guide/` next to `flow-overview.webm`. If you set `FLUXOMNI_VIDEO_OUTPUT_DIR`, copy `rundowns.webm` and `playlist-programming.webm` into `docs/src/videos/user-guide/` before you commit. The user-guide pages embed those paths. Until the files exist, docs link check warns and continues; other missing images still fail the check.
+Build the videos from the clips as described in [Docs videos](#docs-videos). Until a video file exists, docs link check warns and continues; other missing images still fail the check.
 
 #### Not captured automatically
 

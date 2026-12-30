@@ -30,3 +30,6 @@ screenshots/capture-unavailable.json
 /build/
 /dist/
 /scripts/*.egg-info/
+
+# Previews of the docs videos
+screenshots/video/preview/

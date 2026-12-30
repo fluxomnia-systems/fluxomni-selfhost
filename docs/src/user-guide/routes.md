@@ -4,9 +4,9 @@ Each route in Fluxomni is a separate streaming pipeline. It has its own stream i
 
 ## Flow Overview
 
-This video shows how to create an RTMP route, copy its publish URL into an encoder, wait for it to become live, check the HLS preview, and add an output such as YouTube.
+This video shows how to create an RTMP route, copy its publish address and key into an encoder, wait for the stream, and add an output such as YouTube. It has captions on the picture and background music.
 
-<video controls muted playsinline width="100%">
+<video controls playsinline preload="metadata" width="100%" poster="../images/user-guide/flow-overview-poster.jpg">
   <source src="../videos/user-guide/flow-overview.webm" type="video/webm">
 </video>
 
@@ -239,9 +239,9 @@ Choose the **Playlist** or **Everything** view of the route page to manage file-
 
 ### Playlist programming
 
-This video chooses a stinger, sets a weekday schedule, and opens the readiness checklist.
+This video chooses a stinger, sets a weekday schedule, and opens the readiness checklist. It has captions on the picture and background music.
 
-<video controls muted playsinline width="100%">
+<video controls playsinline preload="metadata" width="100%" poster="../images/user-guide/playlist-programming-poster.jpg">
   <source src="../videos/user-guide/playlist-programming.webm" type="video/webm">
 </video>
 

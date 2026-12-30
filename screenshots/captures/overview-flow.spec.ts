@@ -1,28 +1,23 @@
 import type { ChildProcessWithoutNullStreams } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { createAuthenticatedApi } from '../helpers/auth';
 import { captureUnavailableReason, gateCapture, skipIfCaptureUnavailable } from '../helpers/instance';
-import { holdCallout } from '../helpers/pacing';
+import { ClipRecorder, openClipPage } from '../helpers/clip';
+import { smoothClick, smoothFill } from '../helpers/pacing';
 import {
-  startRtmpPublisher,
+  startCameraPublisher,
   stopPublisher,
   waitForPublishUrlFromApi,
   waitForRouteId,
   waitForRouteLive,
 } from '../helpers/publisher';
-import { closeRouteCreatedDialog, waitForAppReady, waitForMonitorPlaying } from '../helpers/readiness';
+import { closeRouteCreatedDialog, routeCreatedDialogShown, waitForAppReady, waitForMonitorPlaying } from '../helpers/readiness';
 import { cleanupSeededRoutes } from '../helpers/seed';
-import { saveRecordedVideo, startRecordingClock } from '../helpers/video';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-
-const VIDEOS_DIR = resolve(__dirname, '../../docs/src/videos/user-guide');
-const SEED_PREFIX = 'docs-overview-flow';
-const ROUTE_LABEL = `Live Overview ${SEED_PREFIX}`;
+// The viewer sees this name. The capture deletes routes with it.
+const ROUTE_LABEL = 'Harbor Live demo';
 const OUTPUT_LABEL = 'YouTube Live';
 
 test.describe('Overview video', () => {
@@ -34,7 +29,7 @@ test.describe('Overview video', () => {
     skipIfCaptureUnavailable();
     const api = await createAuthenticatedApi(process.env.FLUXOMNI_URL ?? 'http://localhost');
     try {
-      await cleanupSeededRoutes(api, SEED_PREFIX);
+      await cleanupSeededRoutes(api, ROUTE_LABEL);
     } finally {
       await api.dispose();
     }
@@ -44,142 +39,113 @@ test.describe('Overview video', () => {
     if (captureUnavailableReason()) return;
     const api = await createAuthenticatedApi(process.env.FLUXOMNI_URL ?? 'http://localhost');
     try {
-      await cleanupSeededRoutes(api, SEED_PREFIX);
+      await cleanupSeededRoutes(api, ROUTE_LABEL);
     } finally {
       await api.dispose();
     }
   });
 
-  test('flow-overview.webm — create route, publish RTMP, preview, add output', async ({
-    browser,
-  }) => {
-    await warmAppInBrowser(browser);
-    const { context, page } = await createRecordedPage(browser);
-    const seconds = startRecordingClock();
-    let start = 0;
-    let cut: { from: number; to: number } | undefined;
+  test('flow-create.mp4, flow-connect.mp4, flow-output.mp4 — clips of the Routes video', async () => {
+    const { page, close } = await openClipPage();
+    const clips: ClipRecorder[] = [];
+    const record = async (name: string) => {
+      const clip = await ClipRecorder.start(page, name);
+      clips.push(clip);
+      return clip;
+    };
     let publisher: ChildProcessWithoutNullStreams | undefined;
 
     try {
+      // Create a route.
       await page.goto('/routes');
       await waitForAppReady(page);
-      start = seconds();
-      await page.waitForTimeout(1200);
-
-      const newRouteButton = getCreateRouteButton(page);
-      await holdCallout(page, newRouteButton, 'Create a route', 'left', 900);
-      await smoothClick(page, newRouteButton);
+      const create = await record('flow-create');
+      await page.waitForTimeout(500);
+      await smoothClick(page, getCreateRouteButton(page));
 
       const dialog = page.locator('dialog[open]').last();
       await expect(dialog).toBeVisible({ timeout: 10_000 });
-
       const labelInput = page
         .getByTestId('add-input-modal:label-input')
         .or(dialog.getByLabel('Name'))
         .first();
       await smoothFill(page, labelInput, ROUTE_LABEL);
-      await holdCallout(page, dialog.getByText('Pull from URL').first(), 'RTMP, SRT, WebRTC or a pull', 'bottom', 1300);
-      await holdCallout(
-        page,
+      await create.caption(dialog.getByText('Pull from URL').first(), 'Choose how the video comes in');
+      await create.caption(
         dialog.getByText('Switch to a backup when the signal is lost').first(),
-        'A backup address from the start',
-        'bottom',
-        1300,
+        'Add a backup source from the start',
       );
-
-      const submitButton = getCreateRouteSubmit(dialog);
-      await holdCallout(page, submitButton, 'Create the route', 'left', 700);
-      await smoothClick(page, submitButton);
-      await closeRouteCreatedDialog(page, 2_500);
+      await smoothClick(page, getCreateRouteSubmit(dialog));
+      if (await routeCreatedDialogShown(page)) {
+        await create.caption(
+          page.getByTestId('route-connection-dialog').getByText('Publish address'),
+          'Copy the address and the key into your encoder',
+          3000,
+        );
+        await closeRouteCreatedDialog(page);
+      }
       await expect(dialog).toBeHidden({ timeout: 10_000 });
+      await create.save();
 
+      // Connect a source.
       const routeId = await waitForRouteId(ROUTE_LABEL);
-      const main = page.locator('main');
-      const routeName = main.getByRole('heading', { name: new RegExp(`^${ROUTE_LABEL.slice(0, 10)}`) }).first();
-      await holdCallout(page, routeName, 'The route waits for a source', 'bottom', 1100);
-      await smoothClick(page, routeName);
-      await page.waitForURL(new RegExp(`/routes/${routeId}`), { timeout: 10_000 });
-
+      await page.goto(`/routes/${routeId}`);
       await waitForAppReady(page);
       const publishUrl = await waitForPublishUrlFromApi(ROUTE_LABEL);
-      const primaryRow = main.getByText('Primary', { exact: true }).first();
-      await holdCallout(page, primaryRow, 'The publish address is here', 'right', 1300);
-
-      // The wait for the first picture is cut from the video.
-      const waitFrom = seconds();
-      publisher = startRtmpPublisher(publishUrl);
-      await waitForRouteLive(ROUTE_LABEL);
-      // A new stream has no HLS segments for some seconds. Load the page when they exist.
-      await page.waitForTimeout(8000);
-      for (let attempt = 0; attempt < 3; attempt += 1) {
-        await page.reload();
-        await waitForAppReady(page);
-        if (await monitorPlays(page, 12_000)) break;
-      }
-      cut = { from: waitFrom, to: seconds() };
-      const monitorPanel = page.locator('main video:visible, main canvas:visible').first();
-      await holdCallout(page, monitorPanel, 'The stream arrived', 'left', 1400);
-
-      const addOutputButton = page.getByRole('button', { name: /add output/i }).first();
-      await holdCallout(page, addOutputButton, 'Add destination', 'left', 800);
-      await smoothClick(page, addOutputButton);
-
-      const outputModal = page.getByRole('heading', {
-        name: /add.*output destination/i,
+      const main = page.locator('main');
+      const connect = await record('flow-connect');
+      await connect.caption(
+        main.getByText('Primary', { exact: true }).first(),
+        'The route waits for the stream',
+        2200,
+      );
+      await connect.skip(async () => {
+        publisher = startCameraPublisher(publishUrl);
+        await waitForRouteLive(ROUTE_LABEL);
+        // A new stream has no HLS segments for some seconds. Load the page when they exist.
+        await page.waitForTimeout(8000);
+        for (let attempt = 0; attempt < 3; attempt += 1) {
+          await page.reload();
+          await waitForAppReady(page);
+          if (await monitorPlays(page, 12_000)) break;
+        }
       });
+      await connect.caption(
+        page.locator('main video:visible, main canvas:visible').first(),
+        'The route is live when the stream arrives',
+        3200,
+      );
+      await connect.save();
+
+      // Add an output.
+      const output = await record('flow-output');
+      await page.waitForTimeout(400);
+      await smoothClick(page, page.getByRole('button', { name: /add output/i }).first());
+      const outputModal = page.getByRole('heading', { name: /add.*output destination/i });
       await expect(outputModal).toBeVisible({ timeout: 10_000 });
+      await output.caption(page.getByRole('button', { name: 'YouTube', exact: true }), 'Choose a platform');
       await smoothClick(page, page.getByRole('button', { name: 'YouTube', exact: true }));
       await smoothFill(page, page.getByLabel('Stream key'), 'demo-stream-key');
       await smoothFill(page, page.getByTestId('add-output-modal:label-input'), OUTPUT_LABEL);
-      await holdCallout(
-        page,
-        page.getByTestId('add-output-modal:confirm'),
-        'Send to YouTube',
-        'left',
-        700,
-      );
       await smoothClick(page, page.getByTestId('add-output-modal:confirm'));
       await expect(outputModal).toBeHidden({ timeout: 10_000 });
-      const outputRow = page.getByText(OUTPUT_LABEL).first();
-      await expect(outputRow).toBeVisible({ timeout: 10_000 });
-      await holdCallout(page, outputRow, 'One input, many outputs', 'left', 1400);
-      await showPlaylistWorkspace(page);
-      await page.waitForTimeout(1000);
+      await output.caption(page.getByText(OUTPUT_LABEL).first(), 'One source can feed many outputs');
+
+      const playlistView = page
+        .getByRole('group', { name: 'Show' })
+        .getByRole('button', { name: 'Playlist', exact: true });
+      await smoothClick(page, playlistView);
+      const playlist = page.locator('#playlist-panel');
+      await expect(playlist).toBeVisible({ timeout: 10_000 });
+      await output.caption(playlist.getByText(/playlist/i).first(), 'Each route can also play a playlist', 2800);
+      await output.save();
     } finally {
       stopPublisher(publisher);
-      await saveRecordedVideo(page, context, resolve(VIDEOS_DIR, 'flow-overview.webm'), {
-        trimStartSeconds: start,
-        cut,
-      });
+      for (const clip of clips) clip.dispose();
+      await close();
     }
   });
 });
-
-async function createRecordedPage(browser: Browser) {
-  const context = await browser.newContext({
-    baseURL: process.env.FLUXOMNI_URL ?? 'http://localhost',
-    storageState: resolve(__dirname, '../auth-state.json'),
-    viewport: { width: 1280, height: 720 },
-    recordVideo: {
-      dir: test.info().outputPath('videos'),
-      size: { width: 1280, height: 720 },
-    },
-  });
-  const page = await context.newPage();
-  return { context, page };
-}
-
-async function warmAppInBrowser(browser: Browser) {
-  const context = await browser.newContext({
-    baseURL: process.env.FLUXOMNI_URL ?? 'http://localhost',
-    storageState: resolve(__dirname, '../auth-state.json'),
-    viewport: { width: 1280, height: 720 },
-  });
-  const page = await context.newPage();
-  await page.goto('/routes');
-  await waitForAppReady(page);
-  await context.close();
-}
 
 function getCreateRouteButton(page: Page) {
   return page.getByRole('button', { name: /create route|new route/i }).first();
@@ -203,62 +169,4 @@ async function monitorPlays(page: Page, timeoutMs: number) {
     .evaluate((node) => (node as HTMLVideoElement).currentTime)
     .catch(() => 0);
   return time > 0.4;
-}
-
-async function showPlaylistWorkspace(page: Page) {
-  // The views of the route page are words in its header.
-  const playlistView = page
-    .getByRole('group', { name: 'Show' })
-    .getByRole('button', { name: 'Playlist', exact: true });
-  await expect(playlistView).toBeVisible({ timeout: 10_000 });
-  await holdCallout(page, playlistView, 'Views of the route page', 'bottom', 900);
-  await smoothClick(page, playlistView);
-  await page.waitForTimeout(700);
-  await scrollPlaylistWorkspace(page);
-}
-
-async function scrollPlaylistWorkspace(page: Page) {
-  const playlistSurface = page.locator('#playlist-panel');
-  await expect(playlistSurface).toBeVisible({ timeout: 10_000 });
-  await holdCallout(page, playlistSurface.getByText(/playlist/i).first(), 'Playlist queue', 'right', 900);
-
-  await page.mouse.move(960, 520, { steps: 24 });
-  for (const delta of [180, 220, 220, -120]) {
-    await page.mouse.wheel(0, delta);
-    await page.waitForTimeout(350);
-  }
-  await page.waitForTimeout(800);
-}
-
-async function bringIntoView(target: Locator) {
-  await target.first().scrollIntoViewIfNeeded({ timeout: 10_000 });
-}
-
-async function moveTo(page: Page, target: Locator) {
-  await bringIntoView(target);
-  const box = await target.first().boundingBox();
-  if (!box) return;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
-    steps: 24,
-  });
-}
-
-async function smoothClick(page: Page, target: Locator) {
-  await expect(target.first()).toBeVisible({ timeout: 10_000 });
-  await bringIntoView(target);
-  await moveTo(page, target);
-  await page.waitForTimeout(250);
-  await target.first().click();
-  await page.waitForTimeout(650);
-}
-
-async function smoothFill(page: Page, target: Locator, value: string) {
-  await expect(target.first()).toBeVisible({ timeout: 10_000 });
-  await bringIntoView(target);
-  await moveTo(page, target);
-  await page.waitForTimeout(200);
-  await target.first().click();
-  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A');
-  await page.keyboard.type(value, { delay: 30 });
-  await page.waitForTimeout(250);
 }

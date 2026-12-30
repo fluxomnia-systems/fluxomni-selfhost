@@ -1,0 +1,12 @@
+{
+  "output": "docs/src/videos/user-guide/rundowns.webm",
+  "poster": "docs/src/images/user-guide/rundowns-poster.jpg",
+  "posterAt": 1,
+  "scenes": [
+    {
+      "card": { "title": "Rundowns", "subtitle": "Save a program and use it again" },
+      "seconds": 1.4
+    },
+    { "clip": "rundowns" }
+  ]
+}
