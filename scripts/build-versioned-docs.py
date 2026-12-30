@@ -45,7 +45,7 @@ def build(source, output, url, ref):
     subprocess.run(["mdbook", "build", str(source), "-d", str(output)], env=env, check=True)
 
 
-def add_navigation(site, books, latest):
+def add_navigation(site, books, latest, catalog):
     # Index each book before walking it so the root book cannot absorb nested versions.
     pages = {
         slug: {
@@ -80,6 +80,9 @@ def add_navigation(site, books, latest):
             if chapter.as_posix() == "getting-started/quick-start.html":
                 version = slug or latest
                 note += f" To install the version shown here, set <code>FLUXOMNI_VERSION={version}</code> on the installer command."
+                if slug != "edge" and "archivedCoreReleases" in catalog:
+                    note += (" The Core records v26.1.0, v26.2.0–v26.2.4 and v26.3.1 in historical catalogs"
+                             " have no Self-Host installers. See <code>/edge/release-manifest.json</code> for current availability.")
             nav = (
                 '<nav aria-label="Documentation version" style="margin: 1em 0">'
                 'Docs version: ' + ' · '.join(links) + f'<p>{note}</p></nav>'
@@ -188,7 +191,7 @@ def main():
             source = stable if version == latest else snapshot(refs[version], work / version)
             build(source, site / version, base + version + "/", refs[version])
         build(ROOT / "docs", site / "edge", base + "edge/", None)
-        add_navigation(site, books, latest)
+        add_navigation(site, books, latest, manifest)
         write_redirects(site, versions, base)
         shutil.copytree(site, output, dirs_exist_ok=True)
 

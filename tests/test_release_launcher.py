@@ -126,13 +126,45 @@ def test_missing_installer_never_falls_back_to_main_or_changes_installation(laun
     assert f"{RAW}/main/install.sh" not in requests.read_text().splitlines()
 
 
+def sync_module():
+    spec = importlib.util.spec_from_file_location("release_sync", ROOT / "scripts/sync-release-from-fluxomni.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def test_alias_uses_the_same_historical_release_bundle(launch):
     routes, _, _, run = launch
-    routes[f"{RAW}/v0.13.0/install.sh"] = child_script()
-    result = run(values={"FLUXOMNI_VERSION": "v26.2.4"})
+    # Keep alias fallback coverage with a synthetic, installable bundle.
+    routes[f"{RAW}/main/scripts/generated-version-map.sh"] = sync_module().render_version_map({
+        "latestStable": "v99.1.1",
+        "releases": {"v99.1.1": {"coreVersion": "v0.99.0", "installerPath": "install.sh"}},
+    })
+    routes[f"{RAW}/v0.99.0/install.sh"] = child_script()
+    result = run(values={"FLUXOMNI_VERSION": "v99.1.1"})
     assert result.returncode == 0, result.stderr
-    assert json.loads(result.stdout)["ref"] == "v0.13.0"
-    assert json.loads(result.stdout)["version"] == "v0.13.0"
+    assert json.loads(result.stdout)["ref"] == "v0.99.0"
+    assert json.loads(result.stdout)["version"] == "v0.99.0"
+
+
+def test_core_history_keeps_image_aliases_but_refuses_installer_before_download(launch):
+    routes, destination, requests, run = launch
+    sync = sync_module()
+    existing = json.loads((ROOT / "docs/src/release-manifest.json").read_text())
+    merged = sync.merge_manifest(existing, {"latestStable": existing["latestStable"], "releases": {}})
+    version_map = sync.render_version_map(merged)
+    url = f"{RAW}/main/scripts/generated-version-map.sh"
+    routes[url] = version_map
+    for public, entry in merged["archivedCoreReleases"].items():
+        core = entry["coreVersion"]
+        for version, alias in {(public, core), (core, public)}:
+            lookup = subprocess.run(["bash", "-c", version_map + 'generated_public_release_alias "$1"', "_", version],
+                                    capture_output=True, text=True, check=True)
+            assert lookup.stdout.strip() == alias
+            result = run(values={"FLUXOMNI_VERSION": version})
+            assert result.returncode != 0 and "archived Core" in result.stderr
+    assert set(requests.read_text().splitlines()) == {url}
+    assert not destination.exists()
 
 
 def test_custom_asset_root_requires_current_installer_without_version_map(launch):
@@ -154,9 +186,7 @@ def test_help_needs_no_network_and_legacy_release_rejects_new_enrollment_before_
 
 
 def test_release_sync_preserves_old_installer_paths_and_new_releases_use_current_path():
-    spec = importlib.util.spec_from_file_location("release_sync", ROOT / "scripts/sync-release-from-fluxomni.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = sync_module()
     existing = json.loads((ROOT / "docs/src/release-manifest.json").read_text())
     merged = module.merge_manifest(existing, {"latestStable": "v26.4.0", "releases": {
         "v26.3.2": {"coreVersion": "v26.3.2"}, "v26.4.0": {"coreVersion": "v26.4.0"}}})

@@ -299,6 +299,8 @@ Release Sync refuses to open the docs and version-map PR until the public stable
 
 [[scripts/check-release-publication.py]] checks published tags separately from raw asset HTTP status. A declared historical installer path or bundle ref determines which asset to check; it does not exempt the stable tag.
 
+The seven historical Core records (v26.1.0, v26.2.0–v26.2.4 and v26.3.1) have no published Self-Host tag or bundle. Release Sync moves only this exact historical block into `archivedCoreReleases`. These entries preserve upstream metadata as recorded, including historical identifiers that may differ from peeled commits. They define image aliases only. They cannot select an installer or become latest Stable. Missing tags, broken downloads and new releases never trigger archiving. Every entry in `releases` still requires its own published tag and installer.
+
 ## Public release selection tests
 
 Launcher tests verify stable and edge selection, saved versions, explicit overrides, argument and exit propagation, missing-bundle safety and generated release paths.

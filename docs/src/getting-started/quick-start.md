@@ -61,7 +61,7 @@ FLUXOMNI_VERSION=edge \
   bash
 ```
 
-To pin a stable release, set `FLUXOMNI_VERSION=v26.4.1` or another public `vYY.Q.N` tag. The versioned URL `https://install.fluxomni.io/v26.4.1` also pins that release. Older public aliases pass the mapped core image tag to historical installers. The `v26.3.2` pin still selects that release's corrected installer bundle.
+To pin a stable release, set `FLUXOMNI_VERSION=v26.4.1` or another public `vYY.Q.N` tag. The versioned URL `https://install.fluxomni.io/v26.4.1` also pins that release. The historical Core versions v26.1.0, v26.2.0–v26.2.4 and v26.3.1 have no published Self-Host installers. To recover those installations, use the original saved images and matching cold backup. The `v26.3.2` pin still selects that release's corrected installer bundle.
 
 Use `FLUXOMNI_SELFHOST_REF` only when the config files must come from a different ref.
 

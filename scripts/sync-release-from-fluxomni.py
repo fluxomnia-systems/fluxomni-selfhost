@@ -69,9 +69,28 @@ def require_paths(fluxomni_root: Path) -> None:
         raise SystemExit("Missing required upstream release sources:\n" + "\n".join(f"- {item}" for item in missing))
 
 
+# One-time split of the exact historical block in the v26.4.1 and v26.4.2
+# catalogs. Never infer archive status from a failed lookup or a missing tag.
+CORE_HISTORY = ("v26.1.0", "v26.2.0", "v26.2.1", "v26.2.2", "v26.2.3", "v26.2.4", "v26.3.1")
+HISTORY_SHA256 = "65a64ea0b56580215177f356d080c0bbe13c87c214cf9e53792a27acc53c57f6"
+
+
 def merge_manifest(existing: dict[str, Any] | None, incoming: dict[str, Any]) -> dict[str, Any]:
     releases = dict((existing or {}).get("releases", {}))
     incoming_releases = incoming.get("releases", {})
+    archive = (existing or {}).get("archivedCoreReleases", {})
+    if not archive and any(key in releases for key in CORE_HISTORY):
+        history = {key: releases.get(key) for key in CORE_HISTORY}
+        if hashlib.sha256(json.dumps(history, sort_keys=True).encode()).hexdigest() != HISTORY_SHA256:
+            raise ValueError("Unexpected historical release records; review their provenance")
+        archive = {}
+        for key in CORE_HISTORY:
+            record = dict(releases.pop(key))
+            for field in ("selfhostRef", "installerPath", "docsStablePath", "docsVersionPath"):
+                record.pop(field, None)
+            archive[key] = record
+    if "archivedCoreReleases" in incoming or archive.keys() & (releases.keys() | incoming_releases.keys()):
+        raise ValueError("A Core archive cannot also be a Self-Host release")
     # Canonical quarterly public identities replace the old date-style keys;
     # retained core tags remain the rollback boundary for released artifacts.
     if any(re.fullmatch(r"v\d{2}\.[1-4]\.\d+", key) for key in incoming_releases):
@@ -89,6 +108,7 @@ def merge_manifest(existing: dict[str, Any] | None, incoming: dict[str, Any]) ->
             release.setdefault("installerBundleRef", bundle_ref)
         releases[version] = release
     return {
+        **({"archivedCoreReleases": archive} if archive else {}),
         "schemaVersion": incoming.get("schemaVersion", 1),
         "latestStable": incoming["latestStable"],
         "releases": dict(sorted(releases.items())),
@@ -136,7 +156,9 @@ def render_version_map(manifest: dict[str, Any]) -> str:
         "generated_public_release_alias() {",
         '  case "$1" in',
     ]
-    for public_version, release in sorted(manifest["releases"].items()):
+    archive = manifest.get("archivedCoreReleases", {})
+    aliases = {**archive, **manifest["releases"]}
+    for public_version, release in sorted(aliases.items()):
         core = release["coreVersion"]
         lines.extend(
             [
@@ -146,7 +168,7 @@ def render_version_map(manifest: dict[str, Any]) -> str:
             ]
         )
     seen_core: set[str] = set()
-    for public_version, release in sorted(manifest["releases"].items()):
+    for public_version, release in sorted(aliases.items()):
         core = release["coreVersion"]
         if core in seen_core:
             continue
@@ -166,6 +188,11 @@ def render_version_map(manifest: dict[str, Any]) -> str:
             raise ValueError(f"Unsupported installer path: {path}")
         paths.setdefault(path, set()).update({version, release["coreVersion"], release.get("installerBundleRef", release.get("selfhostRef", version))})
     lines.extend(["", "generated_installer_path() {", '  case "$1" in'])
+    if archive:
+        archived = set(archive) | {entry["coreVersion"] for entry in archive.values()}
+        lines.extend([f"    {'|'.join(sorted(archived))})",
+                      "      echo 'Error: archived Core release has no Self-Host installer.' >&2",
+                      "      return 1", "      ;;"])
     for path, refs in sorted(paths.items()):
         lines.extend([f"    {'|'.join(sorted(refs))})", f"      printf '%s\\n' '{path}'", "      ;;"])
     lines.extend(["    *)", "      printf '%s\\n' 'scripts/install-runtime.sh'", "      ;;", "  esac", "}", ""])
