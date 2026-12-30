@@ -2,7 +2,7 @@ Help me set up or troubleshoot Fluxomni. Ask what I want to achieve,
 whether this is a new installation, and which version I use if unknown.
 
 Start at https://docs.fluxomni.io/ for a new stable installation.
-For an existing release use its version path, such as /v26.4.1/.
+For an existing release use its version path, such as /v26.4.2/.
 Use /edge/ only if I choose Edge. Read llms.txt under that path and
 follow the relevant task links. If the index is missing, use the same
 version's guides. Tell me if you cannot access matching documentation.

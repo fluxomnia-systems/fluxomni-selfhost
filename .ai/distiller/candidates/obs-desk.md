@@ -1,10 +1,10 @@
 {
   "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
-  "scope": "edge documentation only; OBS runtime contracts unavailable in self-host",
+  "scope": "Self-Host OBS Desk guide for 26.4.2, verify the local OBS setup before use",
   "sources": {
-    "docs/src/release-manifest.json": "9cbcbfe95b81b440ec9f104961f1861eed400ddf87bced939973bb87fd655bce",
-    "docs/src/user-guide/obs-desk.md": "8d67367320d4dfa16475a967a7129c8c7b4ff957b84d9aeb777bf5175e2effcc",
-    "scripts/generated-version-map.sh": "65c89d8839030d5471ec3669bab08cb2f468bc18864688cb143d332192754c7d"
+    "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
+    "docs/src/user-guide/obs-desk.md": "c1e4de7f3d0c149cd662f4fd362d3ac3261aa2ef1be5871be42d6acb1b350142",
+    "scripts/generated-version-map.sh": "03ec8709adccee4c439d16cb88064b41976483a24bac22afda368876afbea543"
   },
   "topic": {
     "guide": {
@@ -15,7 +15,7 @@
       "Recovery": "Check the dock URL and local connection. Prepare again after a manual preview change.",
       "Verify": "Confirm Program returns to the presenter and check the mixer."
     },
-    "scope": "edge documentation only; OBS runtime contracts unavailable in self-host",
+    "scope": "Self-Host OBS Desk guide for 26.4.2, verify the local OBS setup before use",
     "sections": [
       {
         "heading": "## Add the dock to OBS",
@@ -39,9 +39,9 @@
       "docs/src/release-manifest.json",
       "scripts/generated-version-map.sh"
     ],
-    "version": "v26.4.1"
+    "version": "v26.4.2"
   },
-  "version": "v26.4.1"
+  "version": "v26.4.2"
 }
 
 - **Purpose** — Rehearse a cue in OBS Desk
@@ -55,7 +55,7 @@ Source: docs/src/user-guide/obs-desk.md
 
 ## Add the dock to OBS
 
-On current Edge builds, sign in to Fluxomni and open **Settings → Connected apps**. In the **OBS Desk** card, select **Copy** to copy the dock URL. **Open OBS Desk** opens the same URL in a browser tab; it does not add the dock to OBS.
+In 26.4.2, sign in to Fluxomni and open **Settings → Connected apps**. In the **OBS Desk** card, select **Copy** to copy the dock URL. **Open OBS Desk** opens the same URL in a browser tab; it does not add the dock to OBS.
 
 If your build supports OBS Desk but does not show the card, add `/obs-desk` to your Fluxomni web address, for example `https://stream.example.com/obs-desk`. Use HTTPS for a remote server. If Fluxomni runs on the OBS computer, you can also use HTTP on `localhost` or `127.0.0.1` with the frontend port.
 

@@ -1,6 +1,6 @@
 # agent-access
 
-Release reference: v26.4.1
+Release reference: v26.4.2
 
 Scope: checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
 

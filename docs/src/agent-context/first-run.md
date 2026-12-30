@@ -1,6 +1,6 @@
 # first-run
 
-Release reference: v26.4.1
+Release reference: v26.4.2
 
 Scope: latest stable launcher; installer default verified locally
 
@@ -41,11 +41,11 @@ For a new install, the launcher asks for a mode on a terminal. To skip the promp
 - **Server** — Run as root on Linux. Unattended root installs, including cloud-init, use this mode. The launcher creates a `fluxomni` system account without a login shell or home directory. It owns the new data directories under `/opt/fluxomni`. Root owns the Compose files and private configuration. The installer gives the account no sudo or Docker group access.
 - **Personal** — Run as your regular user. Unattended installs by a regular user use this mode. Setup uses `~/fluxomni` and creates no account.
 
-The edge installer runs all Compose services under the selected account’s numeric user and group. Docker and host setup still need elevated access. The optional Watchtower profile has access to the Docker socket and is off by default. The default release channel is `latest`.
+The v26.4.2 installer runs all Compose services under the selected account’s numeric user and group. Docker and host setup still need elevated access. The optional Watchtower profile has access to the Docker socket and is off by default. The default release channel is `latest`.
 
 For a full install, Docker runs a temporary root helper for each project volume. It has no network or Docker socket and mounts only that volume. It assigns empty root-owned volumes to the runtime user and refuses to take over populated volumes owned by another user. Docker removes the helper when it exits. Docker Desktop can prepare volumes inside its VM, but preparation limits require a supported Linux host.
 
-Before switching to Edge or updating Edge, [take a cold backup](../getting-started/quick-start.md#edge-builds-change-the-database). For a root-owned v26.4.1 server, follow the [cold migration procedure](../getting-started/capacity-upgrades.md#cold-migration-from-a-root-owned-v2641-server).
+For an existing v26.4.1 installation, [follow the 26.4.2 upgrade guide](../getting-started/upgrade-26.4.2.md). Before switching to Edge or updating Edge, [take a cold backup](../getting-started/quick-start.md#edge-builds-change-the-database). For a root-owned v26.4.1 server, follow the [cold migration procedure](../getting-started/capacity-upgrades.md#cold-migration-from-a-root-owned-v2641-server).
 
 The launcher saves the mode in `.install-mode`. Repeat the command as the same user. Existing installations without a marker keep their path and ownership. If you have multiple installations or use a custom path, set `FLUXOMNI_DIR`. Changing modes requires a separate migration.
 
@@ -54,7 +54,7 @@ The web UI is included in the default install. The public launcher selects the s
 
 Source: docs/src/getting-started/quick-start.md
 
-Stable v26.4.1 and older builds use the [private first-login procedure](../getting-started/first-stream.md#create-the-first-operator-account). Keep access restricted. Edge changes over time. On a new full install the current installer checks the pulled control-plane image for offline password setup. If the installer cannot recognize the command list, it stops before startup.
+Version 26.4.1 and older builds use the [private first-login procedure](../getting-started/first-stream.md#create-the-first-operator-account). Keep access restricted. On a new full install the current installer checks the pulled control-plane image for offline password setup. If the installer cannot recognize the command list, it stops before startup.
 
 Source: docs/src/getting-started/quick-start.md
 
@@ -74,9 +74,9 @@ Source: docs/src/getting-started/first-stream.md
 
 If the [installer created the first Admin](../getting-started/quick-start.md#first-admin-on-supported-builds), sign in as `admin` with the password you supplied. Verify that a private browser window requires sign-in before opening access over HTTPS. For browser OIDC, use your configured issuer.
 
-On Stable v26.4.1 and older builds with local sign-in, an **Open shell** gives anyone who can reach the UI Admin access. Keep the UI and API private. If you already see a sign-in screen, use your existing account. Otherwise:
+On v26.4.1 and older builds with local sign-in, an **Open shell** gives anyone who can reach the UI Admin access. Keep the UI and API private. If you already see a sign-in screen, use your existing account. Otherwise:
 
-1. Open **Settings → Users**. On a narrow Edge screen, tap **Menu**, open **Settings**, then tap the current section title (**Switch section**) and choose **Users**.
+1. Open **Settings → Users**. On a narrow screen, tap **Menu**, open **Settings**, then tap the current section title (**Switch section**) and choose **Users**.
 2. Enter a username, optional display name, and a strong password.
 3. Select **Create user**.
 

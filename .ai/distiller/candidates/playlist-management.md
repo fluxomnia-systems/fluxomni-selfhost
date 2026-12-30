@@ -2,13 +2,13 @@
   "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
-    "docs/src/api/schema.graphql": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1",
-    "docs/src/api/workflows.md": "5425f2f79d52f287f15de53aae5b39786991d927ba536b7978e08a0b5677371b",
-    "docs/src/release-manifest.json": "9cbcbfe95b81b440ec9f104961f1861eed400ddf87bced939973bb87fd655bce",
-    "docs/src/user-guide/artifacts.md": "c6145a2b7032b273d1b62bcc3b78edafdb7b4155512ba4a4cf8d2be897b29e39",
-    "docs/src/user-guide/routes.md": "d54dcfdc1f32ac3ef1a21d5d1a596f5bed7924ebc54cb9c1a58c476723e422de",
+    "docs/src/api/schema.graphql": "6979d8eb1f3a8c907393d0815b8312418f63b3d58655a058afafd0bc81b854c8",
+    "docs/src/api/workflows.md": "6f5f61ed0cff1b64db33ae6d8b99dfa26aad90030baa113f1759fdc549b25c67",
+    "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
+    "docs/src/user-guide/artifacts.md": "56382e2381f6ccb87f5ecdcc7c9e6652b09fcab0eb355d20170f4f1a33c4beec",
+    "docs/src/user-guide/routes.md": "5db18e31c424e352be0624103755449603dbebf32c5c08ac4d0e45b4de353534",
     "docs/src/user-guide/rundowns.md": "b8b072222316bb273e59ca3f12adb8bafdb1734383e27f2d904b2ac4c6e0cba3",
-    "scripts/generated-version-map.sh": "65c89d8839030d5471ec3669bab08cb2f468bc18864688cb143d332192754c7d"
+    "scripts/generated-version-map.sh": "03ec8709adccee4c439d16cb88064b41976483a24bac22afda368876afbea543"
   },
   "topic": {
     "contractFields": [
@@ -61,9 +61,9 @@
       "docs/src/release-manifest.json",
       "scripts/generated-version-map.sh"
     ],
-    "version": "v26.4.1"
+    "version": "v26.4.2"
   },
-  "version": "v26.4.1"
+  "version": "v26.4.2"
 }
 
 - **Purpose** — Prepare a playlist for playout
@@ -77,7 +77,7 @@ Source: docs/src/user-guide/routes.md
 
 ### Playlist
 
-In the 26.4.2 preview, the playlist header no longer shows **LIVE**. The active row and playback controls show what’s playing. Check the route header for delivery status. **Running** means the route carries media with no live outputs. **LIVE** means at least one output is live.
+In 26.4.2, the playlist header no longer shows **LIVE**. The active row and playback controls show what’s playing. Check the route header for delivery status. **Running** means the route carries media with no live outputs. **LIVE** means at least one output is live.
 
 Choose the **Playlist** or **Everything** view of the route page to manage file-based playout:
 
@@ -90,11 +90,11 @@ Source: docs/src/user-guide/routes.md
 
 ### Playlist programming
 
-In the 26.4.2 preview, **Planned program** and the schedule control appear above the queue. On earlier builds, open **Playlist settings**. Each row can show its duration and offset. A looping playlist has no finite total. If media is unavailable, the total is unknown.
+In 26.4.2, **Planned program** and the schedule control appear above the queue. On earlier builds, open **Playlist settings**. Each row can show its duration and offset. A looping playlist has no finite total. If media is unavailable, the total is unknown.
 
 1. Select **Schedule** to set a start or **Edit** to change one. On phones the form opens inline above the queue.
 2. Under **Repeat**, choose **Once**, **Every day** or **Selected weekdays**. Set the date or days as needed, then check the time and time zone. Confirm replacement if you switch between a one-time and a recurring start.
-3. Select **Schedule** or **Save changes**. Check the start shown above the queue. In the preview, recurring schedules reopen with their saved repeat setting, days, time and time zone. A one-time start uses the browser’s time zone in both the summary and the reopened form, even if you canceled an edit in another zone. You can pause or resume a recurring schedule here.
+3. Select **Schedule** or **Save changes**. Check the start shown above the queue. In 26.4.2, recurring schedules reopen with their saved repeat setting, days, time and time zone. A one-time start uses the browser’s time zone in both the summary and the reopened form, even if you canceled an edit in another zone. You can pause or resume a recurring schedule here.
 
 In Signal and Classic, the **Playlist actions** menu stays within reach while its button is visible. The menu closes if you scroll the button out of view or behind sticky controls. With the menu open, press **Tab** to reach the first available action or **Escape** to return focus to the visible button.
 
@@ -181,7 +181,7 @@ never confirmed. Report the route ID, epochs and readiness message for
 the ledger. Before planned restarts, disable routes and wait for reservations
 to clear while the node is still connected.
 
-On Edge builds that expose execution holds, add these fields inside
+In 26.4.2, add these execution hold fields inside
 `readiness` after checking the running schema. Older releases can use the
 query above.
 

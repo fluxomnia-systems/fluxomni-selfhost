@@ -75,7 +75,7 @@ never confirmed. Report the route ID, epochs and readiness message for
 the ledger. Before planned restarts, disable routes and wait for reservations
 to clear while the node is still connected.
 
-On Edge builds that expose execution holds, add these fields inside
+In 26.4.2, add these execution hold fields inside
 `readiness` after checking the running schema. Older releases can use the
 query above.
 

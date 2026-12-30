@@ -224,7 +224,7 @@
     "docsPath": "/edge/",
     "imageTag": "edge"
   },
-  "latestStable": "v26.4.1",
+  "latestStable": "v26.4.2",
   "releases": {
     "v26.3.2": {
       "api": {
@@ -389,6 +389,64 @@
         "generatedFrom": "ba712c49"
       },
       "summary": "The Artifacts page gains a Sources view where Admins and Operators register a Google Drive folder with the Public access or Service account connection. \"Check now\" runs one bounded scan that lists the folder's direct children, keeps videos only, and queues downloads only for files the library does not have yet \u2014..."
+    },
+    "v26.4.2": {
+      "api": {
+        "automationDocsPath": "/api/",
+        "contract": "stable",
+        "schemaPath": "api/schema.graphql",
+        "schemaSha256": "6979d8eb1f3a8c907393d0815b8312418f63b3d58655a058afafd0bc81b854c8",
+        "typescriptClient": "@fluxomni/api-client@26.4.2"
+      },
+      "coreCommit": "f7ab872a6eb06a1b873a30687fafaa558c1b4538",
+      "coreVersion": "v26.4.2",
+      "docsStablePath": "/",
+      "docsVersionPath": "/v26.4.2/",
+      "highlights": [
+        {
+          "area": "New \u00b7 Follow a route from source to destination in Signal",
+          "description": "Signal opens by default unless this browser saved another choice. On desktop and phone, use the top menu to switch pages. Filter Routes by their counts, choose compact or expanded lanes, and open a route by selecting its name or lane. Lines show the active source, backup use and failed deliveries.",
+          "title": "New \u00b7 Follow a route from source to destination in Signal"
+        },
+        {
+          "area": "New \u00b7 Send one Program to several receiving routes",
+          "description": "For each receiver, add an output and choose \u201cAnother route\u201d. Select the target first. Backup leaves a healthy primary on air. Choosing Primary moves the existing primary to backup until you remove the link. Each receiver accepts one forwarding input and cannot forward again.",
+          "title": "New \u00b7 Send one Program to several receiving routes"
+        },
+        {
+          "area": "New \u00b7 Prepare clips in OBS Preview before taking them live",
+          "description": "In Settings \u2192 Connected apps, copy the /obs-desk dock URL. Use a named Fluxomni account over HTTPS or localhost. You can find setup before signing in. The dock replaces the standalone executable. In Studio Mode, select Prepare and check Preview before you take a clip live. Start and stop streaming manually in OBS.",
+          "title": "New \u00b7 Prepare clips in OBS Preview before taking them live"
+        },
+        {
+          "area": "New \u00b7 Approve AI clients on your installation",
+          "description": "Connect is optional. Invited users can sign in with Google or an email code. An administrator registers the installation at a public HTTPS address and verifies the Connect account. Each user approves access locally.",
+          "title": "New \u00b7 Approve AI clients on your installation"
+        },
+        {
+          "area": "New \u00b7 Keep prepared media playing during a control plane outage",
+          "description": "If the current source stops, the node can switch to an already approved live backup or file fallback while its assignment remains valid. The control plane resumes directing the route when it reconnects.",
+          "title": "New \u00b7 Keep prepared media playing during a control plane outage"
+        },
+        {
+          "area": "New \u00b7 Store Library originals in S3",
+          "description": "New uploads and completed imports can go to an access-controlled S3 bucket. Browsers and OBS Desk keep the same playback links. Nodes fetch originals through the authenticated control plane and verify cached copies before use. Artifacts shows Library storage usage.",
+          "title": "New \u00b7 Store Library originals in S3"
+        }
+      ],
+      "images": {
+        "controlPlane": "ghcr.io/fluxomnia-systems/fluxomni-control-plane:v26.4.2",
+        "frontend": "ghcr.io/fluxomnia-systems/fluxomni-frontend:v26.4.2",
+        "mediaNode": "ghcr.io/fluxomnia-systems/fluxomni-media-node:v26.4.2"
+      },
+      "installerPath": "scripts/install-runtime.sh",
+      "releasedAt": "2026-12-29",
+      "selfhostRef": "v26.4.2",
+      "source": {
+        "coreTag": "v26.4.2",
+        "generatedFrom": "f7ab872a"
+      },
+      "summary": "Signal opens by default unless this browser saved another choice. On desktop and phone, use the top menu to switch pages. Filter Routes by their counts, choose compact or expanded lanes, and open a route by selecting its name or lane. Lines show the active source, backup use and failed deliveries."
     }
   },
   "schemaVersion": 1

@@ -69,17 +69,17 @@ PY
 # @lat: [[installation#Public release selection tests]]
 def test_default_and_saved_latest_use_the_stable_installer_and_preserve_channel(launch):
     routes, destination, _, run = launch
-    routes[f"{RAW}/v26.4.1/scripts/install-runtime.sh"] = child_script()
+    routes[f"{RAW}/v26.4.2/scripts/install-runtime.sh"] = child_script()
     first = run()
     assert first.returncode == 0, first.stderr
-    assert json.loads(first.stdout) == {"version": "latest", "ref": "v26.4.1", "args": []}
+    assert json.loads(first.stdout) == {"version": "latest", "ref": "v26.4.2", "args": []}
     destination.mkdir()
     (destination / ".env").write_text("FLUXOMNI_VERSION=latest\n")
-    routes[f"{RAW}/main/scripts/generated-version-map.sh"] = routes[f"{RAW}/main/scripts/generated-version-map.sh"].replace("'v26.4.1'", "'v26.4.2'", 1)
-    routes[f"{RAW}/v26.4.2/scripts/install-runtime.sh"] = child_script()
+    routes[f"{RAW}/main/scripts/generated-version-map.sh"] = routes[f"{RAW}/main/scripts/generated-version-map.sh"].replace("'v26.4.2'", "'v26.4.3'", 1)
+    routes[f"{RAW}/v26.4.3/scripts/install-runtime.sh"] = child_script()
     rerun = run()
     assert rerun.returncode == 0, rerun.stderr
-    assert json.loads(rerun.stdout)["ref"] == "v26.4.2"
+    assert json.loads(rerun.stdout)["ref"] == "v26.4.3"
 
 
 @pytest.mark.parametrize("target", ["full", "media-node"])
@@ -415,7 +415,7 @@ printf '%s|%s' "${FLUXOMNI_CONTROL_PLANE_RPC_PORT:-unset}" "$*"
 ])
 def test_fresh_install_opens_the_control_port_only_with_the_option(launch, args, values, expected):
     routes, _, _, run = launch
-    routes[f"{RAW}/v26.4.1/scripts/install-runtime.sh"] = port_script()
+    routes[f"{RAW}/v26.4.2/scripts/install-runtime.sh"] = port_script()
     result = run(args, values)
     assert result.returncode == 0, result.stderr
     assert result.stdout.splitlines()[-1] == expected
@@ -446,7 +446,7 @@ def test_existing_install_changes_the_port_without_running_an_installer(launch, 
 def test_gpu_option_needs_a_value_and_a_release_that_supports_it(launch, args):
     routes, _, _, run = launch
     routes[f"{RAW}/v26.4.1/scripts/install-runtime.sh"] = "echo started\n"
-    result = run(args)
+    result = run(args, {"FLUXOMNI_VERSION": "v26.4.1"})
     assert result.returncode != 0
     assert "started" not in result.stdout
 
@@ -459,16 +459,24 @@ def test_gpu_option_needs_a_value_and_a_release_that_supports_it(launch, args):
 ])
 def test_invalid_external_nodes_requests_stop_before_an_installer_starts(launch, args, values):
     routes, _, _, run = launch
-    routes[f"{RAW}/v26.4.1/scripts/install-runtime.sh"] = port_script()
+    routes[f"{RAW}/v26.4.2/scripts/install-runtime.sh"] = port_script()
     result = run(args, values)
     assert result.returncode != 0
     assert "|" not in result.stdout
 
 
-def test_stable_rejects_unsupported_password_input_before_install(launch):
+def test_stable_forwards_offline_password_option(launch):
+    routes, _, _, run = launch
+    routes[f"{RAW}/v26.4.2/scripts/install-runtime.sh"] = child_script() + "# --admin-password-stdin\n"
+    result = run(["full", "--admin-password-stdin"])
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout) == {"version": "latest", "ref": "v26.4.2", "args": ["full", "--admin-password-stdin"]}
+
+
+def test_previous_release_rejects_unsupported_password_input_before_install(launch):
     routes, destination, _, run = launch
     routes[f"{RAW}/v26.4.1/scripts/install-runtime.sh"] = child_script()
-    result = run(["full", "--admin-password-stdin"])
+    result = run(["full", "--admin-password-stdin"], {"FLUXOMNI_VERSION": "v26.4.1"})
     assert result.returncode != 0 and "does not support offline password" in result.stderr
     assert not destination.exists()
 

@@ -26,11 +26,11 @@ curl -fsSL https://install.fluxomni.io | bash
 
 By default, the installer uses the newest stable release and installs Fluxomni on one server.
 
-Use `FLUXOMNI_VERSION=edge` only when you want the newest main-branch build. Use a canonical public tag like `v26.4.1` when you need a pinned stable release. Retained image tags require a separately reviewed recovery procedure when state has migrated.
+Use `FLUXOMNI_VERSION=edge` only when you want the newest main-branch build. Use a canonical public tag like `v26.4.2` when you need a pinned stable release. Retained image tags require a separately reviewed recovery procedure when state has migrated.
 
 To add a remote media server, open Fleet → Add Node on the control plane, generate a join command, and run that command on the remote host. See [Attach Another Media Node](getting-started/quick-start.md#attach-another-media-node).
 
-After installation, open `/routes` locally or over a private connection and follow [First Stream](getting-started/first-stream.md). If the installer created the Admin, sign in as `admin` with the password you supplied. For browser OIDC, use your issuer. On a new v26.4.1 installation with local sign-in, create the first Admin in **Settings → Users**. Verify sign-in before opening access.
+After installation, open `/routes` locally or over a private connection and follow [First Stream](getting-started/first-stream.md). If the installer created the Admin, sign in as `admin` with the password you supplied. For browser OIDC, use your issuer. Verify sign-in before opening access.
 
 Choose a guide for your task:
 
@@ -41,13 +41,13 @@ Choose a guide for your task:
 - **Use an AI agent** — [Review, set up and resolve issues](ai/overview.md)
 - **Automate an installation** — [API Automation](api/overview.md)
 
-## Coming in 26.4.2
+## New in 26.4.2
 
-**Preview only.** Stable remains v26.4.1. Read the [draft release notes](changelog.md#2642-preview-unreleased) for changes to Signal, route forwarding, OBS Desk, AI access, playlist playback and Library storage.
+Read the [release notes](changelog.md#v2642---29-december-2026) for changes to Signal, route forwarding, OBS Desk, AI access, playlist playback and Library storage.
 
-Moving from v26.4.1 changes the database one way. Use the [upgrade preview](getting-started/upgrade-26.4.2.md) to plan downtime and a cold restore. Wait for the release announcement before running the upgrade.
+Moving from v26.4.1 changes the database one way. Use the [upgrade guide](getting-started/upgrade-26.4.2.md) to plan downtime and a cold restore.
 
-The walkthrough below shows an earlier layout. The 26.4.2 preview includes these changes.
+The walkthrough below shows an earlier layout. 26.4.2 includes these changes.
 
 - a new design named **Signal**, the default look: a menu at the top, **System health**, color themes, and routes drawn as lines from the sources to every output. The **Signal look** switch brings the Classic look with the side menu back;
 - a short form for a new route with a backup checkbox and **Pull from URL**, and a route page with one **Sources** list;
@@ -61,9 +61,7 @@ The walkthrough below shows an earlier layout. The 26.4.2 preview includes these
   <source src="videos/user-guide/v2642-overview.webm" type="video/webm">
 </video>
 
-## New in 26.4.1
-
-Read the [release notes](changelog.md) and [upgrade guide](getting-started/upgrade-26.4.1.md) before updating an existing installation or custom API clients. 26.4.1 changes how a media node declares its capabilities and reachability, so upgrade the control plane and every node together. Pin `@fluxomni/api-client@26.4.1` when you automate this release. The [sizing guide](getting-started/sizing.md) uses measurements to explain the different costs of empty routes, live inputs, and multiple outputs.
+Pin `@fluxomni/api-client@26.4.2` for automation. See the [sizing guide](getting-started/sizing.md) for resource estimates.
 
 ## Documentation Sections
 

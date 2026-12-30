@@ -2,11 +2,11 @@
   "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "latest stable launcher; installer default verified locally",
   "sources": {
-    "docs/src/getting-started/first-stream.md": "33becb4e8a114193c268b73c67d09297c12117e3249739d08fe638f0081a33d3",
-    "docs/src/getting-started/quick-start.md": "d05abb96c42d37001f76f030db0c3011b1a4519abd1df7fdbf4fbd0e1fae2343",
-    "docs/src/release-manifest.json": "9cbcbfe95b81b440ec9f104961f1861eed400ddf87bced939973bb87fd655bce",
+    "docs/src/getting-started/first-stream.md": "9731d6a892a89142939d40d4ac9439ba3749b9f03d45ff4c53b0bc75386aae00",
+    "docs/src/getting-started/quick-start.md": "1c94db65c965cec4f2dec9b4193a021fd76eb3f96a5f3322d965d0cc7d39d1ea",
+    "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
     "install.sh": "9186f276eb858e008d9d6dd9f6753910b61f18347b64154059ec3bfe3f911606",
-    "scripts/generated-version-map.sh": "65c89d8839030d5471ec3669bab08cb2f468bc18864688cb143d332192754c7d"
+    "scripts/generated-version-map.sh": "03ec8709adccee4c439d16cb88064b41976483a24bac22afda368876afbea543"
   },
   "topic": {
     "guide": {
@@ -55,9 +55,9 @@
       "install.sh",
       "docs/src/getting-started/first-stream.md"
     ],
-    "version": "v26.4.1"
+    "version": "v26.4.2"
   },
-  "version": "v26.4.1"
+  "version": "v26.4.2"
 }
 
 - **Purpose** — Install a single-host stack
@@ -93,11 +93,11 @@ For a new install, the launcher asks for a mode on a terminal. To skip the promp
 - **Server** — Run as root on Linux. Unattended root installs, including cloud-init, use this mode. The launcher creates a `fluxomni` system account without a login shell or home directory. It owns the new data directories under `/opt/fluxomni`. Root owns the Compose files and private configuration. The installer gives the account no sudo or Docker group access.
 - **Personal** — Run as your regular user. Unattended installs by a regular user use this mode. Setup uses `~/fluxomni` and creates no account.
 
-The edge installer runs all Compose services under the selected account’s numeric user and group. Docker and host setup still need elevated access. The optional Watchtower profile has access to the Docker socket and is off by default. The default release channel is `latest`.
+The v26.4.2 installer runs all Compose services under the selected account’s numeric user and group. Docker and host setup still need elevated access. The optional Watchtower profile has access to the Docker socket and is off by default. The default release channel is `latest`.
 
 For a full install, Docker runs a temporary root helper for each project volume. It has no network or Docker socket and mounts only that volume. It assigns empty root-owned volumes to the runtime user and refuses to take over populated volumes owned by another user. Docker removes the helper when it exits. Docker Desktop can prepare volumes inside its VM, but preparation limits require a supported Linux host.
 
-Before switching to Edge or updating Edge, [take a cold backup](../getting-started/quick-start.md#edge-builds-change-the-database). For a root-owned v26.4.1 server, follow the [cold migration procedure](../getting-started/capacity-upgrades.md#cold-migration-from-a-root-owned-v2641-server).
+For an existing v26.4.1 installation, [follow the 26.4.2 upgrade guide](../getting-started/upgrade-26.4.2.md). Before switching to Edge or updating Edge, [take a cold backup](../getting-started/quick-start.md#edge-builds-change-the-database). For a root-owned v26.4.1 server, follow the [cold migration procedure](../getting-started/capacity-upgrades.md#cold-migration-from-a-root-owned-v2641-server).
 
 The launcher saves the mode in `.install-mode`. Repeat the command as the same user. Existing installations without a marker keep their path and ownership. If you have multiple installations or use a custom path, set `FLUXOMNI_DIR`. Changing modes requires a separate migration.
 
@@ -106,7 +106,7 @@ The web UI is included in the default install. The public launcher selects the s
 
 Source: docs/src/getting-started/quick-start.md
 
-Stable v26.4.1 and older builds use the [private first-login procedure](../getting-started/first-stream.md#create-the-first-operator-account). Keep access restricted. Edge changes over time. On a new full install the current installer checks the pulled control-plane image for offline password setup. If the installer cannot recognize the command list, it stops before startup.
+Version 26.4.1 and older builds use the [private first-login procedure](../getting-started/first-stream.md#create-the-first-operator-account). Keep access restricted. On a new full install the current installer checks the pulled control-plane image for offline password setup. If the installer cannot recognize the command list, it stops before startup.
 
 Source: docs/src/getting-started/quick-start.md
 
@@ -126,9 +126,9 @@ Source: docs/src/getting-started/first-stream.md
 
 If the [installer created the first Admin](../getting-started/quick-start.md#first-admin-on-supported-builds), sign in as `admin` with the password you supplied. Verify that a private browser window requires sign-in before opening access over HTTPS. For browser OIDC, use your configured issuer.
 
-On Stable v26.4.1 and older builds with local sign-in, an **Open shell** gives anyone who can reach the UI Admin access. Keep the UI and API private. If you already see a sign-in screen, use your existing account. Otherwise:
+On v26.4.1 and older builds with local sign-in, an **Open shell** gives anyone who can reach the UI Admin access. Keep the UI and API private. If you already see a sign-in screen, use your existing account. Otherwise:
 
-1. Open **Settings → Users**. On a narrow Edge screen, tap **Menu**, open **Settings**, then tap the current section title (**Switch section**) and choose **Users**.
+1. Open **Settings → Users**. On a narrow screen, tap **Menu**, open **Settings**, then tap the current section title (**Switch section**) and choose **Users**.
 2. Enter a username, optional display name, and a strong password.
 3. Select **Create user**.
 

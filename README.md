@@ -8,18 +8,15 @@ Fluxomni runs live streams and file-based channels on your own servers. Send one
 
 This repository contains the files for self-hosted installs. Linux and macOS are supported on x64 and ARM64. Windows is supported through WSL2 with Ubuntu.
 
-## What's New in 26.4.1
+## What's New in 26.4.2
 
-- **Recordings and rundowns** — preserve, rotate, and retain recordings in the Library; save reusable rundowns and apply them to an idle route
-- **Playlist programming** — stingers, planned timing, weekday schedules, ahead-of-playback preparation, slideshows, and automatic thumbnails
-- **Capacity ledger** — per-node route and output ceilings; the first upgrade from a running v26.3.x installation must stop old execution and initialize the ledger
-- **Private media nodes** — outbound TLS control and Fleet enrollment, with no inbound control port required
+Signal shows each route from source to destination. You can forward Program to another route, prepare Library media in OBS Desk and store new originals in S3.
 
-Read the [26.4.1 upgrade guide](docs/src/getting-started/upgrade-26.4.1.md) and [release notes](docs/src/changelog.md). 26.4.1 changes how a media node declares its capabilities, so upgrade the control plane and every node together. Custom API clients should pin `@fluxomni/api-client@26.4.1`.
+Read the [release notes](docs/src/changelog.md) and [26.4.2 upgrade guide](docs/src/getting-started/upgrade-26.4.2.md). Take a cold backup before the one-way database migration. Upgrade the control plane, frontend and all media nodes together.
 
 ## Quick Install
 
-On supported builds the installer creates `admin` before starting services. See [first Admin setup](docs/src/getting-started/quick-start.md#first-admin-on-supported-builds) for hidden prompts and unattended input. Stable v26.4.1 still uses the private first-login procedure.
+On supported builds the installer creates `admin` before starting services. See [first Admin setup](docs/src/getting-started/quick-start.md#first-admin-on-supported-builds) for hidden prompts and unattended input. Version 26.4.1 uses the private first-login procedure.
 
 Before installing, restrict access to the web UI and API to your own device. Use a private network or restrict the published ports at your cloud firewall. Keep public access blocked until you create the first Admin and verify sign-in. See [First Stream](docs/src/getting-started/first-stream.md#create-the-first-operator-account).
 
@@ -53,7 +50,7 @@ Open Fleet → Add Node on the existing control plane as an Admin. Choose the no
 
 The installer exchanges a short-lived code over verified HTTPS and keeps the machine credential in owner-only `node-secrets/`. The node uses outbound TLS control; it needs no VPN, public address or inbound control port. Public media settings are optional.
 
-See [Attach Another Media Node](docs/src/getting-started/quick-start.md#attach-another-media-node) for the current stable setup. Fleet enrollment uses matching `v26.4.1` images.
+See [Attach Another Media Node](docs/src/getting-started/quick-start.md#attach-another-media-node) for the current stable setup. Fleet enrollment uses matching `v26.4.2` images.
 
 ## Common Install Examples
 
@@ -65,7 +62,7 @@ FLUXOMNI_DIR=/opt/fluxomni \
 
 # Pin a specific stable release
 curl -fsSL https://install.fluxomni.io | \
-FLUXOMNI_VERSION=v26.4.1 \
+FLUXOMNI_VERSION=v26.4.2 \
   bash
 
 # Use the newest main-branch build
@@ -101,7 +98,7 @@ The launcher asks for a mode on a terminal. For unattended installs, root select
 | Self-hosted stack | `~/fluxomni` | `/opt/fluxomni` |
 | Standalone media node | `~/fluxomni-media-node` | `/opt/fluxomni-media-node` |
 
-Server setup runs as root and creates a dedicated `fluxomni` account for the data directories. Personal setup uses your account. The edge installer runs Fluxomni services as that account’s numeric user and group. Docker and the host setup still need elevated access. See [Quick Start](docs/src/getting-started/quick-start.md) for permissions and upgrades.
+Server setup runs as root and creates a dedicated `fluxomni` account for the data directories. Personal setup uses your account. The v26.4.2 installer runs Fluxomni services as that account’s numeric user and group. Docker and the host setup still need elevated access. See [Quick Start](docs/src/getting-started/quick-start.md) for permissions and upgrades.
 
 The installer manages:
 
@@ -118,11 +115,11 @@ The installer manages:
 | `vX.Y.Z` | Core image tag, accepted for direct image pinning |
 | `edge` | Latest successful publish from `main` |
 
-The public launcher selects installer code and assets from the same release. `latest` uses the published stable installer; `edge` uses the new runtime installer. Version pins and saved versions keep their release-specific workflow.
+The public launcher selects installer code and assets from the same release. `latest` uses the published stable installer; `edge` tracks the installer on main. Version pins and saved versions keep their release-specific workflow.
 
-Use `latest` unless you need a pinned release or a test build. The current stable public release is `v26.4.1`. Retained image tags are available for separately reviewed recovery; migrated state must not be restarted with predecessor images.
+Use `latest` unless you need a pinned release or a test build. The current stable public release is `v26.4.2`. Retained image tags are available for separately reviewed recovery; migrated state must not be restarted with predecessor images.
 
-Before switching to or updating `edge`, [take a cold backup](docs/src/getting-started/quick-start.md#edge-builds-change-the-database). The schema 38 migration is one way. Returning to v26.4.1 requires its own pre-Edge backup.
+Before switching to or updating `edge`, [take a cold backup](docs/src/getting-started/quick-start.md#edge-builds-change-the-database). The schema 38 migration is one way. Returning to v26.4.1 requires its own pre-upgrade backup.
 
 ## Manage Your Instance
 

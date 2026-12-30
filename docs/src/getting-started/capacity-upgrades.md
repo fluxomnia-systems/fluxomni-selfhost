@@ -4,7 +4,7 @@ Use a maintenance window when moving to builds with durable route/output admissi
 
 These builds preserve capacity until the previous execution has proved it stopped. A container restart or a new heartbeat does not clear old ownership. Fleet **Drain node** prevents new placement but keeps existing execution; it does not release reservations.
 
-`v26.4.1` is the tested stable release with the capacity ledger and Fleet enrollment. Upgrade the control plane, frontend, and every media node together, and use matching installer assets. The installer rejects older candidates, including `v26.3.2`, that cannot provide the admission API and initialization proof. Keep backups and record the enabled route IDs before maintenance.
+`v26.4.2` is the stable release with the capacity ledger and Fleet enrollment. Upgrade the control plane, frontend, and every media node together, and use matching installer assets. The installer rejects older candidates, including `v26.3.2`, that cannot provide the admission API and initialization proof. Keep backups and record the enabled route IDs before maintenance.
 
 ## Choose the command
 
@@ -16,12 +16,12 @@ Use one mode. Do not run a plain `bash install.sh` on an existing install.
 
 `initial` creates the ledger. It refuses a ledger that already exists. `drained` refuses a ledger that is missing, and it refuses enabled routes or remaining reservations. `--confirm-execution-stopped` means you stopped the old execution containers and updaters on other hosts. The installer cannot see those hosts.
 
-Set `FLUXOMNI_DIR` when the install is not `~/fluxomni` or `~/fluxomni-media-node`. Set `FLUXOMNI_VERSION=v26.4.1` so the installer and images come from the same release.
+Set `FLUXOMNI_DIR` when the install is not `~/fluxomni` or `~/fluxomni-media-node`. Set `FLUXOMNI_VERSION=v26.4.2` so the installer and images come from the same release.
 
-`fluxomnictl upgrade` runs that downloaded installer through bash with the same arguments as the bash commands above. It does not replace backup, route drain, external execution stop, or this guide. Download `install.sh` yourself and pass that regular file with `--installer`. A missing path, a directory, or a symlink is refused. Name the version with `--version`, for example `v26.4.1`. Name the same mode and confirmation flag. `install.sh tools` installs fluxomnictl only for v26.4.0 or newer, so the first move from an older release stays the bash command. Once the tool is installed, the later calls are:
+`fluxomnictl upgrade` runs that downloaded installer through bash with the same arguments as the bash commands above. It does not replace backup, route drain, external execution stop, or this guide. Download `install.sh` yourself and pass that regular file with `--installer`. A missing path, a directory, or a symlink is refused. Name the version with `--version`, for example `v26.4.2`. Name the same mode and confirmation flag. `install.sh tools` installs fluxomnictl only for v26.4.0 or newer, so the first move from an older release stays the bash command. Once the tool is installed, the later calls are:
 
-- `fluxomnictl upgrade --installer ./install.sh --version v26.4.1 --capacity-upgrade drained`
-- `fluxomnictl upgrade --installer ./install.sh --version v26.4.1 --capacity-upgrade node --confirm-control-plane-ready`
+- `fluxomnictl upgrade --installer ./install.sh --version v26.4.2 --capacity-upgrade drained`
+- `fluxomnictl upgrade --installer ./install.sh --version v26.4.2 --capacity-upgrade node --confirm-control-plane-ready`
 
 Use `--dir` when the install is not `~/fluxomni` or `~/fluxomni-media-node`. Do not export a different `FLUXOMNI_DIR` or `FLUXOMNI_VERSION`. Do not give `FLUXOMNI_SELFHOST_REF` or `FLUXOMNI_REPO_RAW` a value. A value in either one selects installer assets separately from the version pin, so the command stops and does not run the installer. Export capability variables yourself when a node needs them. The command does not set those values.
 
@@ -29,9 +29,9 @@ After checking the inputs, `fluxomnictl upgrade` prints the plan and asks `Proce
 
 ## Persisted media-node labels
 
-Before replacing the control plane, the installer checks saved media-node labels without editing SQLite. If it reports a node ID and invalid label lengths, stop and correct the labels through a supported operator workflow on the old release. v26.4.1 cannot load those rows. A fingerprint belongs in the toolchain field, not in labels. Do not rewrite the database with the installer.
+Before replacing the control plane, the installer checks saved media-node labels without editing SQLite. If it reports a node ID and invalid label lengths, stop and correct the labels through a supported operator workflow on the old release. v26.4.2 cannot load those rows. A fingerprint belongs in the toolchain field, not in labels. Do not rewrite the database with the installer.
 
-On Edge, the control plane checks Fleet readiness through a private Unix socket inside its container. The installer also checks the HTTP sign-in status. Both open and password-protected installations use the same checks. No operator password is needed. Use matching installer assets and control-plane images that support `deployment-check`.
+In 26.4.2, the control plane checks Fleet readiness through a private Unix socket inside its container. The installer also checks the HTTP sign-in status. Both open and password-protected installations use the same checks. No operator password is needed. Use matching installer assets and control-plane images that support `deployment-check`.
 
 If the candidate does not become ready, the installer reports the candidate control-plane log tail. Do not restart the old image on state the candidate has already opened. Keep the saved backup and follow the recovery guidance below.
 
@@ -79,7 +79,7 @@ Stop every external execution container before initializing the control-plane le
 
    ```bash
    curl -fsSL https://install.fluxomni.io -o install.sh
-   FLUXOMNI_VERSION=v26.4.1 \
+   FLUXOMNI_VERSION=v26.4.2 \
      bash install.sh full --capacity-upgrade initial --confirm-execution-stopped
    ```
 
@@ -90,7 +90,7 @@ Stop every external execution container before initializing the control-plane le
 4. Update each already stopped standalone node only after the full-stack step succeeds:
 
    ```bash
-   FLUXOMNI_VERSION=v26.4.1 \
+   FLUXOMNI_VERSION=v26.4.2 \
      bash install.sh media-node --capacity-upgrade node --confirm-control-plane-ready
    ```
 
@@ -107,7 +107,7 @@ Release existing reservations while the old reporters are still alive.
 3. Upgrade the full-stack installation:
 
    ```bash
-   FLUXOMNI_VERSION=v26.4.1 \
+   FLUXOMNI_VERSION=v26.4.2 \
      bash install.sh full --capacity-upgrade drained
    ```
 
@@ -155,12 +155,12 @@ Keep the `auto-update` profile disabled for capacity-ledger builds. Uncoordinate
 
 Use a maintenance window. Keep users and publishers disconnected until verification finishes. Disable routes, drain execution, check for zero reservations and stop external updaters. Take a full server snapshot with the stack stopped, including Docker storage. Keep an independent backup of external storage. Start the old stack again and confirm it is healthy and still drained.
 
-**Before starting Edge**, keep the stopped v26.4.1 snapshot and matching images. The control plane [migrates schema 37 to 38 one way](quick-start.md#edge-builds-change-the-database). The installer’s local migration copy alone cannot replace the full snapshot. A later Edge backup cannot restore v26.4.1.
+**Before starting v26.4.2**, keep the stopped v26.4.1 snapshot and matching images. The control plane [migrates schema 37 to 38 one way](quick-start.md#edge-builds-change-the-database). The installer’s local migration copy alone cannot replace the full snapshot. A later v26.4.2 backup cannot restore v26.4.1.
 
-Use the new launcher and matching Edge assets. As root, keep the same directory and saved settings. For the default full install run:
+Use the new launcher and matching v26.4.2 assets. As root, keep the same directory and saved settings. For the default full install run:
 
 ```bash
-FLUXOMNI_VERSION=edge bash install.sh full --capacity-upgrade drained
+FLUXOMNI_VERSION=v26.4.2 bash install.sh full --capacity-upgrade drained
 ```
 
 For a standalone node use the node command above after upgrading the control plane. Leave mode and configuration overrides unset. Custom storage paths, shared volumes and unknown owners need manual migration.

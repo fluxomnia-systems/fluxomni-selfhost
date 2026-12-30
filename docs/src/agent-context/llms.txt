@@ -4,7 +4,7 @@ Reviewed extracts. Confirm each flow's scope and installation version.
 Paths are relative to this file.
 
 - [first-run](first-run.txt): latest stable launcher; installer default verified locally
-- [obs-desk](obs-desk.txt): edge documentation only; OBS runtime contracts unavailable in self-host
+- [obs-desk](obs-desk.txt): Self-Host OBS Desk guide for 26.4.2, verify the local OBS setup before use
 - [diagnostics](diagnostics.txt): checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
 - [playlist-management](playlist-management.txt): checkout docs; verify running installation version before applying changes; public schema pinned to release where listed
 - [route-setup](route-setup.txt): checkout docs; verify running installation version before applying changes; public schema pinned to release where listed

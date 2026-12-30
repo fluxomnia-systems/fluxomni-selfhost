@@ -4,7 +4,7 @@ Use the **Control Surface** in your browser to operate Fluxomni. Check route hea
 
 This guide covers daily use of the Control Surface after you install Fluxomni. For installation and deployment, see the [Quick Start](../getting-started/quick-start.md) section.
 
-This guide describes Fluxomni 26.4.2. Until that release is out, the `edge` build has this interface.
+This guide describes Fluxomni 26.4.2.
 
 A short tour of Signal, System health and color themes:
 
