@@ -124,6 +124,8 @@ A scene list in `video/scenes/` has two kinds of scenes:
 
 In a capture, use `ClipRecorder` from `helpers/clip.ts`. `caption` moves the pointer to an element and saves the text. `skip` runs a long wait that the clip does not show. Record on an empty test instance, because the Routes page shows every route.
 
+After a video is published, play it on the live docs page in Chrome. A local file can play with the software decoder and hide an error of the hardware decoder. The build writes BT.709 colors with the limited range, because hardware decoders can fail on other formats.
+
 Write captions as short, true statements about the release. Check each clip for real addresses and keys before you commit it.
 
 `music.py` makes the music from plain math, so it has no license limits. The card font is a subset of IBM Plex Sans under the SIL Open Font License, see `video/card-font-LICENSE.txt`. `video/camera.mp4` is a drawn demo camera.
