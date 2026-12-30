@@ -9,7 +9,7 @@ MARKDOWNLINT ?= markdownlint-cli2
 
 .DEFAULT_GOAL := help
 
-.PHONY: py.lint help check.tools.docs build serve clean lint lint.ci screenshots api.docs.sync.check api.docs.sync.update release.sync.check release.sync.update docs.build docs.serve docs.clean docs.lint.links docs.lint docs.lint.ci
+.PHONY: py.lint help check.tools.docs build serve clean lint lint.ci screenshots api.docs.sync.check api.docs.sync.update release.sync.check release.sync.update docs.build docs.serve docs.clean docs.lint.links docs.lint.videos docs.lint docs.lint.ci
 
 help:
 	@echo "Fluxomni Self-Hosted: common targets"
@@ -87,7 +87,11 @@ docs.lint: check.tools.docs docs.build docs.lint.links
 		echo "Install: npm install -g markdownlint-cli2"; \
 	fi
 
-docs.lint.ci: check.tools.docs docs.build docs.lint.links
+docs.lint.videos:
+	@python3 -m unittest discover -s scripts -p test_docs_videos.py
+	@python3 scripts/check_docs_videos.py
+
+docs.lint.ci: check.tools.docs docs.build docs.lint.links docs.lint.videos
 	@command -v $(firstword $(MARKDOWNLINT)) >/dev/null 2>&1 || { \
 		echo "Error: markdownlint-cli2 is required for CI lint."; \
 		echo "Install: npm install -g markdownlint-cli2"; \
