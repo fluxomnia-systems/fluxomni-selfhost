@@ -1,10 +1,10 @@
 {
-  "coreVersion": "v26.4.1",
+  "coreVersion": "v26.4.2",
   "files": {
     "api/clients/typescript/README.md": {
-      "bytes": 7427,
+      "bytes": 7472,
       "present": true,
-      "sha256": "7c20e94dfbf3b6cfdf109426029b27b68bc1635b6bd0ec6adcdf17e407f6c5bd"
+      "sha256": "f26d771993d04fd64a140c066a638d34ccecbd896c6ff498fa5b9817a2308edb"
     },
     "api/examples/typescript/ensure-route-desired-state.ts": {
       "bytes": 7033,
@@ -27,9 +27,9 @@
       "sha256": "bf277ec1cefc99b06928e87786543828f2bc00aa4a243e5f7aeb2a00b4dec4fe"
     },
     "api/schema.graphql": {
-      "bytes": 152742,
+      "bytes": 168219,
       "present": true,
-      "sha256": "9bcf0577d1754ed412cd168b9a8c9c67f0559266517dc661b4efc4aa6a7bcff1"
+      "sha256": "6979d8eb1f3a8c907393d0815b8312418f63b3d58655a058afafd0bc81b854c8"
     },
     "docs/public-api/compatibility-policy.md": {
       "bytes": 2548,
@@ -37,9 +37,9 @@
       "sha256": "791905b788b072f94ee6cf03d5707a51f9043bc2cf87400bce0c0b721156bdf8"
     },
     "docs/public-api/contract-inventory.md": {
-      "bytes": 11740,
+      "bytes": 11733,
       "present": true,
-      "sha256": "31ad0094abb5129ac2aaf39304994b6a51941fbc8478fa9dbe00d7c0b398daa6"
+      "sha256": "2f5417a907fe666b479cac7dfd9f74042f7043b6f58a0cd572843859791c51df"
     },
     "docs/public-api/error-taxonomy.md": {
       "bytes": 3512,
@@ -52,8 +52,8 @@
       "sha256": "42c65a41a56c4e7bbcda998d183e4242167a4d4a03932c1c68bad20b816c99f4"
     }
   },
-  "release": "v26.4.1",
-  "resolvedSha": "ba712c498524c6c4f4eb971eb8dcf3ca9d96308d",
+  "release": "v26.4.2",
+  "resolvedSha": "f7ab872a6eb06a1b873a30687fafaa558c1b4538",
   "schemaVersion": 2,
-  "updatedAt": "2026-11-21T01:31:20+00:00"
+  "updatedAt": "2026-12-30T05:21:11+00:00"
 }
