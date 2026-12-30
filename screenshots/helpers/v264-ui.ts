@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import { expect, type Browser, type Page } from '@playwright/test';
 
-import { waitForAppReady } from './readiness';
+import { waitForAppReady, waitForThumbnails } from './readiness';
 import { redactLabSecrets } from './redact';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -81,6 +81,25 @@ export async function openRecordedPage(browser: Browser, videoDir: string) {
   });
   const page = await context.newPage();
   return { context, page };
+}
+
+/**
+ * Loads the Library pictures before a recording, so the video shows no spinner.
+ * The media node can take more than a minute to start the job for a second file.
+ */
+export async function warmThumbnails(browser: Browser) {
+  const context = await browser.newContext({
+    baseURL: process.env.FLUXOMNI_URL ?? 'http://localhost',
+    storageState: resolve(__dirname, '../auth-state.json'),
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto('/artifacts');
+    await waitForAppReady(page);
+    await waitForThumbnails(page, 180_000);
+  } finally {
+    await context.close();
+  }
 }
 
 export function futureSchedule(timeZone: string): { date: string; time: string } {

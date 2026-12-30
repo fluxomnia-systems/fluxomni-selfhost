@@ -6,7 +6,7 @@ import { createAuthenticatedApi } from '../helpers/auth';
 import { captureUnavailableReason, gateCapture, skipIfCaptureUnavailable } from '../helpers/instance';
 import { holdCallout, smoothClick } from '../helpers/pacing';
 import { waitForThumbnails } from '../helpers/readiness';
-import { saveRecordedVideo } from '../helpers/video';
+import { saveRecordedVideo, startRecordingClock } from '../helpers/video';
 import {
   captureStill,
   futureSchedule,
@@ -15,6 +15,7 @@ import {
   openStingerSettings,
   v264VideoDir,
   waitForPlaylistTiming,
+  warmThumbnails,
 } from '../helpers/v264-ui';
 import {
   cleanupV264,
@@ -168,26 +169,32 @@ test('playlist-prepare.jpg — preparation option, job not started', async ({ pa
 });
 
 test('playlist-programming.webm — stinger, timing, and schedule', async ({ browser }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   const data = requiredScenario();
   const videoDir = test.info().outputPath('videos');
+  await warmThumbnails(browser);
   const { context, page } = await openRecordedPage(browser, videoDir);
+  const seconds = startRecordingClock();
+  let start = 0;
   try {
     await openPlaylistWorkspace(page, data.programRoute.id);
+    start = seconds();
     await openStingerSettings(page);
     await page.waitForTimeout(800);
     const stinger = page.getByLabel('Playlist stinger', { exact: true });
-    await holdCallout(page, stinger, 'Optional stinger', 'left', 900);
+    await holdCallout(page, stinger, 'Optional stinger', 'left', 1800);
     const choose = stinger.getByRole('button', { name: /choose clip|change clip/i });
     await smoothClick(page, choose);
     const picker = page.getByTestId('playlist-stinger-picker');
     await expect(picker).toBeVisible();
     const clip = picker.getByText(data.videoNames[0], { exact: true }).first();
     await expect(clip).toBeVisible({ timeout: 15_000 });
+    await waitForThumbnails(page);
+    await holdCallout(page, clip, 'Pick a clip from the Library', 'right', 1500);
     await clip.click();
     const selected = stinger.getByText(data.videoNames[0]).first();
     await expect(selected).toBeVisible({ timeout: 15_000 });
-    await holdCallout(page, selected, 'Stinger selected', 'left', 1200);
+    await holdCallout(page, selected, 'Stinger selected', 'left', 1800);
     if (await picker.isVisible().catch(() => false)) await page.keyboard.press('Escape');
     await armWeekdaySchedule(page, data.programRoute.id);
     await holdCallout(
@@ -195,17 +202,17 @@ test('playlist-programming.webm — stinger, timing, and schedule', async ({ bro
       page.getByTestId('route-playlist-schedule-banner'),
       'Next occurrence',
       'left',
-      1300,
+      1800,
     );
     const checklist = await openReadinessChecklist(page);
-    await holdCallout(page, checklist, 'Readiness checklist', 'right', 1100);
+    await holdCallout(page, checklist, 'Readiness checklist', 'right', 1800);
     await page.waitForTimeout(700);
   } finally {
     await saveRecordedVideo(
       page,
       context,
       resolve(v264VideoDir(), 'playlist-programming.webm'),
-      { trimStartSeconds: 2 },
+      { trimStartSeconds: start },
     );
   }
 });

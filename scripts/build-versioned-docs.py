@@ -26,13 +26,17 @@ def version_key(version):
 # from one reviewed commit. Do not use main here: it can describe unreleased changes.
 CORRECTIONS = {
     "v26.4.2": (
-        "95fd8bb13219c0cb14150715ad7e9cb1d93f9b63",
+        "99d37045300352bb6d09773bfc49f59d58cd59cc",
         (
             "images/user-guide",
             "user-guide/artifacts.md",
             "user-guide/export-import.md",
             "user-guide/obs-desk.md",
+            "user-guide/routes.md",
             "user-guide/settings.md",
+            "videos/user-guide/flow-overview.webm",
+            "videos/user-guide/playlist-programming.webm",
+            "videos/user-guide/rundowns.webm",
         ),
     ),
 }
