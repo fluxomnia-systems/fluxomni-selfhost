@@ -59,7 +59,7 @@ Expand the panel to inspect:
 
 Fluxomni rejects uploads before they exceed the backend admission limit. The rejected upload also appears in System health as a storage issue so operators can free space or move content before retrying.
 
-When uploads are staged on the local disk before they move to object storage, the limit follows the free space on that disk. Media nodes on the same disk keep cached copies of Library files there too.
+When files are stored or staged on the local disk, the limit cannot be more than the free space on that disk. Media nodes on the same disk keep cached copies of Library files there too.
 
 In edge builds after 26.4.2:
 

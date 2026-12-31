@@ -207,7 +207,7 @@ If the control-plane or media-node containers exit unexpectedly, check available
 df -h ~/fluxomni/data
 ```
 
-Playlist file downloads and DVR recordings can fill the disk. A full disk can also refuse a new upload or a playlist file download. System health then shows a storage issue.
+Playlist file downloads and DVR recordings can fill the disk. A full disk can also refuse a new upload or a playlist file download. For a refused upload, System health shows a storage issue.
 
 In edge builds after 26.4.2 the media node frees its cache by itself in two cases:
 

@@ -71,9 +71,9 @@ The full stack stores the media node’s cache and temporary thumbnail files in 
 
 ### Media node cache clean-up
 
-The media node removes cached files that are no longer in the Library. Two settings control it:
+The media node removes cached files that are no longer in the Library. A node that runs with `FLUXOMNI_DESIRED_MANIFESTS=1` also removes copies that its routes no longer use. Two settings control it:
 
-- `FLUXOMNI_MEDIA_NODE_CACHE_HOUSEKEEPING_INTERVAL_SECS`: time between clean-up passes.
+- `FLUXOMNI_MEDIA_NODE_CACHE_HOUSEKEEPING_INTERVAL_SECS`: time between clean-up passes. `0` turns the clean-up off.
 - `FLUXOMNI_MEDIA_NODE_CACHE_UNREFERENCED_MIN_AGE_SECS`: minimum age of a cached file before a pass may remove it.
 
 In 26.4.2 the defaults are `3600` and `86400`. In edge builds after 26.4.2 they are `60` and `600`. Values that you set yourself stay. A node that has no manifest yet keeps its cache.

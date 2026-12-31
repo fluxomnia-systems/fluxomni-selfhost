@@ -10,7 +10,7 @@ Open it from the **System health** button in the top bar, also on a phone. The b
 
 The **Active** tab lists the issues that need action:
 
-- **Route issues** name the affected route and link to it, so you can check its sources, outputs, and state. In edge builds after 26.4.2 they also include a playlist that stopped when its route was turned off and a scheduled playlist start that did not happen. See [When a playlist is not playing](routes.md#when-a-playlist-is-not-playing).
+- **Route issues** name the affected route and link to it, so you can check its sources, outputs, and state. In edge builds after 26.4.2 they also include a playlist that was playing when its route was turned off and a scheduled playlist start that did not happen. See [When a playlist is not playing](routes.md#when-a-playlist-is-not-playing).
 - **Fleet issues** name media-node conditions that can stop routes from running. Users with Fleet access also see a warning when a media node stays under CPU or memory pressure. Short spikes do not raise a warning.
 - **Storage issues** name artifact storage limits that can block uploads and imports. They link to the artifact library.
 
