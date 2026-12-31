@@ -174,7 +174,7 @@ Under the facts, these details open one at a time:
 ### Outputs
 
 - A route with up to 6 outputs shows one full row for each. A larger route shows short tiles grouped by platform. Select a tile to open the full row.
-- In edge builds after 26.4.2, a route with up to 6 outputs and at least one vertical output lists its rows under the picture they send: **Program** first, then **Vertical** (outputs with **Portrait Fit** framing). On a page of 1100 px or wider each picture is a node on the lines between the Monitor and its outputs. The nodes show the saved framing. They change nothing.
+- In edge builds after 26.4.2, a route with up to 6 outputs and at least one vertical output lists its rows under the picture they send: **Program** first, then **Vertical** (outputs with **Portrait Fit** or **Portrait Fill** framing). On a page of 1100 px or wider each picture is a node on the lines between the Monitor and its outputs. The nodes show the saved framing. They change nothing.
 - A failed, unstable or disabled output has a word beside its name. A failed output can also show a short reason, such as "connection refused" or "timed out". The page never shows the address or the error text of the worker, because they can hold a stream key.
 - The heading and each group show the sum of the measured output bitrates.
 - **Add output** is always visible. **Add** in a group opens the same dialog with that platform selected.
@@ -217,6 +217,7 @@ The output dialog also supports:
 
 - **Preview URL** — an optional URL associated with that destination.
 - **Video framing** — **Original** sends Program video as it is. **Portrait Fit** sends a vertical 720×1280 copy. New Instagram and TikTok destinations start in Portrait Fit.
+  In edge builds after 26.4.2, an RTMP or RTMPS output can also use **Portrait Fill**. The picture covers the 720×1280 frame with no black bars, and the parts outside the frame are cut. For a wide picture choose which part to keep: **Left**, **Centre** or **Right**. Each framing that a route uses (Fit, Fill left, Fill centre, Fill right) runs its own vertical encoder on the node, so plan CPU for up to four. Update the media nodes together with the control plane. An older node does not get fill outputs until it is updated; its other outputs keep running.
 - **Video & audio** — an optional step to change the audio or add mix-ins.
 
 ### Editing a route
