@@ -2,9 +2,9 @@
   "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
-    "docs/src/getting-started/private-nodes.md": "dd2a7cc44f4f58ccc16cf435ce12e30e49bfdec9829a38f103ad987f011567bd",
+    "docs/src/getting-started/private-nodes.md": "eaed6018832f97960fc73c64b66e594840dc21b8f972c3f64910ed4080969c55",
     "docs/src/getting-started/quick-start.md": "1c94db65c965cec4f2dec9b4193a021fd76eb3f96a5f3322d965d0cc7d39d1ea",
-    "docs/src/getting-started/troubleshooting.md": "7df7a6e9b44ca66ebaf6b2163eeb6d2b0664264496a51987e7e9806dc20fed0f",
+    "docs/src/getting-started/troubleshooting.md": "a05ba487a9595e3da6897af51aa962dfb8786527a96cc472efc583a13ccc6442",
     "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
     "scripts/generated-version-map.sh": "03ec8709adccee4c439d16cb88064b41976483a24bac22afda368876afbea543"
   },
@@ -154,7 +154,7 @@ Source: docs/src/getting-started/private-nodes.md
 | Output to another route on the same node | Yes. |
 | Output to another route on a different node | Yes, when the receiving node has an open [Node forwarding port](../getting-started/private-nodes.md#node-forwarding-port). |
 
-From 26.4.2, the Monitor shows the label **Via server** while it plays such a route. Update the media node together with the control plane. An older node shows a text that it must be updated. One control plane allows 8 open previews from private nodes. The Monitor and the output preview share this limit. An output preview can use up to 20 Mbit/s and stops after 30 minutes. A browser that cannot play this video shows a text about it.
+From 26.4.2, the Monitor shows the label **Via server** while it plays such a route. Update the media node together with the control plane. An older node shows a text that it must be updated. One control plane allows 8 open previews from private nodes. The Monitor and the output preview share this limit. An output preview can use up to 20 Mbit/s and stops after 30 minutes. A browser that cannot play this video shows a text about it. In edge builds after 26.4.2 this text names iOS 17.1 as the oldest iPhone system that plays it and says to open the route on a computer.
 
 One control plane also allows 8 open recording transfers from private nodes. All recording transfers of one node share up to 20 Mbit/s.
 

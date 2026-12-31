@@ -98,7 +98,7 @@ Source: docs/src/getting-started/private-nodes.md
 | Output to another route on the same node | Yes. |
 | Output to another route on a different node | Yes, when the receiving node has an open [Node forwarding port](../getting-started/private-nodes.md#node-forwarding-port). |
 
-From 26.4.2, the Monitor shows the label **Via server** while it plays such a route. Update the media node together with the control plane. An older node shows a text that it must be updated. One control plane allows 8 open previews from private nodes. The Monitor and the output preview share this limit. An output preview can use up to 20 Mbit/s and stops after 30 minutes. A browser that cannot play this video shows a text about it.
+From 26.4.2, the Monitor shows the label **Via server** while it plays such a route. Update the media node together with the control plane. An older node shows a text that it must be updated. One control plane allows 8 open previews from private nodes. The Monitor and the output preview share this limit. An output preview can use up to 20 Mbit/s and stops after 30 minutes. A browser that cannot play this video shows a text about it. In edge builds after 26.4.2 this text names iOS 17.1 as the oldest iPhone system that plays it and says to open the route on a computer.
 
 One control plane also allows 8 open recording transfers from private nodes. All recording transfers of one node share up to 20 Mbit/s.
 

@@ -253,7 +253,7 @@ Source: docs/src/user-guide/attention.md
 
 The **Active** tab lists the issues that need action:
 
-- **Route issues** name the affected route and link to it, so you can check its sources, outputs, and state.
+- **Route issues** name the affected route and link to it, so you can check its sources, outputs, and state. In edge builds after 26.4.2 they also include a playlist that stopped when its route was turned off and a scheduled playlist start that did not happen. See [When a playlist is not playing](user-guide/routes.html#when-a-playlist-is-not-playing).
 - **Fleet issues** name media-node conditions that can stop routes from running. Users with Fleet access also see a warning when a media node stays under CPU or memory pressure. Short spikes do not raise a warning.
 - **Storage issues** name artifact storage limits that can block uploads and imports. They link to the artifact library.
 
@@ -624,7 +624,7 @@ Source: docs/src/getting-started/private-nodes.md
 | Output to another route on the same node | Yes. |
 | Output to another route on a different node | Yes, when the receiving node has an open [Node forwarding port](getting-started/private-nodes.html#node-forwarding-port). |
 
-From 26.4.2, the Monitor shows the label **Via server** while it plays such a route. Update the media node together with the control plane. An older node shows a text that it must be updated. One control plane allows 8 open previews from private nodes. The Monitor and the output preview share this limit. An output preview can use up to 20 Mbit/s and stops after 30 minutes. A browser that cannot play this video shows a text about it.
+From 26.4.2, the Monitor shows the label **Via server** while it plays such a route. Update the media node together with the control plane. An older node shows a text that it must be updated. One control plane allows 8 open previews from private nodes. The Monitor and the output preview share this limit. An output preview can use up to 20 Mbit/s and stops after 30 minutes. A browser that cannot play this video shows a text about it. In edge builds after 26.4.2 this text names iOS 17.1 as the oldest iPhone system that plays it and says to open the route on a computer.
 
 One control plane also allows 8 open recording transfers from private nodes. All recording transfers of one node share up to 20 Mbit/s.
 

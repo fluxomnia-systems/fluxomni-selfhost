@@ -207,9 +207,16 @@ If the control-plane or media-node containers exit unexpectedly, check available
 df -h ~/fluxomni/data
 ```
 
-Playlist file downloads and DVR recordings can fill the disk. Free space by:
+Playlist file downloads and DVR recordings can fill the disk. A full disk can also refuse a new upload or a playlist file download. System health then shows a storage issue.
 
-- Clearing unused playlist files from route playlists.
+In edge builds after 26.4.2 the media node frees its cache by itself in two cases:
+
+- A cached copy of a deleted Library file is removed within about a minute once the copy is 10 minutes old. In 26.4.2 this could take up to 25 hours.
+- When a file that a route needs does not fit, the node removes cached files that none of its routes use, oldest first, until the new file fits with a 512 MiB reserve. It removes only files that the Library keeps in object storage, so a removed file is downloaded again when a route needs it. Files that a route plays, has in its queue or uses as a file source stay, and so do prepared copies. When even all unused files would not make enough room, nothing is removed and the download is refused.
+
+If the disk is still too full, free space by:
+
+- Deleting Library files that you no longer need, and clearing unused files from route playlists.
 - Removing old DVR segments from `data/dvr/`.
 - Moving the data directory to a larger volume and updating `FLUXOMNI_CONTROL_PLANE_DATA_DIR` and `FLUXOMNI_MEDIA_NODE_DATA_DIR` in `.env`.
 

@@ -69,6 +69,15 @@ The installer maps canonical public pins to the matching core image tag when nat
 
 The full stack stores the media node’s cache and temporary thumbnail files in the writable Docker volume `media-node-cache`. Compose keeps it separate from control-plane originals even when both services use the same host data directory. Allow space on the Docker volume filesystem for cached media.
 
+### Media node cache clean-up
+
+The media node removes cached files that are no longer in the Library. Two settings control it:
+
+- `FLUXOMNI_MEDIA_NODE_CACHE_HOUSEKEEPING_INTERVAL_SECS`: time between clean-up passes.
+- `FLUXOMNI_MEDIA_NODE_CACHE_UNREFERENCED_MIN_AGE_SECS`: minimum age of a cached file before a pass may remove it.
+
+In 26.4.2 the defaults are `3600` and `86400`. In edge builds after 26.4.2 they are `60` and `600`. Values that you set yourself stay. A node that has no manifest yet keeps its cache.
+
 ## Recording retention
 
 Default `.env.example` does not set recording retention. The control-plane image keeps age and byte caps off, and uses a 3600 second interval. Zero age or bytes disables that cap. Zero interval disables the loop.

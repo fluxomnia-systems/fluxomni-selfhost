@@ -61,7 +61,7 @@ A route shows the same status in every view and on its own page:
 - **Pending** — the route waits for a source.
 - **Running** — the route carries media, but no output is live.
 - **LIVE** — at least one output is live.
-- **Disabled** — the route is turned off. Its configuration is kept.
+- **Disabled** — the route is turned off. Its configuration is kept. Turning a route off also stops its playlist. See [When a playlist is not playing](#when-a-playlist-is-not-playing).
 
 A route can also show **Idle**, **Converging**, or **Error**.
 
@@ -236,6 +236,24 @@ Choose the **Playlist** or **Everything** view of the route page to manage file-
 - **Queue status** — readiness, local-file count, mismatch warnings, and stream errors.
 - **Google Drive import** — load files from a Drive folder or file URL/ID, then start downloads to the assigned media node. Configure the required API key first in [Settings → Artifacts → Google Drive](settings.md#google-drive).
 - **File list** — codec metadata plus signal-integrity badges such as **REF**, **DIFF**, or **ERROR**.
+
+### When a playlist is not playing
+
+This section describes edge builds after 26.4.2.
+
+Turning a route off stops its playlist. Turning the route on again does not start the playlist. Start it yourself when you are ready.
+
+The route page shows a notice at the top when the playlist of an enabled route is not playing and you did not stop it:
+
+- **Playlist stopped** — the route was turned off while the playlist had files. The notice comes back after a server restart, until the playlist is started.
+- **Playlist failed** — a file did not start or stopped with an error.
+- **Scheduled start did not happen** — a scheduled start was skipped, blocked or failed. The notice gives the planned time and the reason. It also appears for a one-time start that is still waiting 60 seconds after its time.
+
+**Start playlist** in the notice opens the playlist and starts it the same way as the Play button, with the same confirmation. A missed start with an empty queue shows no button; add files first. You can dismiss a notice for the current page. It returns after a reload while the cause remains.
+
+A stopped playlist and a missed scheduled start are also route issues. The Routes list and [System health](attention.md) show them, so you see them without opening the route. A scheduled start that found the playlist already playing, or the route turned off, raises no alert.
+
+The missed start alert ends when the playlist starts, when you change the recurring schedule, or when you turn the route off.
 
 ### Playlist programming
 
