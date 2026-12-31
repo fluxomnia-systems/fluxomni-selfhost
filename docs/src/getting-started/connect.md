@@ -22,11 +22,13 @@ Standards-compatible AI agents use their own remote MCP and OAuth settings. Reco
 
 ## Standard installer
 
-A fresh full installation with a canonical public HTTPS URL automatically requests the gateway key ID and public verification key from `https://connect.fluxomni.io/.well-known/fluxomni-gateway.json`. Set `WITH_AUTO_HTTPS=1` for managed HTTPS or supply `FLUXOMNI_PUBLIC_URL` for an existing HTTPS proxy.
+The launcher downloads the installer for the selected release. The v26.4.2 installer still uses the former discovery address. For that release, supply both verified gateway key settings and `FLUXOMNI_CONNECT_PORTAL_ORIGIN=https://app.fluxomni.io` explicitly.
+
+With the updated installer, a fresh full installation with a canonical public HTTPS URL automatically requests the gateway key ID and public verification key from `https://app.fluxomni.io/.well-known/fluxomni-gateway.json`. Set `WITH_AUTO_HTTPS=1` for managed HTTPS or supply `FLUXOMNI_PUBLIC_URL` for an existing HTTPS proxy.
 
 The first request trusts the HTTPS certificate of the public Connect service. The installer saves the key and Installation ID. It never refreshes that pin during upgrades. Set `FLUXOMNI_CONNECT_ENABLED=0` to skip automatic discovery. Explicit settings still apply.
 
-If the request fails or the response is invalid, setup warns and continues without Connect. To enable it later, follow [drained maintenance](capacity-upgrades.md) with `FLUXOMNI_PUBLIC_URL`, `FLUXOMNI_CONNECT_GATEWAY_KEY_ID` and `FLUXOMNI_CONNECT_GATEWAY_PUBLIC_KEY` set. These options also let you supply a trusted key on the first install. The portal defaults to `https://connect.fluxomni.io`.
+If the request fails or the response is invalid, setup warns and continues without Connect. To enable it later, follow [drained maintenance](capacity-upgrades.md) with `FLUXOMNI_PUBLIC_URL`, `FLUXOMNI_CONNECT_GATEWAY_KEY_ID` and `FLUXOMNI_CONNECT_GATEWAY_PUBLIC_KEY` set. These options also let you supply a trusted key on the first install. The portal defaults to `https://app.fluxomni.io`.
 
 Connect origin validation requires Python 3 on the host. Run the normal Bash/Docker installer; no separate Python installer command is needed.
 
@@ -35,6 +37,14 @@ The public verification key comes from the operator of your Connect environment.
 For staging or another Connect operator, set the advanced `FLUXOMNI_CONNECT_PORTAL_ORIGIN` override to its HTTPS origin without a trailing slash, for example `https://connect.example`. It must differ from the Installation origin. On an existing installer-managed installation, explicitly supplying it adds or updates only browser navigation; omitting it preserves the saved configuration, including older files without a portal address. It never replaces the Installation ID or gateway verification key. Keep existing keys and state on upgrades.
 
 After setup, proceed to [Register the Installation](#register-the-installation).
+
+## Move an existing Installation to the public portal
+
+An upgrade keeps the saved portal, including the former address or a missing portal field. To change it, first confirm with the Connect operator that the new service accepts your existing Installation and uses the pinned verification key. If the key differs, stop and arrange key rotation with the operator. Keep `gateway.json` and the Installation data.
+
+During [drained maintenance](capacity-upgrades.md), set `FLUXOMNI_CONNECT_PORTAL_ORIGIN=https://app.fluxomni.io` on the full installer command. Check that only `portalOrigin` changed in `gateway.json`. For custom Compose, update that field yourself during maintenance.
+
+The portal setting only controls browser navigation. Update the agent's MCP endpoint separately. If the OAuth issuer changes, start a fresh authorization with the new issuer and complete the linking steps again. Do not reuse tokens from the old issuer.
 
 ## Custom Compose setup
 

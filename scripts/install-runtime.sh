@@ -2258,7 +2258,7 @@ cd "${FLUXOMNI_DIR}"
 discover_connect_key() {
   curl -q --silent --fail --proto '=https' --connect-timeout 4 --max-time 10 \
     --max-filesize 1024 --write-out '\n%{http_code}' \
-    https://connect.fluxomni.io/.well-known/fluxomni-gateway.json |
+    "${connect_default_portal}/.well-known/fluxomni-gateway.json" |
     python3 -c '
 import json
 import re
@@ -2365,6 +2365,7 @@ PY
 }
 
 if [ "$FLUXOMNI_INSTALL_TARGET" = full ]; then
+  connect_default_portal=https://app.fluxomni.io
   connect_key_id_format='[A-Za-z0-9._-]{1,64}'
   connect_public_key_format='[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]'
   connect_id_format='[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}'
@@ -2382,7 +2383,7 @@ if [ "$FLUXOMNI_INSTALL_TARGET" = full ]; then
      [ ! -e compose.installer-connect.yml ] && [ ! -L compose.installer-connect.yml ] &&
      [ ! -e compose.connect.yml ] &&
      validate_connect_origin "$PUBLIC_URL_DEFAULT" &&
-     connect_origins_differ https://connect.fluxomni.io "$PUBLIC_URL_DEFAULT"; then
+     connect_origins_differ "$connect_default_portal" "$PUBLIC_URL_DEFAULT"; then
     if discovered="$(discover_connect_key)"; then
       read -r connect_key_id connect_public_key <<< "$discovered"
       INSTALL_MANAGED_FILES+=(compose.installer-connect.yml gateway.json)
@@ -2393,7 +2394,7 @@ if [ "$FLUXOMNI_INSTALL_TARGET" = full ]; then
   fi
   if [ -n "$connect_key_id$connect_public_key" ] &&
      [ ! -f compose.installer-connect.yml ] && [ -z "$connect_portal" ]; then
-    connect_portal=https://connect.fluxomni.io
+    connect_portal="$connect_default_portal"
   fi
   if [ -n "$connect_portal" ]; then
     if ! validate_connect_origin "$connect_portal"; then
