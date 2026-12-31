@@ -263,7 +263,9 @@ Real Compose-rendered initial upgrades remove temporary acknowledgement inputs, 
 
 ## Incomplete fresh installation retries
 
-An installer-owned version/target marker permits retrying an incomplete bootstrap only with absent project containers and empty rendered runtime storage, without WAL or SHM sidecars. The one exception is an unchanged control-plane database initialized by offline first-admin setup. The private .admin-pending marker records the resolved path, device, inode, size and change time of SQLite and its sidecars. Recheck eligibility on retry and remove both markers after readiness.
+An installer-owned version/target marker permits retrying an incomplete bootstrap only with absent project containers and empty rendered runtime storage, without WAL or SHM sidecars.
+
+The one exception is an unchanged control-plane database initialized by offline first-admin setup. The private .admin-pending marker records the resolved path, device, inode, size and change time of SQLite and its sidecars. Recheck eligibility on retry and remove both markers after readiness.
 
 On fresh full installs, [[scripts/capacity-upgrade.py#first_admin]] checks the pulled primary binary’s root and auth command lists before using auth bootstrap-password. Only known recovery-only interfaces qualify for legacy startup. Unknown or incomplete lists stop setup. Save the selected personal mode when committing a new configuration, before a password prompt can fail. Existing maintenance and browser OIDC use their normal paths. A supported local installation must create or confirm a password Admin before Compose starts services. Obtain a secret only on exit 20 and pass it through an owner-only pipe. Core owns validation, locking and storage. Exit 10 preserves the existing Admin. All unexpected statuses stop setup.
 
@@ -367,7 +369,7 @@ Before starting, the installer checks that the rendered frontend environment inc
 
 ## Connect discovery
 
-On a fresh full install, use the HTTPS origin saved by automatic HTTPS or the operator. Fetch the first pin only from the public Connect origin over verified HTTPS. Disable discovery with FLUXOMNI_CONNECT_ENABLED=0.
+On a fresh full install, use the HTTPS origin saved by automatic HTTPS or the operator. Fetch the first pin only from `https://app.fluxomni.io/.well-known/fluxomni-gateway.json` over verified HTTPS. Disable discovery with FLUXOMNI_CONNECT_ENABLED=0.
 
 Reject redirects, duplicate or unknown fields and malformed keys. Continue without Connect on failure. Existing installs and manual configurations skip discovery. Roll back new configuration on validation failure.
 
@@ -391,7 +393,9 @@ Release selection, aliases and custom asset sources apply to the capacity helper
 
 The standard Docker installer accepts an explicit HTTPS portal origin for browser handoffs while keeping the Installation identity and gateway verification key unchanged.
 
-Fresh installer-managed Connect uses `https://connect.fluxomni.io` as its portal. `FLUXOMNI_CONNECT_PORTAL_ORIGIN` overrides that address for staging or another Connect operator. It must be canonical HTTPS and distinct from the Installation. Fresh setup still requires both gateway verification-key inputs. An omitted portal input preserves existing configuration bytes, including older files without a portal; it does not enable Connect or replace identity.
+Fresh installer-managed Connect uses `https://app.fluxomni.io` as its portal. `FLUXOMNI_CONNECT_PORTAL_ORIGIN` overrides that address for staging or another Connect operator. It must be canonical HTTPS and distinct from the Installation. Manual setup requires both gateway verification-key inputs. An omitted portal input preserves existing configuration bytes, including older files without a portal; it does not enable Connect or replace identity.
+
+Moving from the former portal requires an explicit override. Verify the pinned key with the operator before moving. A portal change does not migrate OAuth credentials. A changed issuer requires fresh authorization.
 
 An explicit portal update uses a private temporary file and atomic rename. Installer rollback includes the prior gateway file for this requested update. Malformed retained or requested origins fail before services change. Custom files and non-Connect installations remain operator-owned.
 
@@ -479,7 +483,9 @@ After stop, the installer checks reservations again and saves the install tree, 
 
 ## SQLite migration checks
 
-The control plane migrates SQLite. Compare the database with its cold copy before ownership changes and again at the drained maintenance stop after the candidate migrates SQLite. Confirm both the control plane and media node are stopped before and after verification. On refusal before verification completes, stop and inspect each writer independently, keep the recovery marker and never restart the predecessor. If Docker cannot confirm the stop, report the affected services for manual shutdown. Only restart after verification succeeds. Check integrity, foreign keys, migration checksums, accounts, node credentials and durable IDs.
+The control plane migrates SQLite. Compare the database with its cold copy before ownership changes and again at the drained maintenance stop after the candidate migrates SQLite.
+
+Confirm both the control plane and media node are stopped before and after verification. On refusal before verification completes, stop and inspect each writer independently, keep the recovery marker and never restart the predecessor. If Docker cannot confirm the stop, report the affected services for manual shutdown. Only restart after verification succeeds. Check integrity, foreign keys, migration checksums, accounts, node credentials and durable IDs.
 
 For schema 37 → 38, ownership transfer changes the filesystem change time used in local thumbnail identities. Core can retire a published thumbnail and generate a new ID. The verifier checks both catalogs in order, the retained file documents and deletion intents, tags, normalization outputs and local relay bytes. Include legacy local files without artifact metadata or with publish metadata inferred from location. DVR rows identify node recordings by recording origin and output. Normalized playlist renders identify a node cache entry and its matching normalization record. Check their unchanged catalog evidence only. This check cannot verify bytes on a remote node. Allow time to read both local media copies. Reject changes in SQLite data versions or previously checked paths during the scan. Only a verified thumbnail of an unchanged local source can enter or leave the catalog. A removal needs the cold Ready operation, its matching Deleted receipt, the immutable input, a successful job with the matching task and source index, and matching bytes. Core refreshes delivery URLs on capture, so compare source descriptors without their lookup and location fetch URLs. Keep the job and operation inputs identical. Missing evidence stops migration. Keep the cold backup and pending marker for recovery.
 

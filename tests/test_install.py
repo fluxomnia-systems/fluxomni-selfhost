@@ -42,7 +42,7 @@ import sys
 name, args = Path(sys.argv[0]).name, sys.argv[1:]
 if name == "curl":
     url = next(arg for arg in args if arg.startswith("https://"))
-    if url == "https://connect.fluxomni.io/.well-known/fluxomni-gateway.json":
+    if url == "https://app.fluxomni.io/.well-known/fluxomni-gateway.json":
         with (Path(os.environ["TEST_ASSETS"]).parent / "discoveries").open("a") as log:
             print("GET", file=log)
         assert args[0] == "-q" and not {"-L", "--location", "-k"} & set(args)
@@ -1018,7 +1018,7 @@ def test_connect_discovers_only_on_fresh_https(installation, auto):
     config = destination / "gateway.json"
     saved = json.loads(config.read_text())
     assert saved["origin"] == origin
-    assert saved["portalOrigin"] == "https://connect.fluxomni.io"
+    assert saved["portalOrigin"] == "https://app.fluxomni.io"
     assert saved["initialGatewayKey"] == key
     result = run("full", {"TEST_DISCOVERY": json.dumps(dict(key, keyId="replacement"))})
     assert result.returncode == 0, result.stdout + result.stderr
@@ -1045,6 +1045,7 @@ def test_invalid_discovery_continues_without_connect(installation, response):
 
 @pytest.mark.parametrize("settings", [
     {"FLUXOMNI_CONNECT_ENABLED": "0"},
+    {"FLUXOMNI_PUBLIC_URL": "https://app.fluxomni.io"},
     {"FLUXOMNI_PUBLIC_URL": "http://studio.example.org"},
     {"FLUXOMNI_CONNECT_GATEWAY_KEY_ID": "manual", "FLUXOMNI_CONNECT_GATEWAY_PUBLIC_KEY": "A"*43},
 ])
@@ -1146,7 +1147,7 @@ def test_capacity_upgrade_uses_selected_installer_assets(installation, asset_sou
     assert repeated.returncode == 0, repeated.stdout + repeated.stderr
 
 # @lat: [[installation#Guided Connect portal configuration]]
-@pytest.mark.parametrize("portal", ["https://connect.example", "https://connect.example:8443"])
+@pytest.mark.parametrize("portal", ["https://connect.fluxomni.io", "https://connect.example", "https://connect.example:8443"])
 def test_connect_portal_is_explicit_and_preserves_identity(installation, portal):
     _, destination, run = installation
     settings = {
@@ -1165,10 +1166,10 @@ def test_connect_portal_is_explicit_and_preserves_identity(installation, portal)
     result = run("full")
     assert result.returncode == 0, result.stdout + result.stderr
     assert path.read_bytes() == original
-    result = run("full", {"FLUXOMNI_CONNECT_PORTAL_ORIGIN": "https://replacement.example"})
+    result = run("full", {"FLUXOMNI_CONNECT_PORTAL_ORIGIN": "https://app.fluxomni.io"})
     assert result.returncode == 0, result.stdout + result.stderr
     after = json.loads(path.read_bytes())
-    assert after.pop("portalOrigin") == "https://replacement.example"
+    assert after.pop("portalOrigin") == "https://app.fluxomni.io"
     before.pop("portalOrigin")
     assert after == before
 
@@ -1209,7 +1210,7 @@ def test_fresh_connect_uses_official_portal_by_default(installation):
     })
     assert result.returncode == 0, result.stdout + result.stderr
     path = destination / "gateway.json"
-    assert json.loads(path.read_bytes())["portalOrigin"] == "https://connect.fluxomni.io"
+    assert json.loads(path.read_bytes())["portalOrigin"] == "https://app.fluxomni.io"
     original = path.read_bytes()
     result = run("full")
     assert result.returncode == 0, result.stdout + result.stderr
@@ -1219,7 +1220,7 @@ def test_fresh_connect_uses_official_portal_by_default(installation):
 def test_default_connect_portal_cannot_be_the_installation_origin(installation):
     _, destination, run = installation
     result = run("full", {
-        "FLUXOMNI_PUBLIC_URL": "https://connect.fluxomni.io",
+        "FLUXOMNI_PUBLIC_URL": "https://app.fluxomni.io",
         "FLUXOMNI_CONNECT_GATEWAY_KEY_ID": "staging-key",
         "FLUXOMNI_CONNECT_GATEWAY_PUBLIC_KEY": "A" * 43,
     })
