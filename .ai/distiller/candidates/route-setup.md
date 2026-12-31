@@ -6,7 +6,7 @@
     "docs/src/api/workflows.md": "6f5f61ed0cff1b64db33ae6d8b99dfa26aad90030baa113f1759fdc549b25c67",
     "docs/src/getting-started/first-stream.md": "9731d6a892a89142939d40d4ac9439ba3749b9f03d45ff4c53b0bc75386aae00",
     "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
-    "docs/src/user-guide/routes.md": "eaeffb19f9e8b37781f5feb2d5d69947b9fead307af1dde3f726de2ddceb2b93",
+    "docs/src/user-guide/routes.md": "731cae5fc46c410d95ba4f49ce7a11a55df4dbd13741f3fb96009e54749eb934",
     "scripts/generated-version-map.sh": "03ec8709adccee4c439d16cb88064b41976483a24bac22afda368876afbea543"
   },
   "topic": {
@@ -93,7 +93,7 @@ The output dialog also supports:
 
 - **Preview URL** — an optional URL associated with that destination.
 - **Video framing** — **Original** sends Program video as it is. **Portrait Fit** sends a vertical 720×1280 copy. New Instagram and TikTok destinations start in Portrait Fit.
-  In edge builds after 26.4.2, an RTMP or RTMPS output can also use **Portrait Fill**. The picture covers the 720×1280 frame with no black bars, and the parts outside the frame are cut. For a wide picture choose which part to keep: **Left**, **Centre** or **Right**. Each framing that a route uses (Fit, Fill left, Fill centre, Fill right) runs its own vertical encoder on the node, so plan CPU for up to four. Update the media nodes together with the control plane. An older node does not get fill outputs until it is updated; its other outputs keep running.
+  In edge builds after 26.4.2, an RTMP or RTMPS output can also use **Portrait Fill**. The picture covers the 720×1280 frame with no black bars, and the parts outside the frame are cut. For a wide picture choose which part to keep: **Left**, **Centre** or **Right**. Each framing that a route uses (Fit, Fill left, Fill centre, Fill right) runs its own vertical encoder on the node, so a route can run up to four. Node capacity limits do not count them. Update the media nodes together with the control plane. An older node does not get fill outputs until it is updated; its other outputs keep running.
 - **Video & audio** — an optional step to change the audio or add mix-ins.
 
 Source: docs/src/api/workflows.md
