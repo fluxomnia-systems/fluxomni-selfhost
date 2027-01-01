@@ -1748,3 +1748,26 @@ def test_observability_installer(installation, target):
     rejected = run(target, options, enable, piped=True)
     assert rejected.returncode != 0 and "do not match" in rejected.stderr
     assert not active.exists()
+
+
+@pytest.mark.parametrize("target", ["full", "media-node"])
+def test_observability_existing_install_umask(installation, target):
+    assets, destination, run = installation
+    compose = "docker-compose.yml" if target == "full" else "docker-compose.media-node.yml"
+    destination.mkdir()
+    shutil.copyfile(assets / compose, destination / "docker-compose.yml")
+    (destination / ".env").write_text("FLUXOMNI_VERSION=v26.4.2\n")
+    for name in ("videos", "dvr", "srs-http"):
+        (destination / "data" / name).mkdir(parents=True)
+
+    active = destination / ".observability/active.json"
+    previous = os.umask(0o002)
+    try:
+        enabled = run(target, {}, ["--observability", "on"], piped=True)
+        assert enabled.returncode == 0, enabled.stdout + enabled.stderr
+        mode = active.stat().st_mode & 0o777
+        disabled = run(target, {"TEST_OFFLINE": "1"}, ["--observability", "off"], piped=True)
+        assert disabled.returncode == 0, f"mode {mode:04o}: {disabled.stderr}"
+        assert mode == 0o600 and not active.exists()
+    finally:
+        os.umask(previous)

@@ -238,7 +238,7 @@ esac
 prepare_observability() {
   local source="${FLUXOMNI_REPO_RAW:-$raw_root/main}" file
   local files=(run.py collector.py compose.yaml full.yaml media-node.yaml nginx.conf)
-  local digest bundle_sha256=b5b19e43a2e02c72dc5491469d6e4fdf3efa30d9479a228a6824e1cc93334086
+  local digest bundle_sha256=0b46e715101dd93af4a950bcde3a120231093ccce1e8e87c489dfb19f1006194
   [[ "$source" == https://* ]] || fail 'Observability needs an HTTPS asset source.'
   for file in "${files[@]}"; do
     curl -q -fsSL --proto '=https' --connect-timeout 10 --max-time 60 "$source/observability/$file" -o "$temporary/$file" ||

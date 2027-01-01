@@ -161,7 +161,9 @@ def manage(args, docker):
         (revision / name).chmod(0o644)
     record["compose_sha256"] = compose_digest(revision)
     pending = revision / "settings.json"
-    pending.write_text(json.dumps(record))
+    fd = os.open(pending, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w") as stream:
+        json.dump(record, stream)
     # On first activation keep enough information to stop a partially started
     # project after interruption. An update keeps the old record until healthy.
     if not previous:
