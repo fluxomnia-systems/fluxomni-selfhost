@@ -28,7 +28,7 @@ The node must run the same release as the control plane. In v26.4.1, select that
 | Output to another route on the same node | Yes. |
 | Output to another route on a different node | Yes, when the receiving node has an open [Node forwarding port](#node-forwarding-port). |
 
-From 26.4.2, the Monitor shows the label **Via server** while it plays such a route. Update the media node together with the control plane. An older node shows a text that it must be updated. One control plane allows 8 open previews from private nodes. The Monitor and the output preview share this limit. An output preview can use up to 20 Mbit/s and stops after 30 minutes. A browser that cannot play this video shows a text about it.
+From 26.4.2, the Monitor shows the label **Via server** while it plays such a route. Update the media node together with the control plane. An older node shows a text that it must be updated. One control plane allows 8 open previews from private nodes. The Monitor and the output preview share this limit. An output preview can use up to 20 Mbit/s and stops after 30 minutes. A browser that cannot play this video shows a text about it. In edge builds after 26.4.2 this text names iOS 17.1 as the oldest iPhone system that plays it and says to open the route on a computer.
 
 One control plane also allows 8 open recording transfers from private nodes. All recording transfers of one node share up to 20 Mbit/s.
 
@@ -69,7 +69,7 @@ With a publish key, you can also do this in stable releases. You can process a p
 4. Add your platform outputs to the receiving route.
 5. Add a file fallback to the receiving route. It plays when the private node or its network stops. Use a clip with movement, because a still picture can fail to play.
 
-One processing route can feed several receiving routes, for example a horizontal and a vertical one. Set the vertical framing on the Custom output to encode on the private node, or on the platform output to encode on the public node.
+One processing route can feed several receiving routes, for example a horizontal and a vertical one. Set the vertical layout on the Custom output to encode on the private node, or on the platform output to encode on the public node.
 
 ### Measured limits
 
@@ -93,7 +93,7 @@ The publish address contains the publish key of the receiving route. Treat it as
 
 ## GPU encoding
 
-A media node can encode vertical outputs on an NVIDIA GPU. Everything else, such as playlist preparation, stays on the CPU. Original outputs copy the video, so a GPU does not change them.
+A media node can encode vertical outputs on an NVIDIA GPU. Everything else, such as playlist preparation, stays on the CPU. Outputs with the Program layout copy the video, so a GPU does not change them.
 
 > This feature is new in 26.4.2. Releases up to 26.4.1 encode on the CPU, and the installer refuses `--gpu on` for them.
 
@@ -119,18 +119,18 @@ The channel plays files all day. The GPU computer at home or in the office makes
 
 1. Add the computer as a private node with `--gpu on`.
 2. Create the playlist route and pin it to this node with **Runs on** under **More settings**.
-3. Add the TikTok and Instagram outputs. They start in **Portrait Fit**, so the GPU encodes them. The node sends them directly to the platforms.
-4. Add the horizontal outputs with **Original** framing. They copy the video and do not use the GPU.
+3. Add the TikTok and Instagram outputs. They start with the **Vertical, whole** layout (**Portrait Fit** in 26.4.2), so the GPU encodes them. The node sends them directly to the platforms.
+4. Add the horizontal outputs with the **Program** layout (**Original** in 26.4.2). They copy the video and do not use the GPU.
 
-The upload of the private network carries every output. Count about the stream bitrate for each Original output and about 3 Mbit/s for each vertical one.
+The upload of the private network carries every output. Count about the stream bitrate for each output with the Program layout and about 3 Mbit/s for each vertical one.
 
 ### Encode at home, distribute from a public node
 
 The private network has a small upload, or you want a fallback when it stops.
 
 1. Follow [Send processed media to other routes](#send-processed-media-to-other-routes). Create one receiving route for the horizontal channel and one for the vertical channel.
-2. For the vertical channel, set **Portrait Fit** on the Custom output of the processing route. Then the GPU of the private node encodes it once.
-3. Put the platform outputs on the receiving routes with **Original** framing. TikTok and Instagram outputs start in Portrait Fit, so change them to Original on the vertical route. The public node then only copies the video, so a small server is enough.
+2. For the vertical channel, set **Vertical, whole** (**Portrait Fit** in 26.4.2) on the Custom output of the processing route. Then the GPU of the private node encodes it once.
+3. Put the platform outputs on the receiving routes with the **Program** layout. TikTok and Instagram outputs start with Vertical, whole, so change them to Program on the vertical route. The public node then only copies the video, so a small server is enough.
 
 The private network then uploads one horizontal and one vertical copy. The public node sends them to every platform. When the private node stops, the receiving routes play their file fallback.
 

@@ -46,7 +46,12 @@ Source: docs/src/user-guide/routes.md
 The output dialog also supports:
 
 - **Preview URL** — an optional URL associated with that destination.
-- **Video framing** — **Original** sends Program video as it is. **Portrait Fit** sends a vertical 720×1280 copy. New Instagram and TikTok destinations start in Portrait Fit.
+- **Layout** — the shape of the picture that the output gets, chosen with three buttons for an RTMP or RTMPS address. 26.4.2 has two buttons, **Original** and **Portrait Fit**.
+  - **Program** (**Original** in 26.4.2) sends the picture as it is.
+  - **Vertical, whole** (**Portrait Fit** in 26.4.2) puts the whole picture into a vertical 720×1280 frame, with bars. New Instagram and TikTok destinations start with it.
+  - **Vertical, fill**, in edge builds after 26.4.2, covers the 720×1280 frame with no bars, and the parts outside the frame are cut. For a wide picture choose which part to keep: **Left**, **Centre** or **Right**. The **9:16** badge of the output row shows the layout when you point at it, for example "Vertical, fill left · 720×1280".
+
+  The form shows the layout buttons only for an RTMP or RTMPS address. Each vertical layout that a route uses (whole, fill left, fill centre, fill right) runs its own vertical encoder on the node, so a route can run up to four. Node capacity limits do not count them. Update the media nodes together with the control plane. An older node does not get fill outputs until it is updated; its other outputs keep running.
 - **Video & audio** — an optional step to change the audio or add mix-ins.
 
 Source: docs/src/api/workflows.md

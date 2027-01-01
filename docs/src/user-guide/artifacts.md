@@ -59,6 +59,16 @@ Expand the panel to inspect:
 
 Fluxomni rejects uploads before they exceed the backend admission limit. The rejected upload also appears in System health as a storage issue so operators can free space or move content before retrying.
 
+When files are stored or staged on the local disk, the limit cannot be more than the free space on that disk. Media nodes on the same disk keep cached copies of Library files there too.
+
+In edge builds after 26.4.2:
+
+- After you delete a Library file, the media node removes its cached copy within about a minute once the copy is 10 minutes old. In 26.4.2 the copy could stay up to 25 hours, and a new upload on the same disk could be refused for that time.
+- An upload in progress counts once, so a second upload at the same time is not refused when it fits.
+- The System health alert says that the storage did not have enough room for the file.
+
+See [Disk Space](../getting-started/troubleshooting.md#disk-space) when uploads or playlist downloads are refused.
+
 For durable artifact storage beyond the local disk, enable the S3-compatible backend: see [Object Storage (Garage)](../getting-started/object-storage.md).
 
 ## Playlist Reuse

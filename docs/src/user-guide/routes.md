@@ -49,7 +49,7 @@ Media nodes make the pictures, so update the media nodes together with the contr
 In the Classic look a **View** switch chooses **Compact**, **Expanded**, or **Signal**. The browser remembers the choice. Compact is the default there.
 
 - **Compact** shows one row per route with its status, **Active source** and **Delivery**. Select a row to see route details beside the list, with a muted monitor when a preview is available. On a phone, the details open in a bottom sheet.
-- **Expanded** shows a card per route with its inputs and outputs. **Scope** chooses whether search looks at **Inputs**, **Outputs**, or both. **Open workspace →** opens the route page, and the input switch enables or disables that input.
+- **Expanded** shows a card per route with its inputs and outputs. **Scope** chooses whether search looks at **Sources** (**Inputs** in 26.4.2), **Outputs**, or both. **Open workspace →** opens the route page, and the input switch enables or disables that input.
 - **Signal** shows the lanes described above, always in full size.
 
 ![The Routes page in the Compact view of the Classic look](../images/user-guide/routes-list.jpg)
@@ -61,11 +61,26 @@ A route shows the same status in every view and on its own page:
 - **Pending** — the route waits for a source.
 - **Running** — the route carries media, but no output is live.
 - **LIVE** — at least one output is live.
-- **Disabled** — the route is turned off. Its configuration is kept.
+- **Disabled** — the route is turned off. Its configuration is kept. Turning a route off also stops its playlist. See [When a playlist is not playing](#when-a-playlist-is-not-playing).
 
 A route can also show **Idle**, **Converging**, or **Error**.
 
 Admins and Operators can enable or disable a route from the list and from the route page. Disabling asks for confirmation.
+
+### Deleting a route and its files
+
+This section describes edge builds after 26.4.2.
+
+The window that asks before a route is deleted has the checkbox **Also delete the files of this route**. It is off each time the window opens. The window for several selected routes has the same checkbox, named **Also delete the files of these routes**.
+
+When the checkbox is on, deleting the route also deletes its playlist files, its stinger and its file backup from the Library:
+
+- A file that another route, a rundown or a slideshow still uses stays.
+- An operator deletes only files that the operator added. An administrator deletes them no matter who added them.
+- Recordings stay.
+- A file that stays is not reported. Check the Library afterwards.
+
+A route deleted without this window keeps its files. This is the case for a delete through MCP, and for a single route deleted while delete confirmations are turned off. A linked route and several selected routes always get the window. In the API the choice is the optional `deleteFiles` argument of `removeRoute`.
 
 ## Creating a Route
 
@@ -96,7 +111,7 @@ Keep **More settings** closed for a basic setup. It holds:
 
 Add a file fallback later on the route page, under **Sources**.
 
-In the Classic look the same settings are in four sections: Route identity, Route protocol, Execution placement and Advanced routing.
+In the Classic look the same settings are in four sections: Route identity, Route protocol, Runs on (**Execution placement** in 26.4.2) and Advanced routing.
 
 ### Step-by-step: create a route
 
@@ -166,7 +181,7 @@ The sound is measured on the server, so the mute button of the player does not c
 Under the facts, these details open one at a time:
 
 - **Output format** — the video and audio format the route expects. **Auto** takes it from the source. The Classic look names it **Baseline**.
-- **Playback links** — addresses for players and the list of viewers. The Classic look names it **Relay**.
+- **Playback links** — addresses for players and the list of viewers. In 26.4.2 the Classic look names it **Relay**.
 - **Ready to go live?** — a checklist for the flow you plan to run. See [Playlist programming](#playlist-programming). The Classic look names it **Go-live readiness**.
 - **Diagnostics** — while it is open, the page also shows all measured numbers: **Coming in**, **Picture**, **Frame rate**, **Sound** and **Going out**, and the node that runs the route.
 - **Translation** — shown when the route has it.
@@ -174,6 +189,7 @@ Under the facts, these details open one at a time:
 ### Outputs
 
 - A route with up to 6 outputs shows one full row for each. A larger route shows short tiles grouped by platform. Select a tile to open the full row.
+- In edge builds after 26.4.2, a route with up to 6 outputs and at least one vertical output lists its rows under the picture they send: **Program** first, then **Vertical** (outputs with a **Vertical, whole** or **Vertical, fill** layout). On a page of 1100 px or wider each picture is a node on the lines between the Monitor and its outputs. The nodes only show which picture an output gets. They change nothing.
 - A failed, unstable or disabled output has a word beside its name. A failed output can also show a short reason, such as "connection refused" or "timed out". The page never shows the address or the error text of the worker, because they can hold a stream key.
 - The heading and each group show the sum of the measured output bitrates.
 - **Add output** is always visible. **Add** in a group opens the same dialog with that platform selected.
@@ -215,7 +231,12 @@ Split and Stacked show the first 8 outputs of a route with more than 10 and a bu
 The output dialog also supports:
 
 - **Preview URL** — an optional URL associated with that destination.
-- **Video framing** — **Original** sends Program video as it is. **Portrait Fit** sends a vertical 720×1280 copy. New Instagram and TikTok destinations start in Portrait Fit.
+- **Layout** — the shape of the picture that the output gets, chosen with three buttons for an RTMP or RTMPS address. 26.4.2 has two buttons, **Original** and **Portrait Fit**.
+  - **Program** (**Original** in 26.4.2) sends the picture as it is.
+  - **Vertical, whole** (**Portrait Fit** in 26.4.2) puts the whole picture into a vertical 720×1280 frame, with bars. New Instagram and TikTok destinations start with it.
+  - **Vertical, fill**, in edge builds after 26.4.2, covers the 720×1280 frame with no bars, and the parts outside the frame are cut. For a wide picture choose which part to keep: **Left**, **Centre** or **Right**. The **9:16** badge of the output row shows the layout when you point at it, for example "Vertical, fill left · 720×1280".
+
+  The form shows the layout buttons only for an RTMP or RTMPS address. Each vertical layout that a route uses (whole, fill left, fill centre, fill right) runs its own vertical encoder on the node, so a route can run up to four. Node capacity limits do not count them. Update the media nodes together with the control plane. An older node does not get fill outputs until it is updated; its other outputs keep running.
 - **Video & audio** — an optional step to change the audio or add mix-ins.
 
 ### Editing a route
@@ -236,6 +257,24 @@ Choose the **Playlist** or **Everything** view of the route page to manage file-
 - **Queue status** — readiness, local-file count, mismatch warnings, and stream errors.
 - **Google Drive import** — load files from a Drive folder or file URL/ID, then start downloads to the assigned media node. Configure the required API key first in [Settings → Artifacts → Google Drive](settings.md#google-drive).
 - **File list** — codec metadata plus signal-integrity badges such as **REF**, **DIFF**, or **ERROR**.
+
+### When a playlist is not playing
+
+This section describes edge builds after 26.4.2.
+
+Turning a route off stops its playlist. Turning the route on again does not start the playlist. Start it yourself when you are ready.
+
+The route page shows a notice at the top when the playlist of an enabled route is not playing and you did not stop it:
+
+- **Playlist stopped** — the route was turned off while the playlist was playing. The notice comes back after a server restart, until the playlist is started.
+- **Playlist failed** — a file did not start or stopped with an error.
+- **Scheduled start did not happen** — a scheduled start was skipped, blocked or failed. The notice gives the planned time and the reason. It also appears for a one-time start that is still waiting 60 seconds after its time.
+
+**Start playlist** in the notice opens the playlist and starts it the same way as the Play button, with the same confirmation. Users who cannot change the route do not see the button. A missed start with an empty queue shows no button either; add files first. **Playlist stopped** and **Scheduled start did not happen** can be dismissed for the current page. They return after a reload while the cause remains.
+
+A stopped playlist and a missed scheduled start are also route issues. The Routes list and [System health](attention.md) show them, so you see them without opening the route. A scheduled start that found the playlist already playing, or the route turned off, raises no alert.
+
+The missed start alert ends when the playlist starts, when you change, pause or remove the recurring schedule, or when you turn the route off.
 
 ### Playlist programming
 
