@@ -41,6 +41,9 @@ import sys
 
 name, args = Path(sys.argv[0]).name, sys.argv[1:]
 if name == "curl":
+    if os.environ.get("TEST_OFFLINE"):
+        Path(os.environ["TEST_ASSETS"]).parent.joinpath("unexpected-download").touch()
+        sys.exit(22)
     url = next(arg for arg in args if arg.startswith("https://"))
     if url == "https://app.fluxomni.io/.well-known/fluxomni-gateway.json":
         with (Path(os.environ["TEST_ASSETS"]).parent / "discoveries").open("a") as log:
@@ -79,6 +82,8 @@ if name == "curl":
         if not url.startswith(os.environ.get("TEST_CAPACITY_HELPER_ROOT", os.environ["FLUXOMNI_REPO_RAW"]) + "/"):
             sys.exit(22)
     relative = "scripts/" + url.rsplit("/", 1)[1] if "/scripts/" in url else url.rsplit("/", 1)[1]
+    if "/observability/" in url:
+        relative = "observability/" + url.rsplit("/", 1)[1]
     source = Path(os.environ["TEST_ASSETS"]) / relative
     if not source.exists():
         if "--write-out" in args:
@@ -125,6 +130,19 @@ elif name == "docker":
     with open(Path(os.environ["TEST_ASSETS"]).parent / "docker.jsonl", "a") as log:
         # Keep payloads out of this sequence ledger; tests inspect service order.
         log.write(json.dumps(args[:4] if args[:2] == ["compose", "exec"] else args) + "\n")
+    if args[:2] == ["compose", "--env-file"] and "observability" in args:
+        if args[-1] == "down":
+            if Path("fail-stop").exists():
+                sys.exit(1)
+            sys.exit(subprocess.run([os.environ["REAL_DOCKER"], *args[:-1], "config", "--quiet"]).returncode)
+        failure = Path("fail-metrics-once")
+        if failure.exists():
+            failure.unlink()
+            sys.exit(1)
+        prefix = args[:args.index("up")]
+        rendered = subprocess.check_output([os.environ["REAL_DOCKER"], *prefix, "config", "--format", "json"])
+        Path("metrics.json").write_bytes(rendered)
+        sys.exit(0)
     original_args = args
     if args[:3] == ["compose", "--profile", "auto-update"]:
         args = ["compose", *args[3:]]
@@ -1608,3 +1626,148 @@ def test_offline_admin_rejects_public_fifo_before_reading(installation):
         assert pipe.read(len(data)) == data
     assert not (destination / "started.json").exists()
     assert "--password-stdin" not in (assets.parent / "docker.jsonl").read_text()
+
+
+@pytest.mark.parametrize("target", ["full", "media-node"])
+def test_observability_installer(installation, target):
+    assets, destination, run = installation
+    options = {"FLUXOMNI_VERSION": "v26.4.2", "FLUXOMNI_REPO_RAW": "https://assets.invalid/v26.4.2"}
+    enable = ["--observability", "on"]
+    disable = ["--observability", "off"]
+    active = destination / ".observability/active.json"
+
+    def launch(args):
+        result = run(target, options, args, piped=True)
+        assert result.returncode == 0, result.stdout + result.stderr
+
+    # Exercise both fresh paths and toggling an existing install.
+    if target == "media-node":
+        launch([])
+        assert not active.exists() and not (destination / "metrics.json").exists()
+    launch(enable)
+    metrics = json.loads((destination / "metrics.json").read_text())
+    assert set(metrics["services"]) == {"collector", "proxy"}
+    collector = metrics["services"]["collector"]
+    proxy = metrics["services"]["proxy"]
+    assert "ports" not in collector
+    assert set(collector["networks"]) == {"metrics"}
+    assert metrics["networks"]["metrics"]["internal"]
+    assert metrics["networks"]["metrics"]["driver_opts"]["com.docker.network.bridge.gateway_mode_ipv4"] == "isolated"
+    assert proxy["ports"][0]["host_ip"] == "127.0.0.1"
+    assert proxy["ports"][0]["published"] == "9817"
+    for service in (collector, proxy):
+        assert all(v["read_only"] for v in service["volumes"])
+        assert service["cap_drop"] == ["ALL"] and service["read_only"]
+        assert service["environment"]["HTTP_PROXY"] == ""
+        assert service["environment"]["HTTPS_PROXY"] == ""
+        assert service["user"] == f"{os.getuid()}:{os.getgid()}"
+    assert len(proxy["volumes"]) == 1
+    assert "test-token" not in str(metrics) and "node-secrets" not in str(metrics)
+    mounts = {v["target"]: v for v in collector["volumes"]}
+    assert ("/relay" in mounts) == (target == "full")
+    assert mounts["/cache"]["type"] == ("volume" if target == "full" else "bind")
+    assert collector["environment"]["INSTALL_TARGET"] == target
+    env_before = (destination / ".env").read_bytes()
+    before = active.read_bytes()
+    launch(enable)
+    assert active.read_bytes() == before
+    assert (destination / ".env").read_bytes() == env_before
+
+    # Force a bundle change and a failed update, then verify rollback.
+    revision = active.parent / json.loads(before)["revision"]
+    (revision / "collector.py").write_text("# previous version")
+    (destination / "fail-metrics-once").touch()
+    result = run(target, options, enable, piped=True)
+    assert result.returncode != 0
+    assert active.read_bytes() == before
+    assert not (destination / "fail-metrics-once").exists()
+    assert len(list(active.parent.glob("tmp*"))) == 1
+    assert json.loads((destination / "metrics.json").read_text()) == metrics
+
+    launch(None)  # Standard capacity upgrade retains monitoring and refreshes assets.
+    assert active.read_bytes() != before and not revision.exists()
+    assert "FLUXOMNI_OTLP_ENDPOINT=" not in (destination / ".env").read_text()
+    # An old launcher seeing newer assets refuses enable, but can always stop locally.
+    source = assets / "observability/collector.py"
+    original = source.read_bytes()
+    source.write_text("# unverified")
+    saved = active.read_bytes()
+    rejected = run(target, options, enable, piped=True)
+    assert rejected.returncode != 0 and "do not match" in rejected.stderr
+    rejected = run(target, options, None, piped=True)
+    assert rejected.returncode != 0 and "do not match" in rejected.stderr
+    assert active.read_bytes() == saved
+    source.write_bytes(original)
+    offline = {**options, "TEST_OFFLINE": "1"}
+    ledger = assets.parent / "docker.jsonl"
+    offset = ledger.stat().st_size
+    record = json.loads(saved)
+    active.write_text(json.dumps({k: v for k, v in record.items() if k != "compose_sha256"}))
+    missing = active.read_bytes()
+    assert run(target, offline, disable, piped=True).returncode != 0
+    assert run(target, options, enable, piped=True).returncode != 0
+    assert active.read_bytes() == missing
+    active.write_bytes(saved)
+    remote = {**offline, "TEST_DOCKER_ENDPOINT": "tcp://remote.invalid:2375"}
+    assert run(target, remote, disable, piped=True).returncode != 0
+    active.write_text(json.dumps({**record, "project": "other-observability"}))
+    assert run(target, offline, disable, piped=True).returncode != 0
+    active.write_bytes(saved)
+    compose = active.parent / record["revision"] / "compose.yaml"
+    trusted = compose.read_bytes()
+    compose.write_text("# tampered")
+    assert run(target, offline, disable, piped=True).returncode != 0
+    compose.write_bytes(trusted)
+    stop_failure = destination / "fail-stop"
+    stop_failure.touch()
+    assert run(target, offline, disable, piped=True).returncode != 0
+    assert active.read_bytes() == saved
+    stop_failure.unlink()
+    assert run(target, offline, disable, piped=True).returncode == 0
+    launch(disable)
+    assert not active.exists()
+    commands = [json.loads(line) for line in ledger.read_bytes()[offset:].splitlines()]
+    changes = [cmd for cmd in commands if set(cmd) & {"up", "down", "stop", "restart"}]
+    assert len(changes) == 2
+    assert all(cmd[-1] == "down" and cmd[cmd.index("-p")+1] == record["project"] for cmd in changes)
+    assert not (assets.parent / "unexpected-download").exists()
+
+    # Simulate interruption after persisting the first record and failed cleanup.
+    (destination / "fail-metrics-once").touch()
+    stop_failure.touch()
+    assert run(target, options, enable, piped=True).returncode != 0 and active.exists()
+    stop_failure.unlink()
+    (destination / ".install-pending").touch()
+    assert run(target, offline, disable, piped=True).returncode == 0
+    (destination / ".install-pending").unlink()
+    assert not active.exists() and not (assets.parent / "unexpected-download").exists()
+    assert (destination / "data/videos").is_dir()
+    assert "observability" not in (destination / "docker-compose.yml").read_text()
+
+    (assets / "observability/collector.py").write_text("# unverified")
+    rejected = run(target, options, enable, piped=True)
+    assert rejected.returncode != 0 and "do not match" in rejected.stderr
+    assert not active.exists()
+
+
+@pytest.mark.parametrize("target", ["full", "media-node"])
+def test_observability_existing_install_umask(installation, target):
+    assets, destination, run = installation
+    compose = "docker-compose.yml" if target == "full" else "docker-compose.media-node.yml"
+    destination.mkdir()
+    shutil.copyfile(assets / compose, destination / "docker-compose.yml")
+    (destination / ".env").write_text("FLUXOMNI_VERSION=v26.4.2\n")
+    for name in ("videos", "dvr", "srs-http"):
+        (destination / "data" / name).mkdir(parents=True)
+
+    active = destination / ".observability/active.json"
+    previous = os.umask(0o002)
+    try:
+        enabled = run(target, {}, ["--observability", "on"], piped=True)
+        assert enabled.returncode == 0, enabled.stdout + enabled.stderr
+        mode = active.stat().st_mode & 0o777
+        disabled = run(target, {"TEST_OFFLINE": "1"}, ["--observability", "off"], piped=True)
+        assert disabled.returncode == 0, f"mode {mode:04o}: {disabled.stderr}"
+        assert mode == 0o600 and not active.exists()
+    finally:
+        os.umask(previous)

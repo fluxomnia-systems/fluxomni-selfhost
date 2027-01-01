@@ -1,0 +1,53 @@
+# For a dedicated, operator-managed OpenTelemetry Collector Contrib instance.
+# Stable v26.4.2 uses the same gRPC endpoint for metrics and traces.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+        max_recv_msg_size_mib: 4
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 96
+    spike_limit_mib: 16
+  filter:
+    error_mode: propagate
+    metrics:
+      metric:
+        - 'not IsMatch(name, "^fluxomni[.](node[.]heartbeat_interval_seconds|media_node[.]manifest_snapshot_age_seconds|manifest_sync[.]request_total|graphql[.]request_total|ffmpeg[.]process_restart_total)$")'
+      datapoint:
+        - 'attributes["outcome"] != nil and not IsMatch(attributes["outcome"], "^(ok|error|unknown)$")'
+        - 'attributes["process_kind"] != nil and not IsMatch(attributes["process_kind"], "^(copy|audio_selection|transcoding|mixing|file|unknown)$")'
+  transform:
+    error_mode: propagate
+    metric_statements:
+      - keep_keys(resource.attributes, [])
+      - set(metric.description, "")
+      - set(metric.unit, "")
+      - keep_keys(datapoint.attributes, ["outcome", "process_kind"])
+
+exporters:
+  nop: {}
+  prometheus:
+    endpoint: 0.0.0.0:9464
+    metric_expiration: 5m
+    enable_open_metrics: false
+    without_scope_info: true
+
+service:
+  telemetry:
+    logs:
+      level: error
+    metrics:
+      level: none
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter]
+      exporters: [nop]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, filter, transform]
+      exporters: [prometheus]

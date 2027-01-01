@@ -538,3 +538,41 @@ Test replacement with a disposable signing key. Invalid signatures, hashes, vers
 ## Installer readiness URL
 
 The full installer reports the saved public Web UI URL at completion. Installs without a public URL use the browser HTTP address derived from the configured host and frontend port.
+
+## Optional storage collector
+
+[[observability/README.md|Private storage metrics]] runs in a separate Compose project.
+The launcher accepts `--observability on|off` for full and standalone installs.
+A fresh install defaults to off.
+
+The launcher verifies its optional bundle before use. The application installer
+and Compose files still follow the release map. After editing the bundle,
+update bundle_sha256 in install.sh with the first field of this command in
+the observability directory.
+
+```sh
+sha256sum run.py collector.py compose.yaml full.yaml media-node.yaml nginx.conf | sha256sum
+```
+
+Only the proxy publishes a port, on IPv4 loopback. The scanner has only an
+internal network with isolated IPv4 gateway mode. The proxy also has a
+regular bridge. Both run with the media runtime IDs. Full installs use the
+external cache volume and the control-plane relay. Standalone nodes use videos
+as cache and omit relay. Hard links stay in the filesystem residual.
+
+The operator-owned .observability/active.json records the Compose project,
+asset revision, Compose digest and mount settings. It lets an interrupted
+first activation be stopped. Standalone off uses only the saved launcher,
+local Docker and the installed project. It checks ownership, target, project
+name and the installed Compose digest. It never runs downloaded or installed
+Python helpers. A missing or invalid recorded digest blocks both updates
+and removal.
+Enable and monitored upgrades reject an unavailable or mismatched main
+bundle before running the release installer. Upgrades reuse unchanged
+revisions, switch after health checks and attempt to recover the last configuration on failure. Disabling removes
+the active record after Compose stops the monitoring project. No app .env,
+telemetry, Fleet enrollment or firewall change is needed.
+
+Run the observability unittest suite and the observability_installer cases
+in tests/test_install.py. They cover accounting, the cached endpoint, activation,
+retention across upgrades, rollback, removal and mismatched assets.

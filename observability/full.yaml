@@ -1,0 +1,17 @@
+services:
+  collector:
+    volumes:
+      - type: bind
+        source: ${RELAY_DIR:?use run.py}
+        target: /relay
+        read_only: true
+        bind: {create_host_path: false}
+      - type: volume
+        source: cache
+        target: /cache
+        read_only: true
+        volume: {nocopy: true}
+volumes:
+  cache:
+    external: true
+    name: ${CACHE_VOLUME:?use run.py}

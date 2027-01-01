@@ -6,6 +6,7 @@ arguments=()
 target="${FLUXOMNI_INSTALL_TARGET:-full}"
 external_nodes=""
 gpu=""
+observability=""
 capacity_upgrade=0
 admin_input=""
 while [ "$#" -gt 0 ]; do
@@ -39,6 +40,11 @@ while [ "$#" -gt 0 ]; do
       shift 2
       continue
       ;;
+    --observability)
+      case "${2:-}" in on|off) observability="$2" ;; *) echo 'Error: --observability requires on or off.' >&2; exit 1 ;; esac
+      shift 2
+      continue
+      ;;
     --gpu)
       case "${2:-}" in on|off) gpu="$2" ;; *) echo 'Error: --gpu requires on or off.' >&2; exit 1 ;; esac
       shift 2
@@ -56,6 +62,12 @@ Usage:
   install.sh media-node --capacity-upgrade node --confirm-control-plane-ready
   install.sh full --external-nodes <on|off>
   install.sh <full|media-node> --gpu <on|off>
+  install.sh <full|media-node> --observability <on|off>
+
+Private storage metrics:
+  - Off by default. Enable local storage metrics at http://127.0.0.1:9817/metrics.
+  - Upgrades keep the current setting unless you explicitly change it.
+  - Existing installs change only the monitoring project.
 
 Defaults:
   - No argument installs the full single-host stack.
@@ -158,6 +170,7 @@ install_tools() {
 }
 
 if [ "${arguments[0]:-}" = tools ]; then
+  [ -z "$observability" ] || { echo "Error: tools cannot configure monitoring." >&2; exit 1; }
   [ "${#arguments[@]}" -eq 1 ] || { echo 'Error: "tools" takes no other arguments.' >&2; exit 1; }
   install_tools || exit 1
   exit 0
@@ -219,6 +232,111 @@ case "$mode" in
   '') [ -n "$install_dir" ] && [ -f "$install_dir/.env" ] || fail 'No install mode selected.' ;;
   *) fail 'Choose server or personal.' ;;
 esac
+
+# The launcher owns this optional bundle. Never mix collector assets from
+# different revisions or change the application's release to enable it.
+prepare_observability() {
+  local source="${FLUXOMNI_REPO_RAW:-$raw_root/main}" file
+  local files=(run.py collector.py compose.yaml full.yaml media-node.yaml nginx.conf)
+  local digest bundle_sha256=0b46e715101dd93af4a950bcde3a120231093ccce1e8e87c489dfb19f1006194
+  [[ "$source" == https://* ]] || fail 'Observability needs an HTTPS asset source.'
+  for file in "${files[@]}"; do
+    curl -q -fsSL --proto '=https' --connect-timeout 10 --max-time 60 "$source/observability/$file" -o "$temporary/$file" ||
+      fail "Cannot download observability/$file."
+  done
+  digest=$(cd "$temporary" && sha256sum "${files[@]}" | sha256sum)
+  [ "${digest%% *}" = "$bundle_sha256" ] || fail 'Collector assets do not match this launcher.'
+}
+
+# Off must work with a saved launcher even when main has moved or is offline.
+# Never execute Python from the installation or use the app's environment for down.
+stop_observability() {
+  (cd "$install_dir" && python3 -I - "$target" "$@" <<'PY'
+import fcntl, hashlib, json, os, re, shutil, subprocess, sys
+from pathlib import Path
+
+def require(ok):
+    if not ok:
+        sys.exit("Cannot verify the installed monitoring project. No services stopped.")
+
+def owned(path):
+    info = path.lstat()
+    return info.st_uid == os.geteuid() and not (info.st_mode & 0o022) and not path.is_symlink()
+
+fcntl.flock(os.open(".", os.O_DIRECTORY), fcntl.LOCK_EX | fcntl.LOCK_NB)
+state = Path(".observability")
+active = state / "active.json"
+require(owned(state) and not state.stat().st_mode & 0o077 and owned(active))
+record = json.loads(active.read_bytes())
+target = sys.argv[1]
+values = record["values"]
+require(values["INSTALL_TARGET"] == target and re.fullmatch(r"tmp[a-z0-9_]+", record["revision"]))
+revision = state / record["revision"]
+require(owned(revision) and revision.is_dir())
+files = [revision / name for name in ("compose.yaml", "full.yaml", "media-node.yaml")]
+require(all(owned(file) and file.is_file() for file in files))
+require(hashlib.sha256(b"".join(hashlib.sha256(f.read_bytes()).digest() for f in files)).hexdigest() ==
+        record.get("compose_sha256"))
+require(set(values) <= {"INSTALL_TARGET", "COLLECTOR_USER", "HLS_DIR", "DVR_DIR",
+                        "CACHE_DIR", "CACHE_VOLUME", "RELAY_DIR"})
+docker = [*sys.argv[2:], "docker"]
+require(not os.getenv("DOCKER_HOST"))
+endpoint = subprocess.check_output([*docker, "context", "inspect", "--format", "{{.Endpoints.docker.Host}}"])
+require(endpoint.startswith(b"unix://"))
+config = json.loads(subprocess.check_output([*docker, "compose", "config", "--format", "json"]))
+project = config["name"] + "-observability"
+require(record["project"] == project and ("control-plane" in config["services"]) == (target == "full"))
+env = {k: v for k, v in os.environ.items() if not k.startswith("COMPOSE_")}
+if docker[0] == "sudo":
+    docker.insert(1, "--preserve-env=" + ",".join(values))
+subprocess.run([*docker, "compose", "--env-file", "/dev/null", "-p", project,
+                "-f", str(files[0]), "-f", str(revision / (target + ".yaml")),
+                "--profile", "observability", "down"], env={**env, **values}, check=True)
+active.unlink()
+shutil.rmtree(revision, ignore_errors=True)
+PY
+  )
+}
+
+configure_observability() {
+  local privilege=()
+  local options=("$observability" --target "$target")
+  command -v python3 >/dev/null || fail 'Observability requires python3.'
+  [ -z "${DOCKER_HOST:-}" ] && [[ "$(docker context inspect --format '{{.Endpoints.docker.Host}}')" == unix://* ]] ||
+    fail 'Observability requires the local Docker daemon.'
+  if ! docker info >/dev/null 2>&1; then
+    command -v sudo >/dev/null && [[ "$(sudo docker context inspect --format '{{.Endpoints.docker.Host}}')" == unix://* ]] &&
+      sudo docker info >/dev/null 2>&1 || fail 'Cannot access local Docker.'
+    options+=(--sudo)
+    privilege+=(sudo)
+  fi
+  if [ "$observability" = off ]; then
+    stop_observability "${privilege[@]}"
+    return
+  fi
+  (cd "$install_dir" && python3 -I "$temporary/run.py" "${options[@]}")
+}
+
+if [ -n "$observability" ]; then
+  [ -z "$external_nodes" ] || fail 'Change external nodes separately from monitoring.'
+  if [ -f "$install_dir/.env" ] && [ "$capacity_upgrade" = 0 ] &&
+    { [ ! -e "$install_dir/.install-pending" ] || [ "$observability" = off ]; }; then
+    [ -z "$gpu$admin_input" ] || fail 'Change observability separately on existing installs.'
+    case "${arguments[*]-}" in ""|"$target"|"--install-target $target") ;; *) fail 'Unexpected observability arguments.' ;; esac
+    [ -f "$install_dir/docker-compose.yml" ] || fail 'Missing installed Compose project.'
+    if [ "$observability" = off ] && [ ! -e "$install_dir/.observability/active.json" ]; then exit 0; fi
+    if [ "$observability" = on ]; then prepare_observability; fi
+    configure_observability
+    exit 0
+  fi
+elif [ -z "$external_nodes" ] && [ -f "$install_dir/.observability/active.json" ]; then
+  observability=on
+fi
+if [ "$observability" = on ]; then
+  prepare_observability
+elif [ ! -f "$install_dir/.observability/active.json" ]; then
+  observability=""
+fi
 
 # Change only the control port of an existing install. The version stays the same.
 # @lat: [[installation#External media nodes]]
@@ -405,4 +523,7 @@ if [ -f "$install_dir/docker-compose.yml" ] && [ -f "$install_dir/.env" ] && [ !
 fi
 if [ "$mode" = personal ] && [ -f "$install_dir/.env" ] && [ ! -e "$install_dir/.install-mode" ]; then
   printf '%s\n' personal > "$install_dir/.install-mode"
+fi
+if [ -n "$observability" ]; then
+  configure_observability || fail "Fluxomni installed. Fix monitoring and retry --observability $observability."
 fi
