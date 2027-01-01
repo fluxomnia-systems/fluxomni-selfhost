@@ -21,7 +21,7 @@ You need:
 
 ![The Add files menu showing upload and Drive import options](../images/user-guide/artifacts-add-files.jpg)
 
-If an upload is refused, open the storage panel at the top of **Artifacts**. It shows the free space and the reason. In 26.4.2, an upload made right after you delete files can be refused for a while, because the media node still holds its copies of the deleted files. Wait, or free more space, and try again.
+If an upload is refused, open the storage panel at the top of **Artifacts**. It shows the free space and the reason. In 26.4.2, an upload made right after you delete files can be refused, because the media node still holds its copies of the deleted files. It can keep them for up to 25 hours. Keep enough free space for the new files before you delete the old ones, or wait and try again.
 
 Imports from Google Drive start only when you ask for them. Fluxomni does not watch a Drive folder for new files by itself.
 
@@ -31,20 +31,20 @@ Imports from Google Drive start only when you ask for them. Fluxomni does not wa
 2. Enter a name, such as `Video channel`.
 3. Keep **RTMP** under **Video comes by**. A playlist does not use this address, but the route needs one source type.
 4. Clear **Switch to a backup when the signal is lost**. You have no backup encoder.
-5. Select **Create route**, then **Done** in the **Encoder setup** window. You do not need the publish address.
+5. Select **Create route**, then **Done** in the **Encoder setup** window if it opens. You do not need the publish address.
 
 ## Build the playlist
 
 1. Open the route and choose the **Playlist** view.
-2. Select **Add files**. The **Add to playlist** window opens on **Ready videos**.
+2. Select **Add files** (**Add** in the Classic look). The **Add to playlist** window opens on **Ready videos**.
 3. Select your videos, then select **Add to playlist**. The button shows how many files you selected.
 4. Check the queue. Each row shows the codec, picture size, frame rate and duration of the file. Use **Move up**, **Move down** or drag a row to change the order.
 
-Wait until the line above the queue says **Ready** with the number of local files. The media node has then fetched its copies.
+Wait until the line above the queue shows **Ready** and the number of local files, for example **3 local**. The media node has then fetched its copies.
 
 If the files differ in resolution, frame rate or codec, prepare them for the output format of the route. The window offers **Prepare selected videos for the output format** when it applies, and **Playlist actions** has **Prepare files** for the current queue. Preparation can take several minutes for long files. It does not change the original Library files.
 
-A row with a **DIFF** or **ERROR** badge does not match the others or could not be read. Prepare the files, or replace that file, before you start.
+A row with a **Diff** or **Error** badge does not match the others or could not be read. Prepare the files, or replace that file, before you start.
 
 ## Start the playlist
 
@@ -59,15 +59,15 @@ A row with a **DIFF** or **ERROR** badge does not match the others or could not 
 
 A new playlist plays the queue once and then stops. The route header goes back to **Pending** and nothing is sent.
 
-For a channel that keeps playing, select the loop button beside the play controls until it says **Playlist loop**. The button changes between **Loop disabled**, **Single file loop** and **Playlist loop**. With **Playlist loop**, **Planned program** shows that the playlist has no end.
+For a channel that keeps playing, select the loop button beside the play controls until the text next to it says **Playlist loop**. Each click moves to the next mode: off, one file in a loop, the whole playlist in a loop. Hold the pointer over the button to read the current mode. With **Playlist loop**, **Planned program** shows **Looping · no finite total**.
 
 ## Add one output
 
 1. On the route page, find **Outputs** and select **Add output**.
 2. Choose the platform, or **Custom** for your own address. The window has three steps: **Destination**, **Connection** and **Video & audio**. Paste the stream key in **Connection**.
-3. Finish the window, then turn on the switch of the new output.
+3. Select **Add destination** at the end, then turn on the switch of the new output.
 
-The route header changes to **LIVE**. Check the picture and the sound at the destination itself. See [First Stream](first-stream.md#add-one-output) for more detail on outputs.
+The route header changes to **LIVE** when the output is connected. Check the picture and the sound at the destination itself. See [First Stream](first-stream.md#add-one-output) for more detail on outputs.
 
 ## Start at a set time
 
