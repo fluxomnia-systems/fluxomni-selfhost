@@ -73,6 +73,8 @@ This section describes edge builds after 26.4.2.
 
 The window that asks before a route is deleted has the checkbox **Also delete the files of this route**. It is off each time the window opens. The window for several selected routes has the same checkbox, named **Also delete the files of these routes**.
 
+![The window that removes a route, with the checkbox for its files](../images/user-guide/after-2642/route-delete-files.jpg)
+
 When the checkbox is on, deleting the route also deletes its playlist files, its stinger and its file backup from the Library:
 
 - A file that another route, a rundown or a slideshow still uses stays.
@@ -267,12 +269,16 @@ Turning a route off stops its playlist. Turning the route on again does not star
 The route page shows a notice at the top when the playlist of an enabled route is not playing and you did not stop it:
 
 - **Playlist stopped** — the route was turned off while the playlist was playing. The notice comes back after a server restart, until the playlist is started.
+
+  ![The Playlist stopped notice at the top of the route page](../images/user-guide/after-2642/playlist-stopped-notice.jpg)
 - **Playlist failed** — a file did not start or stopped with an error.
 - **Scheduled start did not happen** — a scheduled start was skipped, blocked or failed. The notice gives the planned time and the reason. It also appears for a one-time start that is still waiting 60 seconds after its time.
 
 **Start playlist** in the notice opens the playlist and starts it the same way as the Play button, with the same confirmation. Users who cannot change the route do not see the button. A missed start with an empty queue shows no button either; add files first. **Playlist stopped** and **Scheduled start did not happen** can be dismissed for the current page. They return after a reload while the cause remains.
 
 A stopped playlist and a missed scheduled start are also route issues. The Routes list and [System health](attention.md) show them, so you see them without opening the route. A scheduled start that found the playlist already playing, or the route turned off, raises no alert.
+
+![The Routes list with an alert mark on the route whose playlist stopped](../images/user-guide/after-2642/routes-list-playlist-stopped.jpg)
 
 The missed start alert ends when the playlist starts, when you change, pause or remove the recurring schedule, or when you turn the route off.
 

@@ -272,6 +272,15 @@ export async function cleanupSeededLibraryFiles(
   return ids.length;
 }
 
+/** Removes the library files with the given ids. */
+export async function deleteLibraryFiles(
+  api: APIRequestContext,
+  ids: string[],
+): Promise<void> {
+  if (ids.length === 0) return;
+  await requestGraphql(api, DELETE_LIBRARY_FILES, { ids });
+}
+
 export async function uploadLibraryFile(
   api: APIRequestContext,
   opts: { name: string; contentType: string; body: Buffer },

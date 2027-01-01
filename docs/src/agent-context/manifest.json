@@ -6,7 +6,7 @@
     "sources": {
       "docs/src/getting-started/private-nodes.md": "c12d426c8c2871716f0a5866a8a7f00acb99ac314c1ea5c6f30e6334f6a733c9",
       "docs/src/getting-started/quick-start.md": "1c94db65c965cec4f2dec9b4193a021fd76eb3f96a5f3322d965d0cc7d39d1ea",
-      "docs/src/getting-started/troubleshooting.md": "9a7cab157f795f9136babc826fa987dca59565036a534b8fc3b90d2b96ee6409",
+      "docs/src/getting-started/troubleshooting.md": "d4c839f1ab02301fa3373615985a0087a920cd3ace39d813ff3ed3d732184508",
       "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
       "scripts/generated-version-map.sh": "03ec8709adccee4c439d16cb88064b41976483a24bac22afda368876afbea543"
     },
@@ -30,12 +30,12 @@
   "diagnostics": {
     "path": "diagnostics.txt",
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
-    "sha256": "d0a6626ed86d18dd272e040a78e732d4e1028b372bf1d86f3c84cc818b43331c",
+    "sha256": "cf5e6ebe8ad00770347528f25f7efc0398f5e45a69ee096ca8a99c0c2e54bf46",
     "sources": {
       "docs/src/getting-started/monitoring.md": "8f595a0dfcf9d3326cca3fb9de2936bfb67f820e973b8160eaa39accce206bf4",
-      "docs/src/getting-started/troubleshooting.md": "9a7cab157f795f9136babc826fa987dca59565036a534b8fc3b90d2b96ee6409",
+      "docs/src/getting-started/troubleshooting.md": "d4c839f1ab02301fa3373615985a0087a920cd3ace39d813ff3ed3d732184508",
       "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
-      "docs/src/user-guide/attention.md": "88293a05a74b61e673902cdfe06060c4d12da5538201a88012dc5036c8c1326b",
+      "docs/src/user-guide/attention.md": "48be893aa9450b18843bac4c2a88c28576ebe187b6f22b78ae8b47222ccd9b6c",
       "scripts/generated-version-map.sh": "03ec8709adccee4c439d16cb88064b41976483a24bac22afda368876afbea543"
     },
     "version": "v26.4.2"
@@ -87,8 +87,8 @@
       "docs/src/api/schema.graphql": "6979d8eb1f3a8c907393d0815b8312418f63b3d58655a058afafd0bc81b854c8",
       "docs/src/api/workflows.md": "6f5f61ed0cff1b64db33ae6d8b99dfa26aad90030baa113f1759fdc549b25c67",
       "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
-      "docs/src/user-guide/artifacts.md": "68ffe341d47b123b328da8afa5908bd4c7a8a77990a2d53d2d1290ea40ed5643",
-      "docs/src/user-guide/routes.md": "36ebf1427b80fc1df71e1552b9348e046ecdbbdd87987eb1f88ff480d9b5f0b9",
+      "docs/src/user-guide/artifacts.md": "c905e416c4b48d34d6e6d61f2b95be0209a94a78fd163f8b7af4d591e6f59879",
+      "docs/src/user-guide/routes.md": "0079e9ead55dbd0c67384e3d46602320df602181737d40519a6721f621790725",
       "docs/src/user-guide/rundowns.md": "0addbcadf30af46bd89fee625d4daacdc3932a212b15844195d6d00a16b2e5d9",
       "scripts/generated-version-map.sh": "03ec8709adccee4c439d16cb88064b41976483a24bac22afda368876afbea543"
     },
@@ -103,7 +103,7 @@
       "docs/src/api/workflows.md": "6f5f61ed0cff1b64db33ae6d8b99dfa26aad90030baa113f1759fdc549b25c67",
       "docs/src/getting-started/first-stream.md": "f815b895adb1c2200f139ee0e3e9c7944d667b63a48f9eb5f512ed8c79f028f2",
       "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
-      "docs/src/user-guide/routes.md": "36ebf1427b80fc1df71e1552b9348e046ecdbbdd87987eb1f88ff480d9b5f0b9",
+      "docs/src/user-guide/routes.md": "0079e9ead55dbd0c67384e3d46602320df602181737d40519a6721f621790725",
       "scripts/generated-version-map.sh": "03ec8709adccee4c439d16cb88064b41976483a24bac22afda368876afbea543"
     },
     "version": "v26.4.2"
