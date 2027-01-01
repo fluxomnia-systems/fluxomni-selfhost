@@ -6,7 +6,7 @@
     "docs/src/api/workflows.md": "6f5f61ed0cff1b64db33ae6d8b99dfa26aad90030baa113f1759fdc549b25c67",
     "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
     "docs/src/user-guide/artifacts.md": "c905e416c4b48d34d6e6d61f2b95be0209a94a78fd163f8b7af4d591e6f59879",
-    "docs/src/user-guide/routes.md": "975c58b50a5e59475a33875c92f6231e4d1ce8e96ccb4686ebe360f6a4ca8e17",
+    "docs/src/user-guide/routes.md": "c68bbcd5c016ba2649db38e7d03e8b4f0ddeaff577e586d8c5f4f07eb42ab602",
     "docs/src/user-guide/rundowns.md": "0addbcadf30af46bd89fee625d4daacdc3932a212b15844195d6d00a16b2e5d9",
     "scripts/generated-version-map.sh": "03ec8709adccee4c439d16cb88064b41976483a24bac22afda368876afbea543"
   },
@@ -99,6 +99,8 @@ In 26.4.2, **Planned program** and the schedule control appear above the queue. 
 In Signal and Classic, the **Playlist actions** menu stays within reach while its button is visible. The menu closes if you scroll the button out of view or behind sticky controls. With the menu open, press **Tab** to reach the first available action or **Escape** to return focus to the visible button.
 
 For a clip between files, expand **Stinger settings** below the queue. It starts collapsed. Select **Choose clip** and **Enable**. The stinger plays between completed files during sequential playback. Manual controls skip it.
+
+In edge builds after 26.4.2, a stinger can be at most 30 seconds long and 100 MB big, because the media node keeps it next to the playing file and the next one. A longer or bigger file is refused when you choose it. A stinger that was set before keeps playing, and the playlist shows a warning with the limit while the stinger is enabled. A settings import does not check the limit.
 
 When playback is confirmed, **Edit playback time** opens the timestamp editor on the progress line. You can also scrub **Playback position**. Until playback is confirmed, the progress line stays idle and the timestamp editor is not available.
 

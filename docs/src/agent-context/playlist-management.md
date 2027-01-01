@@ -42,6 +42,8 @@ In Signal and Classic, the **Playlist actions** menu stays within reach while it
 
 For a clip between files, expand **Stinger settings** below the queue. It starts collapsed. Select **Choose clip** and **Enable**. The stinger plays between completed files during sequential playback. Manual controls skip it.
 
+In edge builds after 26.4.2, a stinger can be at most 30 seconds long and 100 MB big, because the media node keeps it next to the playing file and the next one. A longer or bigger file is refused when you choose it. A stinger that was set before keeps playing, and the playlist shows a warning with the limit while the stinger is enabled. A settings import does not check the limit.
+
 When playback is confirmed, **Edit playback time** opens the timestamp editor on the progress line. You can also scrub **Playback position**. Until playback is confirmed, the progress line stays idle and the timestamp editor is not available.
 
 **Add** opens the Library picker. **Playback preparation** can prepare the selected videos, and the current queue, for the output format of the route. Check **Prepare selected videos for the output format** in the picker. For the current queue, open **Playlist actions** and choose **Prepare files** in Signal or **Normalize files** in Classic. If the node loses its prepared copies, choose **Prepare again** and wait for readiness before playback. Preparation leaves the original Library files unchanged. When a prepared playlist refuses a new video, the dialog says why and turns preparation on. Select **Add** again.

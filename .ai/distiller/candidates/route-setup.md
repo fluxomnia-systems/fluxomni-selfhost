@@ -6,7 +6,7 @@
     "docs/src/api/workflows.md": "6f5f61ed0cff1b64db33ae6d8b99dfa26aad90030baa113f1759fdc549b25c67",
     "docs/src/getting-started/first-stream.md": "f815b895adb1c2200f139ee0e3e9c7944d667b63a48f9eb5f512ed8c79f028f2",
     "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
-    "docs/src/user-guide/routes.md": "975c58b50a5e59475a33875c92f6231e4d1ce8e96ccb4686ebe360f6a4ca8e17",
+    "docs/src/user-guide/routes.md": "c68bbcd5c016ba2649db38e7d03e8b4f0ddeaff577e586d8c5f4f07eb42ab602",
     "scripts/generated-version-map.sh": "03ec8709adccee4c439d16cb88064b41976483a24bac22afda368876afbea543"
   },
   "topic": {
