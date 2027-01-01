@@ -46,12 +46,16 @@ Source: docs/src/user-guide/routes.md
 The output dialog also supports:
 
 - **Preview URL** — an optional URL associated with that destination.
-- **Layout** — the shape of the picture that the output gets, chosen with three buttons for an RTMP or RTMPS address. 26.4.2 has two buttons, **Original** and **Portrait Fit**.
-  - **Program** (**Original** in 26.4.2) sends the picture as it is.
-  - **Vertical, whole** (**Portrait Fit** in 26.4.2) puts the whole picture into a vertical 720×1280 frame, with bars. New Instagram and TikTok destinations start with it.
-  - **Vertical, fill**, in edge builds after 26.4.2, covers the 720×1280 frame with no bars, and the parts outside the frame are cut. For a wide picture choose which part to keep: **Left**, **Centre** or **Right**. The **9:16** badge of the output row shows the layout when you point at it, for example "Vertical, fill left · 720×1280".
+- **Picture** — the shape of the picture that the output gets, for an RTMP or RTMPS address. This text describes edge builds after 26.4.2; see the note below for 26.4.2 and the first edge image.
+  - **Horizontal** sends the picture the same as the program.
+  - **Vertical** sends a 720×1280 picture for phones. It first sends the centre of the picture full screen, with no bars, and the parts outside the frame are cut. A drawing of the program shows the part that is sent. Tap the drawing to keep the left part, the centre or the right part.
+  - **Show the whole picture instead**, a checkbox under the drawing, puts the whole picture into the vertical frame with black bars above and below.
 
-  The form shows the layout buttons only for an RTMP or RTMPS address. Each vertical layout that a route uses (whole, fill left, fill centre, fill right) runs its own vertical encoder on the node, so a route can run up to four. Node capacity limits do not count them. Update the media nodes together with the control plane. An older node does not get fill outputs until it is updated; its other outputs keep running.
+  New Instagram and TikTok destinations start with **Vertical** and the centre. The **Vertical** mark of the output row shows the choice when you point at it, for example "Vertical, left part · 720×1280".
+
+  Each vertical layout that a route uses (whole picture, left, centre, right) runs its own vertical encoder on the node, so a route can run up to four. Node capacity limits do not count them. Update the media nodes together with the control plane. An older node does not get outputs that cut the picture until it is updated; its other outputs keep running.
+
+  Older names for the same choices: 26.4.2 has the buttons **Original** (Horizontal) and **Portrait Fit** (Vertical with the whole picture), and it cannot cut the picture. The first edge image after 26.4.2, `main-7f68f7e`, has three buttons: **Program**, **Vertical, whole** and **Vertical, fill** with **Left**, **Centre** or **Right**.
 - **Video & audio** — an optional step to change the audio or add mix-ins.
 
 Source: docs/src/api/workflows.md

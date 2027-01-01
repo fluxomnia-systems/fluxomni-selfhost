@@ -4,7 +4,7 @@
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
     "sha256": "398fcb86a1a6dd631e8838636cb5aed54fbb2bd8aedc4412e9b83ef1d745d8ce",
     "sources": {
-      "docs/src/getting-started/private-nodes.md": "c12d426c8c2871716f0a5866a8a7f00acb99ac314c1ea5c6f30e6334f6a733c9",
+      "docs/src/getting-started/private-nodes.md": "a034f8b423651922a8a527881a56f5f691d96bf0ed3e058f18908c9ae02fb31a",
       "docs/src/getting-started/quick-start.md": "1c94db65c965cec4f2dec9b4193a021fd76eb3f96a5f3322d965d0cc7d39d1ea",
       "docs/src/getting-started/troubleshooting.md": "d4c839f1ab02301fa3373615985a0087a920cd3ace39d813ff3ed3d732184508",
       "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
@@ -88,7 +88,7 @@
       "docs/src/api/workflows.md": "6f5f61ed0cff1b64db33ae6d8b99dfa26aad90030baa113f1759fdc549b25c67",
       "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
       "docs/src/user-guide/artifacts.md": "c905e416c4b48d34d6e6d61f2b95be0209a94a78fd163f8b7af4d591e6f59879",
-      "docs/src/user-guide/routes.md": "0079e9ead55dbd0c67384e3d46602320df602181737d40519a6721f621790725",
+      "docs/src/user-guide/routes.md": "f2ef93b429312500fc2adf0b0f913309d0410bae3043f37c0c000a7df11d5a53",
       "docs/src/user-guide/rundowns.md": "0addbcadf30af46bd89fee625d4daacdc3932a212b15844195d6d00a16b2e5d9",
       "scripts/generated-version-map.sh": "03ec8709adccee4c439d16cb88064b41976483a24bac22afda368876afbea543"
     },
@@ -97,13 +97,13 @@
   "route-setup": {
     "path": "route-setup.txt",
     "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
-    "sha256": "65de606c8e238a615c150ad4c941d0bb0c42ef86416bea3d85a64044f8c4c9ae",
+    "sha256": "6bd4bcc52230c6a537e462d11ca794247b47e134cb11dbe65f05d3de33990f22",
     "sources": {
       "docs/src/api/schema.graphql": "6979d8eb1f3a8c907393d0815b8312418f63b3d58655a058afafd0bc81b854c8",
       "docs/src/api/workflows.md": "6f5f61ed0cff1b64db33ae6d8b99dfa26aad90030baa113f1759fdc549b25c67",
       "docs/src/getting-started/first-stream.md": "f815b895adb1c2200f139ee0e3e9c7944d667b63a48f9eb5f512ed8c79f028f2",
       "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
-      "docs/src/user-guide/routes.md": "0079e9ead55dbd0c67384e3d46602320df602181737d40519a6721f621790725",
+      "docs/src/user-guide/routes.md": "f2ef93b429312500fc2adf0b0f913309d0410bae3043f37c0c000a7df11d5a53",
       "scripts/generated-version-map.sh": "03ec8709adccee4c439d16cb88064b41976483a24bac22afda368876afbea543"
     },
     "version": "v26.4.2"

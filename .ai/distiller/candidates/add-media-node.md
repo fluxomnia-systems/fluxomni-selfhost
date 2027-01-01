@@ -2,7 +2,7 @@
   "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
-    "docs/src/getting-started/private-nodes.md": "c12d426c8c2871716f0a5866a8a7f00acb99ac314c1ea5c6f30e6334f6a733c9",
+    "docs/src/getting-started/private-nodes.md": "a034f8b423651922a8a527881a56f5f691d96bf0ed3e058f18908c9ae02fb31a",
     "docs/src/getting-started/quick-start.md": "1c94db65c965cec4f2dec9b4193a021fd76eb3f96a5f3322d965d0cc7d39d1ea",
     "docs/src/getting-started/troubleshooting.md": "d4c839f1ab02301fa3373615985a0087a920cd3ace39d813ff3ed3d732184508",
     "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",

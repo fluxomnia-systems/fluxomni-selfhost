@@ -191,7 +191,7 @@ Under the facts, these details open one at a time:
 ### Outputs
 
 - A route with up to 6 outputs shows one full row for each. A larger route shows short tiles grouped by platform. Select a tile to open the full row.
-- In edge builds after 26.4.2, a route with up to 6 outputs and at least one vertical output lists its rows under the picture they send: **Program** first, then **Vertical** (outputs with a **Vertical, whole** or **Vertical, fill** layout). On a page of 1100 px or wider each picture is a node on the lines between the Monitor and its outputs. The nodes only show which picture an output gets. They change nothing.
+- In edge builds after 26.4.2, an output row with a vertical picture has the **Vertical** mark. On a wide route page with up to 6 outputs, each vertical layout that the route uses is a node on the lines between the Monitor and its outputs: **Vertical** with **Centre**, **Left part**, **Right part** or **Whole picture**. Horizontal outputs keep straight lines, and a route with only horizontal outputs shows no layouts. Select a layout to open the **Vertical layout** window and change the part of the picture for all its outputs at once. Outputs that send at that moment restart for a short time. The first edge image after 26.4.2, `main-7f68f7e`, shows the headings **Program** and **Vertical** there, and they change nothing.
 - A failed, unstable or disabled output has a word beside its name. A failed output can also show a short reason, such as "connection refused" or "timed out". The page never shows the address or the error text of the worker, because they can hold a stream key.
 - The heading and each group show the sum of the measured output bitrates.
 - **Add output** is always visible. **Add** in a group opens the same dialog with that platform selected.
@@ -233,12 +233,16 @@ Split and Stacked show the first 8 outputs of a route with more than 10 and a bu
 The output dialog also supports:
 
 - **Preview URL** — an optional URL associated with that destination.
-- **Layout** — the shape of the picture that the output gets, chosen with three buttons for an RTMP or RTMPS address. 26.4.2 has two buttons, **Original** and **Portrait Fit**.
-  - **Program** (**Original** in 26.4.2) sends the picture as it is.
-  - **Vertical, whole** (**Portrait Fit** in 26.4.2) puts the whole picture into a vertical 720×1280 frame, with bars. New Instagram and TikTok destinations start with it.
-  - **Vertical, fill**, in edge builds after 26.4.2, covers the 720×1280 frame with no bars, and the parts outside the frame are cut. For a wide picture choose which part to keep: **Left**, **Centre** or **Right**. The **9:16** badge of the output row shows the layout when you point at it, for example "Vertical, fill left · 720×1280".
+- **Picture** — the shape of the picture that the output gets, for an RTMP or RTMPS address. This text describes edge builds after 26.4.2; see the note below for 26.4.2 and the first edge image.
+  - **Horizontal** sends the picture the same as the program.
+  - **Vertical** sends a 720×1280 picture for phones. It first sends the centre of the picture full screen, with no bars, and the parts outside the frame are cut. A drawing of the program shows the part that is sent. Tap the drawing to keep the left part, the centre or the right part.
+  - **Show the whole picture instead**, a checkbox under the drawing, puts the whole picture into the vertical frame with black bars above and below.
 
-  The form shows the layout buttons only for an RTMP or RTMPS address. Each vertical layout that a route uses (whole, fill left, fill centre, fill right) runs its own vertical encoder on the node, so a route can run up to four. Node capacity limits do not count them. Update the media nodes together with the control plane. An older node does not get fill outputs until it is updated; its other outputs keep running.
+  New Instagram and TikTok destinations start with **Vertical** and the centre. The **Vertical** mark of the output row shows the choice when you point at it, for example "Vertical, left part · 720×1280".
+
+  Each vertical layout that a route uses (whole picture, left, centre, right) runs its own vertical encoder on the node, so a route can run up to four. Node capacity limits do not count them. Update the media nodes together with the control plane. An older node does not get outputs that cut the picture until it is updated; its other outputs keep running.
+
+  Older names for the same choices: 26.4.2 has the buttons **Original** (Horizontal) and **Portrait Fit** (Vertical with the whole picture), and it cannot cut the picture. The first edge image after 26.4.2, `main-7f68f7e`, has three buttons: **Program**, **Vertical, whole** and **Vertical, fill** with **Left**, **Centre** or **Right**.
 - **Video & audio** — an optional step to change the audio or add mix-ins.
 
 ### Editing a route
