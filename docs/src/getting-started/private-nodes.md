@@ -119,18 +119,18 @@ The channel plays files all day. The GPU computer at home or in the office makes
 
 1. Add the computer as a private node with `--gpu on`.
 2. Create the playlist route and pin it to this node with **Runs on** under **More settings**.
-3. Add the TikTok and Instagram outputs. They start with the **Vertical, whole** layout (**Portrait Fit** in 26.4.2), so the GPU encodes them. The node sends them directly to the platforms.
-4. Add the horizontal outputs with the **Program** layout (**Original** in 26.4.2). They copy the video and do not use the GPU.
+3. Add the TikTok and Instagram outputs. They start with the **Vertical** picture (in 26.4.2 with **Portrait Fit**, which keeps the whole picture), so the GPU encodes them. The node sends them directly to the platforms.
+4. Add the horizontal outputs with the **Horizontal** picture (**Original** in 26.4.2). They copy the video and do not use the GPU.
 
-The upload of the private network carries every output. Count about the stream bitrate for each output with the Program layout and about 3 Mbit/s for each vertical one.
+The upload of the private network carries every output. Count about the stream bitrate for each horizontal output and about 3 Mbit/s for each vertical one.
 
 ### Encode at home, distribute from a public node
 
 The private network has a small upload, or you want a fallback when it stops.
 
 1. Follow [Send processed media to other routes](#send-processed-media-to-other-routes). Create one receiving route for the horizontal channel and one for the vertical channel.
-2. For the vertical channel, set **Vertical, whole** (**Portrait Fit** in 26.4.2) on the Custom output of the processing route. Then the GPU of the private node encodes it once.
-3. Put the platform outputs on the receiving routes with the **Program** layout. TikTok and Instagram outputs start with Vertical, whole, so change them to Program on the vertical route. The public node then only copies the video, so a small server is enough.
+2. For the vertical channel, set **Vertical** (**Portrait Fit** in 26.4.2) on the Custom output of the processing route. Then the GPU of the private node encodes it once.
+3. Put the platform outputs on the receiving routes with the **Horizontal** picture (**Original** in 26.4.2). TikTok and Instagram outputs start with Vertical, so change them to Horizontal on the vertical route. The public node then only copies the video, so a small server is enough.
 
 The private network then uploads one horizontal and one vertical copy. The public node sends them to every platform. When the private node stops, the receiving routes play their file fallback.
 
