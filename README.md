@@ -52,6 +52,13 @@ The installer exchanges a short-lived code over verified HTTPS and keeps the mac
 
 See [Attach Another Media Node](docs/src/getting-started/quick-start.md#attach-another-media-node) for the current stable setup. Fleet enrollment uses matching `v26.4.2` images.
 
+## Private storage monitoring
+
+For a full install or a standalone media node, add `--observability on` to the
+regular installer command. [Private storage metrics](observability/README.md)
+are off by default. The installer publishes them only on `127.0.0.1:9817`.
+Run the command separately on an existing install to change only monitoring.
+
 ## Common Install Examples
 
 ```bash

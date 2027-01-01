@@ -62,6 +62,18 @@ class CollectorTests(unittest.TestCase):
             )
             statvfs.assert_called_once()
 
+    def test_standalone_omits_relay(self):
+        roots = ("cache", "hls", "dvr")
+        self.put("relay/protected_id")
+        cache = self.put("cache/node_file")
+        with (
+            patch.object(collector, "ROOTS", roots),
+            patch.object(collector, "CATEGORIES", (*roots, "staging")),
+        ):
+            totals, _ = collector.scan(self.base, {k: self.devices[k] for k in roots})
+        self.assertNotIn("relay", totals)
+        self.assertEqual(totals["cache"], cache)
+
     def test_oversize_scan(self):
         self.put("cache/secret")
         with patch.object(collector, "MAX_ENTRIES", 0), self.assertRaises(TimeoutError):
@@ -134,7 +146,7 @@ class CollectorTests(unittest.TestCase):
             self.assertIn(value, rendered)
         for value in ["private-token", "docker.sock", "privileged:", "control-plane:"]:
             self.assertNotIn(value, rendered)
-        self.assertEqual(rendered.count("read_only: true"), 6)
+        self.assertEqual(rendered.count("read_only: true"), 8)
         for service in ["control-plane", "media-node"]:
             base["services"][service]["user"] = "0:0"
         with self.assertRaises(ValueError):

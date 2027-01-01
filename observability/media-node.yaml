@@ -1,0 +1,8 @@
+services:
+  collector:
+    volumes:
+      - type: bind
+        source: ${CACHE_DIR:?use run.py}
+        target: /cache
+        read_only: true
+        bind: {create_host_path: false}

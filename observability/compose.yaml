@@ -1,3 +1,16 @@
+# Docker can inject the operator's proxy settings (including credentials).
+x-no-proxy: &no-proxy
+  HTTP_PROXY: ""
+  http_proxy: ""
+  HTTPS_PROXY: ""
+  https_proxy: ""
+  FTP_PROXY: ""
+  ftp_proxy: ""
+  ALL_PROXY: ""
+  all_proxy: ""
+  NO_PROXY: "*"
+  no_proxy: "*"
+
 services:
   collector:
     profiles: [observability]
@@ -11,16 +24,20 @@ services:
     mem_limit: 64m
     pids_limit: 16
     restart: unless-stopped
-    ports: ["127.0.0.1:9817:9817"]
+    environment:
+      <<: *no-proxy
+      INSTALL_TARGET: ${INSTALL_TARGET:?use run.py}
+    networks: [metrics]
+    healthcheck:
+      test: ["CMD", "python", "-IBc", "import http.client as h; c=h.HTTPConnection('127.0.0.1',9817,timeout=2); c.request('GET','/metrics'); assert c.getresponse().status==200"]
+      interval: 10s
+      start_period: 15s
+      timeout: 5s
+      retries: 3
     volumes:
       - type: bind
         source: ./collector.py
         target: /collector.py
-        read_only: true
-        bind: {create_host_path: false}
-      - type: bind
-        source: ${RELAY_DIR:?use run.py}
-        target: /relay
         read_only: true
         bind: {create_host_path: false}
       - type: bind
@@ -33,12 +50,42 @@ services:
         target: /dvr
         read_only: true
         bind: {create_host_path: false}
-      - type: volume
-        source: cache
-        target: /cache
+
+  # Only this service can publish a port. It has no application mounts.
+  proxy:
+    profiles: [observability]
+    image: nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    environment: *no-proxy
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    user: "${COLLECTOR_USER:?use run.py}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 0.25
+    mem_limit: 32m
+    pids_limit: 16
+    tmpfs: ["/tmp:size=4m,mode=1777,noexec,nosuid,nodev"]
+    restart: unless-stopped
+    networks: [default, metrics]
+    depends_on:
+      collector:
+        condition: service_healthy
+    ports: ["127.0.0.1:9817:9817"]
+    healthcheck:
+      test: ["CMD", "wget", "-Y", "off", "-q", "-O", "/dev/null", "http://127.0.0.1:9817/metrics"]
+      interval: 10s
+      start_period: 15s
+      timeout: 5s
+      retries: 3
+    volumes:
+      - type: bind
+        source: ./nginx.conf
+        target: /etc/nginx/nginx.conf
         read_only: true
-        volume: {nocopy: true}
-volumes:
-  cache:
-    external: true
-    name: ${CACHE_VOLUME:?use run.py}
+        bind: {create_host_path: false}
+
+networks:
+  metrics:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated

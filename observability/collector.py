@@ -9,7 +9,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from threading import Thread
 
-ROOTS = ("relay", "cache", "hls", "dvr")
+ROOTS = ("cache", "hls", "dvr")
+if os.getenv("INSTALL_TARGET", "full") == "full":
+    ROOTS = ("relay", *ROOTS)
 CATEGORIES = (*ROOTS, "staging")
 SCAN_INTERVAL = 900
 MAX_ENTRIES = 500_000
