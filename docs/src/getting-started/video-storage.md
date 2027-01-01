@@ -42,7 +42,7 @@ The last two rows describe edge builds after 26.4.2. A node makes room only from
 
 Both are planned to change. The picture above stays the same.
 
-- **An upload or a Drive import passes through the disk of the server.** The control plane writes the file to its local disk first and then moves it to object storage. So the server needs free space for the largest file you add, even when the bucket is far bigger. A file is refused when it does not fit that free space. One browser upload can be 10 GiB at most.
+- **An upload or a Drive import passes through the disk of the server.** The control plane writes the file to its local disk first and then moves it to object storage. So the server needs free space for the largest file you add, even when the bucket is far bigger. A file is refused when it does not fit that free space. One browser upload can be 10 GiB at most. In builds after the current edge image, an external bucket that browsers can reach removes this limit for browser uploads: see [Let browsers use the bucket directly](object-storage.md#let-browsers-use-the-bucket-directly). A Drive import still passes through the server.
 - **The node downloads every file of a playlist at once.** The whole playlist must fit the node disk together, not only the file that plays now. A node with a 40 GB disk cannot hold a 60 GB playlist, even when each file is small.
 
 ## How your setup changes the picture

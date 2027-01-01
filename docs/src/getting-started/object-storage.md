@@ -56,6 +56,85 @@ fluxomnictl configure-s3 --endpoint https://hel1.your-objectstorage.com --region
 
 For key rotation, configure the same bucket and rerun the installer. With Garage active, use the migration commands below. The older configure-s3 command refuses to switch an active Garage install.
 
+## Let browsers use the bucket directly
+
+> This is in the development branch after 26.4.2. It is not in 26.4.2 and not in the current edge image. Use it when an edge image or a release that names it is published.
+
+By default every upload and every playback passes through the control plane. With an external bucket you can let the browser talk to the bucket itself:
+
+- **Uploads** go from the browser to the bucket in parts. The file does not touch the disk of the server, so the free space of the server no longer limits an upload.
+- **Playback** of a stored video or audio file is read from the bucket. The control plane checks access and answers with a signed link.
+
+The control plane still decides everything. It checks the user, signs each link and verifies the uploaded file before it appears in the Library. The browser never gets the storage keys.
+
+### What you need
+
+- An external S3 bucket with an HTTPS address that the browsers of your operators can reach. The built-in Garage does not qualify: its S3 port listens on `127.0.0.1` only, and it should stay that way.
+- A CORS rule on the bucket that allows `PUT` from the web address of your Fluxomni.
+- A storage key that can also list the parts of a multipart upload and abort it (`s3:ListMultipartUploadParts`, `s3:AbortMultipartUpload`). A key with full access to the one bucket has both.
+- A provider that copies objects inside the bucket on the server side. The common S3 services do.
+
+### Turn it on
+
+1. Set the CORS rule on the bucket. Replace the address with your own. How you apply it depends on the provider; with the AWS CLI it is `aws s3api put-bucket-cors`.
+
+   ```json
+   {
+     "CORSRules": [
+       {
+         "AllowedOrigins": ["https://fluxomni.example.com"],
+         "AllowedMethods": ["PUT"],
+         "AllowedHeaders": ["*"]
+       }
+     ]
+   }
+   ```
+
+2. Add a rule that removes unfinished multipart uploads after 2 days. An upload that a user abandons can leave parts in the bucket, and only this rule removes them.
+
+   ```json
+   {
+     "Rules": [
+       {
+         "ID": "abort-unfinished-uploads",
+         "Status": "Enabled",
+         "Filter": {},
+         "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 2 }
+       }
+     ]
+   }
+   ```
+
+3. In `object-storage/external.env`, add `browser_endpoint_url` to the end of the `FLUXOMNI_STORAGE_BACKEND` line. Use the address that browsers reach. It is normally the same as `endpoint_url`.
+
+   ```text
+   ...,fetch_mode=presigned,presign_ttl_seconds=300,browser_endpoint_url=https://hel1.your-objectstorage.com
+   ```
+
+4. Apply it with `docker compose up -d control-plane`. This restarts the control plane.
+5. Upload a disposable clip on **Artifacts** and play it. In the network panel of the browser the `PUT` requests go to the bucket address.
+
+`fluxomnictl configure-s3` does not know this setting. Before you run it again for the same bucket, for example to change the keys, remove the addition from the line, and add it again afterwards.
+
+### What changes for users
+
+- One file can be 10 GiB at most, as before. At most 16 uploads can wait for bytes at the same time.
+- A restart of the control plane ends uploads that are still in progress. The user starts them again.
+- A file that is not media is refused after its bytes are uploaded, not before.
+- An upload link lives 24 hours.
+
+### Playback links live 6 hours
+
+A player gets a link to one file. The link works for 6 hours and cannot be taken back. It keeps working after the user logs out, and anyone who has the link can read that one file until it expires. The link is long because a player uses it for the whole playback.
+
+Only players are sent to the bucket: the video and audio elements of the web interface and the media source of OBS Desk. Images, downloads from the interface, page previews that read the bytes, thumbnails and media nodes still read through the control plane.
+
+When you open Fluxomni over plain HTTP on an address other than `localhost`, browser players keep reading through the control plane. Browsers send the needed request details only over HTTPS.
+
+### Without this setting
+
+Nothing changes. Uploads pass through the disk of the server and playback passes through the control plane, as described in [Where Your Videos Are Stored](video-storage.md). To turn the direct path off, remove the addition and restart the control plane.
+
 ## Move Garage to external S3
 
 Plan downtime for the full copy and readback. Back up the installation and Garage data first. Use an empty, private bucket with list, multipart, read, write and delete permissions. The command copies current objects, including files outside the library. It does not transfer bucket policies, tags or version history. An installation with recording preservation or slideshow publication history requires a separate migration because those records can refer to the original storage destination.
