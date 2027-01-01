@@ -2,8 +2,8 @@
   "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
-    "docs/src/getting-started/monitoring.md": "8f595a0dfcf9d3326cca3fb9de2936bfb67f820e973b8160eaa39accce206bf4",
-    "docs/src/getting-started/troubleshooting.md": "d4c839f1ab02301fa3373615985a0087a920cd3ace39d813ff3ed3d732184508",
+    "docs/src/getting-started/monitoring.md": "f090c28be6fbe821d468677d38968c1bd101c212ba4f8c8eea9fac921f8e64af",
+    "docs/src/getting-started/troubleshooting.md": "2045feca451bb899cb709e93b8259eea78accb9ebaa6b93a3442a60152f268a4",
     "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
     "docs/src/user-guide/attention.md": "48be893aa9450b18843bac4c2a88c28576ebe187b6f22b78ae8b47222ccd9b6c",
     "scripts/generated-version-map.sh": "03ec8709adccee4c439d16cb88064b41976483a24bac22afda368876afbea543"
