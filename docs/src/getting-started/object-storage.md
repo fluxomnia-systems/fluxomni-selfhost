@@ -56,65 +56,30 @@ fluxomnictl configure-s3 --endpoint https://hel1.your-objectstorage.com --region
 
 For key rotation, configure the same bucket and rerun the installer. With Garage active, use the migration commands below. The older configure-s3 command refuses to switch an active Garage install.
 
-## Let browsers use the bucket directly
+## Direct browser access to an external bucket
 
 > This is in the development branch after 26.4.2. It is not in 26.4.2 and not in the current edge image. Use it when an edge image or a release that names it is published.
 
-By default every upload and every playback passes through the control plane. With an external bucket you can let the browser talk to the bucket itself:
+With an external bucket on a public HTTPS address, the browser talks to the bucket itself. You do not set anything up.
 
 - **Uploads** go from the browser to the bucket in parts. The file does not touch the disk of the server, so the free space of the server no longer limits an upload.
 - **Playback** of a stored video or audio file is read from the bucket. The control plane checks access and answers with a signed link.
 
 The control plane still decides everything. It checks the user, signs each link and verifies the uploaded file before it appears in the Library. The browser never gets the storage keys.
 
-### What you need
+### What Fluxomni does by itself
 
-- An external S3 bucket with an HTTPS address that the browsers of your operators can reach. The built-in Garage does not qualify: its S3 port listens on `127.0.0.1` only, and it should stay that way.
-- A CORS rule on the bucket that allows `PUT` from the web address of your Fluxomni.
-- A storage key that can also list the parts of a multipart upload and abort it (`s3:ListMultipartUploadParts`, `s3:AbortMultipartUpload`). A key with full access to the one bucket has both.
-- A provider that copies objects inside the bucket on the server side. The common S3 services do.
+- It uses the address of your bucket for browsers too, when that address is public HTTPS. The built-in Garage is not: its S3 port listens on `127.0.0.1` only, so installs with Garage work as before.
+- At start it adds two rules to the bucket, each only when the bucket has no rules of that kind: browsers may send `PUT` requests, and unfinished multipart uploads of source files are removed after 2 days. Rules that you made are never changed. If your storage key may not set rules, Fluxomni writes a line to the log and goes on.
+- When the browser gets no answer from the bucket at the start of an upload, the file goes through the server as before. Nothing is lost, the upload only starts a few seconds later.
 
-### Turn it on
+### When you need to do something
 
-1. Set the CORS rule on the bucket. Replace the address with your own. How you apply it depends on the provider; with the AWS CLI it is `aws s3api put-bucket-cors`.
+- **Playback does not start after the upgrade.** The computers of your operators, or OBS, cannot reach the bucket address. Turn direct access off: add `,browser_endpoint_url=off` to the end of the `FLUXOMNI_STORAGE_BACKEND` line in `object-storage/external.env` and run `docker compose up -d control-plane`.
+- **Your bucket already has CORS rules.** Fluxomni leaves them alone. Add `PUT` from the web address of your Fluxomni to them, or uploads keep going through the server.
+- **Browsers reach the bucket on another address than the server does.** Add `,browser_endpoint_url=https://that-address` to the same line.
 
-   ```json
-   {
-     "CORSRules": [
-       {
-         "AllowedOrigins": ["https://fluxomni.example.com"],
-         "AllowedMethods": ["PUT"],
-         "AllowedHeaders": ["*"]
-       }
-     ]
-   }
-   ```
-
-2. Add a rule that removes unfinished multipart uploads after 2 days. An upload that a user abandons can leave parts in the bucket, and only this rule removes them.
-
-   ```json
-   {
-     "Rules": [
-       {
-         "ID": "abort-unfinished-uploads",
-         "Status": "Enabled",
-         "Filter": {},
-         "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 2 }
-       }
-     ]
-   }
-   ```
-
-3. In `object-storage/external.env`, add `browser_endpoint_url` to the end of the `FLUXOMNI_STORAGE_BACKEND` line. Use the address that browsers reach. It is normally the same as `endpoint_url`.
-
-   ```text
-   ...,fetch_mode=presigned,presign_ttl_seconds=300,browser_endpoint_url=https://hel1.your-objectstorage.com
-   ```
-
-4. Apply it with `docker compose up -d control-plane`. This restarts the control plane.
-5. Upload a disposable clip on **Artifacts** and play it. In the network panel of the browser the `PUT` requests go to the bucket address.
-
-`fluxomnictl configure-s3` does not know this setting. Before you run it again for the same bucket, for example to change the keys, remove the addition from the line, and add it again afterwards.
+`fluxomnictl configure-s3` does not know `browser_endpoint_url`. Before you run it again for the same bucket, for example to change the keys, remove the addition from the line, and add it again afterwards. Remove it also before you go back to 26.4.2, which does not start with it.
 
 ### What changes for users
 
@@ -130,10 +95,6 @@ A player gets a link to one file. The link works for 6 hours and cannot be taken
 Only players are sent to the bucket: the video and audio elements of the web interface and the media source of OBS Desk. Images, downloads from the interface, page previews that read the bytes, thumbnails and media nodes still read through the control plane.
 
 When you open Fluxomni over plain HTTP on an address other than `localhost`, browser players keep reading through the control plane. Browsers send the needed request details only over HTTPS.
-
-### Without this setting
-
-Nothing changes. Uploads pass through the disk of the server and playback passes through the control plane, as described in [Where Your Videos Are Stored](video-storage.md). To turn the direct path off, remove the addition and restart the control plane.
 
 ## Move Garage to external S3
 
