@@ -65,7 +65,7 @@ The installer maps canonical public pins to the matching core image tag when nat
 - `FLUXOMNI_FORWARDING_PRIVATE_IP`: private or VPN address that this node gives to other media nodes for forwarding, instead of its public host. An empty value removes the saved address.
 - `FLUXOMNI_CONTROL_PLANE_DATA_DIR`: control-plane app data directory on the host.
 - `FLUXOMNI_MEDIA_NODE_DATA_DIR`: media-node app data directory on the host.
-- `FLUXOMNI_OTLP_ENDPOINT`: OpenTelemetry collector endpoint (e.g. `http://collector:4318`).
+- `FLUXOMNI_OTLP_ENDPOINT`: OpenTelemetry collector endpoint for traces and metrics, OTLP over gRPC (e.g. `http://collector:4317`).
 
 The full stack stores the media node’s cache and temporary thumbnail files in the writable Docker volume `media-node-cache`. Compose keeps it separate from control-plane originals even when both services use the same host data directory. Allow space on the Docker volume filesystem for cached media.
 

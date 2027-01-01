@@ -1,7 +1,7 @@
 # Monitoring
 
 Fluxomni shows built-in system metrics on the Fleet page
-and supports exporting traces via OpenTelemetry (OTLP).
+and supports exporting traces and metrics via OpenTelemetry (OTLP).
 
 ## Built-in metrics
 
@@ -41,20 +41,24 @@ releases. See [System health](../user-guide/attention.md).
 
 ## OpenTelemetry (OTLP)
 
-Fluxomni can export traces to an OpenTelemetry collector. Set the
-endpoint in `.env`:
+Fluxomni can export traces and application metrics to an OpenTelemetry
+collector. Set the endpoint in `.env`:
 
 ```bash
-FLUXOMNI_OTLP_ENDPOINT=http://collector.example.com:4318
+FLUXOMNI_OTLP_ENDPOINT=http://collector.example.com:4317
 ```
 
 Apply changes through [Capacity Ledger Upgrades](capacity-upgrades.md). Disable and drain routes before recreating existing control-plane or media-node containers, then restore the recorded enabled routes after verification.
 
-This sends traces over HTTP (OTLP/HTTP) to the specified collector.
+This sends traces and metrics over gRPC (OTLP/gRPC) to the specified collector.
+The default gRPC port of a collector is 4317. The OTLP/HTTP port 4318 does not
+work. The metrics cover API latency, manifest sync, FFmpeg restarts,
+artifact jobs, heartbeats, and background tasks. Fluxomni has no Prometheus
+`/metrics` page, so Prometheus gets these metrics from the collector.
 From there, you can forward data to backends like Jaeger, Grafana Tempo,
-or Datadog.
+Prometheus, or Datadog.
 
-### Example: Grafana + Tempo
+### Example: Grafana + Tempo + Prometheus
 
 A minimal collector setup using Grafana Alloy or the OpenTelemetry
 Collector:
@@ -64,23 +68,30 @@ Collector:
 receivers:
   otlp:
     protocols:
-      http:
-        endpoint: "0.0.0.0:4318"
+      grpc:
+        endpoint: "0.0.0.0:4317"
 
 exporters:
   otlp:
     endpoint: "tempo:4317"
     tls:
       insecure: true
+  prometheus:
+    endpoint: "0.0.0.0:9464"
 
 service:
   pipelines:
     traces:
       receivers: [otlp]
       exporters: [otlp]
+    metrics:
+      receivers: [otlp]
+      exporters: [prometheus]
 ```
 
-Point `FLUXOMNI_OTLP_ENDPOINT` at the collector's HTTP receiver.
+Point `FLUXOMNI_OTLP_ENDPOINT` at the collector's gRPC receiver. Prometheus
+scrapes the metrics from port 9464 of the collector. The `prometheus` exporter
+is part of the OpenTelemetry Collector Contrib distribution.
 
 ## Log management
 
