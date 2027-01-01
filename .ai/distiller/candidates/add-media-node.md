@@ -2,7 +2,7 @@
   "generator": "29e5341b2a41bb7f97a951987ef2fa24e528c1c4d92ad93966c356ed7635f97f",
   "scope": "checkout docs; verify running installation version before applying changes; public schema pinned to release where listed",
   "sources": {
-    "docs/src/getting-started/private-nodes.md": "eaed6018832f97960fc73c64b66e594840dc21b8f972c3f64910ed4080969c55",
+    "docs/src/getting-started/private-nodes.md": "c12d426c8c2871716f0a5866a8a7f00acb99ac314c1ea5c6f30e6334f6a733c9",
     "docs/src/getting-started/quick-start.md": "1c94db65c965cec4f2dec9b4193a021fd76eb3f96a5f3322d965d0cc7d39d1ea",
     "docs/src/getting-started/troubleshooting.md": "9a7cab157f795f9136babc826fa987dca59565036a534b8fc3b90d2b96ee6409",
     "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
@@ -174,7 +174,7 @@ With a publish key, you can also do this in stable releases. You can process a p
 4. Add your platform outputs to the receiving route.
 5. Add a file fallback to the receiving route. It plays when the private node or its network stops. Use a clip with movement, because a still picture can fail to play.
 
-One processing route can feed several receiving routes, for example a horizontal and a vertical one. Set the vertical framing on the Custom output to encode on the private node, or on the platform output to encode on the public node.
+One processing route can feed several receiving routes, for example a horizontal and a vertical one. Set the vertical layout on the Custom output to encode on the private node, or on the platform output to encode on the public node.
 
 ### Measured limits
 
@@ -200,7 +200,7 @@ Source: docs/src/getting-started/private-nodes.md
 
 ## GPU encoding
 
-A media node can encode vertical outputs on an NVIDIA GPU. Everything else, such as playlist preparation, stays on the CPU. Original outputs copy the video, so a GPU does not change them.
+A media node can encode vertical outputs on an NVIDIA GPU. Everything else, such as playlist preparation, stays on the CPU. Outputs with the Program layout copy the video, so a GPU does not change them.
 
 > This feature is new in 26.4.2. Releases up to 26.4.1 encode on the CPU, and the installer refuses `--gpu on` for them.
 

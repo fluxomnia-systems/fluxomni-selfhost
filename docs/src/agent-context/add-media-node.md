@@ -118,7 +118,7 @@ With a publish key, you can also do this in stable releases. You can process a p
 4. Add your platform outputs to the receiving route.
 5. Add a file fallback to the receiving route. It plays when the private node or its network stops. Use a clip with movement, because a still picture can fail to play.
 
-One processing route can feed several receiving routes, for example a horizontal and a vertical one. Set the vertical framing on the Custom output to encode on the private node, or on the platform output to encode on the public node.
+One processing route can feed several receiving routes, for example a horizontal and a vertical one. Set the vertical layout on the Custom output to encode on the private node, or on the platform output to encode on the public node.
 
 ### Measured limits
 
@@ -144,7 +144,7 @@ Source: docs/src/getting-started/private-nodes.md
 
 ## GPU encoding
 
-A media node can encode vertical outputs on an NVIDIA GPU. Everything else, such as playlist preparation, stays on the CPU. Original outputs copy the video, so a GPU does not change them.
+A media node can encode vertical outputs on an NVIDIA GPU. Everything else, such as playlist preparation, stays on the CPU. Outputs with the Program layout copy the video, so a GPU does not change them.
 
 > This feature is new in 26.4.2. Releases up to 26.4.1 encode on the CPU, and the installer refuses `--gpu on` for them.
 

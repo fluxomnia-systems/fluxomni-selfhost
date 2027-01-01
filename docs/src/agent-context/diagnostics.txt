@@ -104,6 +104,12 @@ Start with the critical issues, then open the linked route, node, or artifact li
 
 Failed background artifact jobs are listed as information. They do not raise the count on the button.
 
+In edge builds after 26.4.2 the panel also shows:
+
+- A warning for a Google Drive folder whose last check failed, with the folder name and the error. Its link opens the Drive folders view of Artifacts. The warning ends when a new check passes or the folder is removed. Another browser sees this after its next reload.
+- A warning for a video made from photos whose render failed, or that was rendered but could not be saved to the Library, with the video name and the error. Its link opens **Video jobs**. The warning ends when the job is retried or canceled, or when the composition is saved again.
+- The route issue for a playlist file whose preparation failed also while the route is off. The failed file blocks the next playlist start.
+
 When no active issue exists, the panel shows **All clear**.
 
 Source: docs/src/user-guide/attention.md
