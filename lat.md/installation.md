@@ -538,3 +538,13 @@ Test replacement with a disposable signing key. Invalid signatures, hashes, vers
 ## Installer readiness URL
 
 The full installer reports the saved public Web UI URL at completion. Installs without a public URL use the browser HTTP address derived from the configured host and frontend port.
+
+## Optional storage collector
+
+[[observability/README.md|Private storage metrics]] runs as a separate Compose project.
+It derives the standard full install mounts and non-root IDs from Compose config.
+The installer owns no collector files or lifecycle.
+
+A metadata scan estimates local categories. Hard links and other usage stay in the filesystem residual.
+Bucket ownership and playlist readiness stay with the storage provider and Core.
+Run the unittest suite in observability to check accounting, cached scrapes and profile isolation.
