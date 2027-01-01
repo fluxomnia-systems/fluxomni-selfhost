@@ -199,6 +199,14 @@ After preparation or download completes, refresh the route readiness checklist
 for **Playlist**. Review the remaining findings before starting playback.
 Readiness checks preview placement and capacity rules. They do not start a stream.
 
+## A Stored Video Does Not Play in an External Player
+
+> This applies to builds after 26.4.2 that read stored files straight from an external bucket. See [Direct browser access to an external bucket](object-storage.md#direct-browser-access-to-an-external-bucket).
+
+The web interface and OBS Desk go back to reading through the server by themselves when the computer cannot reach the bucket. A player that opens a playback link on its own, on a computer that cannot reach the bucket address, has no such way back.
+
+Turn direct access off for the whole install: add `,browser_endpoint_url=off` to the end of the `FLUXOMNI_STORAGE_BACKEND` line in `object-storage/external.env` and run `docker compose up -d control-plane`. Uploads and playback then go through the server as in 26.4.2. Remove the addition before you go back to 26.4.2, which does not start with it.
+
 ## Disk Space
 
 Videos are kept in the Library and, for playback, as copies on the media node. [Where Your Videos Are Stored](video-storage.md) explains which action fills which place.
