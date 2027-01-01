@@ -119,7 +119,7 @@ The channel plays files all day. The GPU computer at home or in the office makes
 
 1. Add the computer as a private node with `--gpu on`.
 2. Create the playlist route and pin it to this node with **Runs on** under **More settings**.
-3. Add the TikTok and Instagram outputs. They start with the **Vertical** picture (**Portrait Fit** in 26.4.2), so the GPU encodes them. The node sends them directly to the platforms.
+3. Add the TikTok and Instagram outputs. They start with the **Vertical** picture (in 26.4.2 with **Portrait Fit**, which keeps the whole picture), so the GPU encodes them. The node sends them directly to the platforms.
 4. Add the horizontal outputs with the **Horizontal** picture (**Original** in 26.4.2). They copy the video and do not use the GPU.
 
 The upload of the private network carries every output. Count about the stream bitrate for each horizontal output and about 3 Mbit/s for each vertical one.

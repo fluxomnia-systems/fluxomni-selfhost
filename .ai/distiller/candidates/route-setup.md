@@ -6,7 +6,7 @@
     "docs/src/api/workflows.md": "6f5f61ed0cff1b64db33ae6d8b99dfa26aad90030baa113f1759fdc549b25c67",
     "docs/src/getting-started/first-stream.md": "f815b895adb1c2200f139ee0e3e9c7944d667b63a48f9eb5f512ed8c79f028f2",
     "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
-    "docs/src/user-guide/routes.md": "f2ef93b429312500fc2adf0b0f913309d0410bae3043f37c0c000a7df11d5a53",
+    "docs/src/user-guide/routes.md": "975c58b50a5e59475a33875c92f6231e4d1ce8e96ccb4686ebe360f6a4ca8e17",
     "scripts/generated-version-map.sh": "03ec8709adccee4c439d16cb88064b41976483a24bac22afda368876afbea543"
   },
   "topic": {
@@ -92,7 +92,7 @@ Source: docs/src/user-guide/routes.md
 The output dialog also supports:
 
 - **Preview URL** — an optional URL associated with that destination.
-- **Picture** — the shape of the picture that the output gets, for an RTMP or RTMPS address. This text describes edge builds after 26.4.2; see the note below for 26.4.2 and the first edge image.
+- **Horizontal** or **Vertical** — the shape of the picture that the output gets, for an RTMP or RTMPS address. This text describes edge builds after 26.4.2; see the note below for 26.4.2 and the first edge image.
   - **Horizontal** sends the picture the same as the program.
   - **Vertical** sends a 720×1280 picture for phones. It first sends the centre of the picture full screen, with no bars, and the parts outside the frame are cut. A drawing of the program shows the part that is sent. Tap the drawing to keep the left part, the centre or the right part.
   - **Show the whole picture instead**, a checkbox under the drawing, puts the whole picture into the vertical frame with black bars above and below.
@@ -101,7 +101,7 @@ The output dialog also supports:
 
   Each vertical layout that a route uses (whole picture, left, centre, right) runs its own vertical encoder on the node, so a route can run up to four. Node capacity limits do not count them. Update the media nodes together with the control plane. An older node does not get outputs that cut the picture until it is updated; its other outputs keep running.
 
-  Older names for the same choices: 26.4.2 has the buttons **Original** (Horizontal) and **Portrait Fit** (Vertical with the whole picture), and it cannot cut the picture. The first edge image after 26.4.2, `main-7f68f7e`, has three buttons: **Program**, **Vertical, whole** and **Vertical, fill** with **Left**, **Centre** or **Right**.
+  Older names for the same choices: 26.4.2 has the buttons **Original** (Horizontal) and **Portrait Fit** (Vertical with the whole picture), and it cannot cut the picture. The edge image `main-7f68f7e` has three buttons: **Program**, **Vertical, whole** and **Vertical, fill** with **Left**, **Centre** or **Right**. Its row mark is **9:16**.
 - **Video & audio** — an optional step to change the audio or add mix-ins.
 
 Source: docs/src/api/workflows.md
