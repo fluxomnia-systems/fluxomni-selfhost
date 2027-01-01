@@ -201,6 +201,8 @@ Readiness checks preview placement and capacity rules. They do not start a strea
 
 ## Disk Space
 
+Videos are kept in the Library and, for playback, as copies on the media node. [Where Your Videos Are Stored](video-storage.md) explains which action fills which place.
+
 If the control-plane or media-node containers exit unexpectedly, check available disk space:
 
 ```bash

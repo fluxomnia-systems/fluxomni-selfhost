@@ -10,6 +10,7 @@
 - [Quick Start](getting-started/quick-start.md)
 - [First Stream](getting-started/first-stream.md)
 - [First Playlist](getting-started/first-playlist.md)
+- [Where Your Videos Are Stored](getting-started/video-storage.md)
 - [Deployment](deployment/overview.md)
   - [DigitalOcean](deployment/digitalocean.md)
   - [Hetzner Cloud](deployment/hetzner.md)

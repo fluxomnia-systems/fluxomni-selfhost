@@ -10,7 +10,7 @@ You need:
 
 - A running single-host installation and an Admin or Operator account. If nobody has signed in yet, [create the first operator account](first-stream.md#create-the-first-operator-account) first and keep the UI private until sign-in works.
 - Two or three video files. Use H.264 video and AAC audio with the same resolution and frame rate when you can. Fluxomni can prepare other files for you, but that takes time and CPU.
-- Free disk space. The server keeps the Library file, and the media node keeps its own copy for playback. Plan for about twice the size of your files, plus headroom. See [Disk Space](troubleshooting.md#disk-space).
+- Free disk space. The server keeps the Library file, and the media node keeps its own copy for playback. Plan for about twice the size of your files, plus headroom. [Where Your Videos Are Stored](video-storage.md) explains the two places and their limits.
 - One destination for the test, for example a private or unlisted stream on your platform, and its stream key.
 
 ## Add the videos to the Library
@@ -34,6 +34,8 @@ Imports from Google Drive start only when you ask for them. Fluxomni does not wa
 5. Select **Create route**, then **Done** in the **Encoder setup** window if it opens. You do not need the publish address.
 
 ## Build the playlist
+
+Until now the videos are only in the Library. Adding them to a playlist makes the media node download its own copies, so they must fit the disk of that node too. See [Where Your Videos Are Stored](video-storage.md).
 
 1. Open the route and choose the **Playlist** view.
 2. Select **Add files** (**Add** in the Classic look). The **Add to playlist** window opens on **Ready videos**.

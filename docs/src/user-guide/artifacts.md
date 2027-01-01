@@ -46,6 +46,8 @@ When the Library already contains a recording, open it to preview the file, incl
 
 The storage chip in the header summarizes the control-plane relay backend used for direct uploads.
 
+This panel is about the Library. The media node that plays a playlist keeps its own copies on its own disk, with a separate limit. [Where Your Videos Are Stored](../getting-started/video-storage.md) explains both places.
+
 ![The Artifacts storage panel with the used and available space](../images/user-guide/artifacts-storage.jpg)
 
 Expand the panel to inspect:
