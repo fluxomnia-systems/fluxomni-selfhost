@@ -3,18 +3,21 @@
 A video in Fluxomni can be in two places, and each place has its own limit. Keep this picture in mind when you plan disk space.
 
 ```text
- Upload or Drive import            Add to a playlist
-          │                               │
-          ▼                               ▼
- ┌─────────────────────┐  copy   ┌─────────────────────┐
- │       LIBRARY       │ ──────▶ │     MEDIA NODE      │
- │   object storage    │         │   playback cache    │
- │                     │         │                     │
- │ limit: the bucket   │         │ limit: the disk of  │
- │ and its quota       │         │ this node           │
- └─────────────────────┘         └─────────────────────┘
-   keeps the file until            keeps a copy of what
-   you delete it                   its routes play
+  Upload or Drive import
+            │
+            ▼
+┌──────────────────────────┐
+│ LIBRARY                  │
+│ object storage           │
+│ limit: bucket and quota  │
+└──────────────────────────┘
+            │  Add to a playlist:
+            ▼  the node gets a copy
+┌──────────────────────────┐
+│ MEDIA NODE               │
+│ playback cache           │
+│ limit: disk of this node │
+└──────────────────────────┘
 ```
 
 - **The Library is the storage.** An uploaded or imported video is kept in object storage (S3). It stays there until you delete it. The limit is the bucket and its quota. With an external bucket the Library can be much bigger than the disk of your server.
