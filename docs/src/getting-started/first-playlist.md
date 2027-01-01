@@ -27,37 +27,45 @@ Imports from Google Drive start only when you ask for them. Fluxomni does not wa
 
 ## Create a route for the playlist
 
-1. Open **Routes** and select **+ New Route**.
+1. Open **Routes** and select **+ New Route**. If the list is empty, you can also select **Create Route** under **Create your first route**.
 2. Enter a name, such as `Video channel`.
 3. Keep **RTMP** under **Video comes by**. A playlist does not use this address, but the route needs one source type.
 4. Clear **Switch to a backup when the signal is lost**. You have no backup encoder.
-5. Select **Create route**, then **Done** in the encoder details window. You do not need the publish address.
+5. Select **Create route**, then **Done** in the **Encoder setup** window. You do not need the publish address.
 
 ## Build the playlist
 
 1. Open the route and choose the **Playlist** view.
-2. Select **Add**. The Library picker opens.
-3. Select your videos in the order you want them to play.
-4. If the files differ in resolution, frame rate or codec, check **Prepare selected videos for the output format**.
-5. Select **Add** and wait until every row is ready. Preparation can take several minutes for long files. It does not change the original Library files.
+2. Select **Add files**. The **Add to playlist** window opens on **Ready videos**.
+3. Select your videos, then select **Add to playlist**. The button shows how many files you selected.
+4. Check the queue. Each row shows the codec, picture size, frame rate and duration of the file. Use **Move up**, **Move down** or drag a row to change the order.
+
+Wait until the line above the queue says **Ready** with the number of local files. The media node has then fetched its copies.
+
+If the files differ in resolution, frame rate or codec, prepare them for the output format of the route. The window offers **Prepare selected videos for the output format** when it applies, and **Playlist actions** has **Prepare files** for the current queue. Preparation can take several minutes for long files. It does not change the original Library files.
 
 A row with a **DIFF** or **ERROR** badge does not match the others or could not be read. Prepare the files, or replace that file, before you start.
 
 ## Start the playlist
 
-1. Select **Play** in the playlist and confirm.
-2. Check that the **Monitor** shows the first video with sound.
-3. Wait for the first file to end, or move the playback position near its end. Check that the second file starts.
+1. Select the play button under the current file. Its name is **Play queue on air**.
+2. Read the **Play on air?** window. It says how many outputs are enabled. Select **Play on air**.
+3. Check that the route header shows **Running** and that the **Monitor** shows the first video with sound.
+4. Wait for the first file to end. The queue marks it **Played** and the second file starts.
 
-The route header shows **Running** while the playlist plays and no output is on.
+**Running** means the route carries media and no output is on yet.
 
-To play the files again from the start after the last one, turn on repeat for the playlist in the playback controls.
+### Repeat the playlist
+
+A new playlist plays the queue once and then stops. The route header goes back to **Pending** and nothing is sent.
+
+For a channel that keeps playing, select the loop button beside the play controls until it says **Playlist loop**. The button changes between **Loop disabled**, **Single file loop** and **Playlist loop**. With **Playlist loop**, **Planned program** shows that the playlist has no end.
 
 ## Add one output
 
-1. On the route page, find **Outputs** and select **+ Add output**.
-2. Choose the platform, paste its stream key and select **Add destination**.
-3. Turn on the switch of the new output.
+1. On the route page, find **Outputs** and select **Add output**.
+2. Choose the platform, or **Custom** for your own address. The window has three steps: **Destination**, **Connection** and **Video & audio**. Paste the stream key in **Connection**.
+3. Finish the window, then turn on the switch of the new output.
 
 The route header changes to **LIVE**. Check the picture and the sound at the destination itself. See [First Stream](first-stream.md#add-one-output) for more detail on outputs.
 
@@ -65,15 +73,16 @@ The route header changes to **LIVE**. Check the picture and the sound at the des
 
 To start the playlist every day without pressing **Play**:
 
-1. Above the queue, select **Schedule**.
-2. Under **Repeat**, choose **Every day** or **Selected weekdays**, then set the time and check the time zone.
-3. Select **Schedule** and check the start time shown above the queue.
+1. Above the queue, beside **No scheduled start**, select **Schedule**.
+2. Under **Repeat**, choose **Once**, **Every day** or **Selected weekdays**. Set the time and check the time zone.
+3. Save the schedule and check the start time shown above the queue.
 
 See [Playlist programming](../user-guide/routes.md#playlist-programming) for one-time starts, stingers between files and saved rundowns.
 
 ## What to know before you rely on it
 
-- **Turning the route off stops the playlist.** Turning the route on again does not start it. Select **Play** again yourself. 26.4.2 shows no notice for this, so check the Monitor after every restart of the route or the server.
+- **Turning the route off stops the playlist.** **Route actions → Disable route** turns it off. Turning the route on again does not start the playlist. Start it again yourself. 26.4.2 shows no notice for this, so check the Monitor after every restart of the route or the server.
+- **Without Playlist loop the channel stops after the last file.** Check the loop button before you leave the route alone.
 - **A scheduled start can be missed**, for example when the route is off at that time. Check the playlist after the planned time on the first days.
 - **Watch the disk.** Replace old files before you add new ones, and check the storage panel in **Artifacts** before a large upload.
 - **Keep a fallback.** Add a **File fallback** under **Sources** so the route has something to send if a playlist file cannot play.
