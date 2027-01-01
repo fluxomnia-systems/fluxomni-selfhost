@@ -1,18 +1,17 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
 import { createAuthenticatedApi } from '../helpers/auth';
-import { requestGraphql } from '../helpers/graphql';
-import { gateCapture, skipIfCaptureUnavailable } from '../helpers/instance';
+import { gateCapture } from '../helpers/instance';
 import { waitForAppReady, waitForThumbnails } from '../helpers/readiness';
 import { redactLabSecrets } from '../helpers/redact';
 import {
-  cleanupSeededLibraryFiles,
-  cleanupSeededRoutes,
   createRoute,
+  deleteLibraryFiles,
+  removeRoute,
   uploadLibraryFile,
   type SeededRoute,
 } from '../helpers/seed';
@@ -28,8 +27,9 @@ const NAMES = ['morning-show.mp4', 'city-walk.mp4', 'evening-news.mp4'];
 gateCapture();
 
 let api: APIRequestContext;
-let route: SeededRoute;
-let fileIds: string[] = [];
+let route: SeededRoute | undefined;
+const fileIds: string[] = [];
+const missingVideo = NAMES.find((name) => !existsSync(resolve(VIDEO_DIR, name)));
 
 async function still(page: Page, name: string) {
   await page.waitForTimeout(400);
@@ -38,10 +38,8 @@ async function still(page: Page, name: string) {
 }
 
 test.beforeAll(async () => {
-  skipIfCaptureUnavailable();
+  test.skip(Boolean(missingVideo), `test video ${missingVideo} is not in ${VIDEO_DIR}`);
   api = await createAuthenticatedApi(process.env.FLUXOMNI_URL ?? 'http://localhost');
-  await cleanupSeededRoutes(api, 'Video channel');
-  for (const name of NAMES) await cleanupSeededLibraryFiles(api, name);
   for (const name of NAMES) {
     fileIds.push(
       await uploadLibraryFile(api, {
@@ -56,9 +54,9 @@ test.beforeAll(async () => {
 
 test.describe.configure({ mode: 'serial' });
 
-
 test('first playlist: add, queue, play', async ({ page }) => {
   test.setTimeout(900_000);
+  if (!route) throw new Error('the route was not created');
   await openPlaylistWorkspace(page, route.id);
   await page.locator('#playlist-panel').getByRole('button', { name: 'Add files' }).first().click();
   const dialog = page.getByRole('dialog');
@@ -119,7 +117,8 @@ test('first playlist: add, queue, play', async ({ page }) => {
 
 test.afterAll(async () => {
   if (!api) return;
-  await cleanupSeededRoutes(api, 'Video channel');
-  for (const name of NAMES) await cleanupSeededLibraryFiles(api, name);
+  // Delete only what this run created. The guide tells readers to use the same names.
+  if (route) await removeRoute(api, route.id);
+  await deleteLibraryFiles(api, fileIds);
   await api.dispose();
 });
