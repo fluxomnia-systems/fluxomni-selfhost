@@ -107,6 +107,7 @@ Create a backup after this first successful stream. From the install directory, 
 
 ## Next steps
 
+- [First Playlist](first-playlist.md) — run a channel from video files without an encoder
 - [Routes](../user-guide/routes.md) — add backups, playlists, and more outputs
 - [Reverse Proxy & TLS](reverse-proxy.md) — serve the operator UI securely on a domain
 - [Monitoring](monitoring.md) — monitor route and media-node health

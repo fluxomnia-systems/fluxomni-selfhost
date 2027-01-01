@@ -45,7 +45,7 @@
     "scope": "latest stable launcher; installer default verified locally",
     "sha256": "0311b59ffa6e643874cbfee0f94299992912d5f1feebe617cc217b665017349a",
     "sources": {
-      "docs/src/getting-started/first-stream.md": "9731d6a892a89142939d40d4ac9439ba3749b9f03d45ff4c53b0bc75386aae00",
+      "docs/src/getting-started/first-stream.md": "f815b895adb1c2200f139ee0e3e9c7944d667b63a48f9eb5f512ed8c79f028f2",
       "docs/src/getting-started/quick-start.md": "1c94db65c965cec4f2dec9b4193a021fd76eb3f96a5f3322d965d0cc7d39d1ea",
       "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
       "install.sh": "9186f276eb858e008d9d6dd9f6753910b61f18347b64154059ec3bfe3f911606",
@@ -101,7 +101,7 @@
     "sources": {
       "docs/src/api/schema.graphql": "6979d8eb1f3a8c907393d0815b8312418f63b3d58655a058afafd0bc81b854c8",
       "docs/src/api/workflows.md": "6f5f61ed0cff1b64db33ae6d8b99dfa26aad90030baa113f1759fdc549b25c67",
-      "docs/src/getting-started/first-stream.md": "9731d6a892a89142939d40d4ac9439ba3749b9f03d45ff4c53b0bc75386aae00",
+      "docs/src/getting-started/first-stream.md": "f815b895adb1c2200f139ee0e3e9c7944d667b63a48f9eb5f512ed8c79f028f2",
       "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
       "docs/src/user-guide/routes.md": "36ebf1427b80fc1df71e1552b9348e046ecdbbdd87987eb1f88ff480d9b5f0b9",
       "scripts/generated-version-map.sh": "03ec8709adccee4c439d16cb88064b41976483a24bac22afda368876afbea543"
