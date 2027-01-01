@@ -71,7 +71,7 @@ The control plane still decides everything. It checks the user, signs each link 
 
 - It uses the address of your bucket for browsers too, when that address is public HTTPS. The built-in Garage is not: its S3 port listens on `127.0.0.1` only, so installs with Garage work as before.
 - At start it adds two rules to the bucket, each only when the bucket has no rules of that kind: browsers may send `PUT` requests, and unfinished multipart uploads of source files are removed after 2 days. Rules that you made are never changed. If your storage key may not set rules, Fluxomni writes a line to the log and goes on.
-- When the browser gets no answer from the bucket at the start of an upload, the file goes through the server as before. Nothing is lost, the upload only starts a few seconds later.
+- When the browser gets no answer from the bucket at the start of an upload, the file goes through the server as before. Nothing is lost, the upload only starts a few seconds later, or about 20 seconds later when the bucket address does not answer at all.
 - When a player of the web interface or OBS Desk cannot read from the bucket, it reads the file through the server as before. The first video starts a few seconds later, and the page then reads through the server until you reload it.
 
 ### When you need to do something
