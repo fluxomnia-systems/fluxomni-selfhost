@@ -5,7 +5,7 @@
     "docs/src/getting-started/monitoring.md": "8f595a0dfcf9d3326cca3fb9de2936bfb67f820e973b8160eaa39accce206bf4",
     "docs/src/getting-started/troubleshooting.md": "d4c839f1ab02301fa3373615985a0087a920cd3ace39d813ff3ed3d732184508",
     "docs/src/release-manifest.json": "3b9c49c6b66ef831e93fa3dc516ee33f426fd8c2d8781f489fbc44e60dd194d3",
-    "docs/src/user-guide/attention.md": "88293a05a74b61e673902cdfe06060c4d12da5538201a88012dc5036c8c1326b",
+    "docs/src/user-guide/attention.md": "48be893aa9450b18843bac4c2a88c28576ebe187b6f22b78ae8b47222ccd9b6c",
     "scripts/generated-version-map.sh": "03ec8709adccee4c439d16cb88064b41976483a24bac22afda368876afbea543"
   },
   "topic": {
@@ -149,6 +149,7 @@ Source: docs/src/user-guide/attention.md
 The **Active** tab lists the issues that need action:
 
 - **Route issues** name the affected route and link to it, so you can check its sources, outputs, and state. In edge builds after 26.4.2 they also include a playlist that was playing when its route was turned off and a scheduled playlist start that did not happen. See [When a playlist is not playing](../user-guide/routes.md#when-a-playlist-is-not-playing).
+
 - **Fleet issues** name media-node conditions that can stop routes from running. Users with Fleet access also see a warning when a media node stays under CPU or memory pressure. Short spikes do not raise a warning.
 - **Storage issues** name artifact storage limits that can block uploads and imports. They link to the artifact library.
 

@@ -40,9 +40,13 @@ Until now the videos are only in the Library. Adding them to a playlist makes th
 1. Open the route and choose the **Playlist** view.
 2. Select **Add files** (**Add** in the Classic look). The **Add to playlist** window opens on **Ready videos**.
 3. Select your videos, then select **Add to playlist**. The button shows how many files you selected.
+
+   ![The Add to playlist window with three videos selected](../images/user-guide/after-2642/first-playlist-add.jpg)
 4. Check the queue. Each row shows the codec, picture size, frame rate and duration of the file. Use **Move up**, **Move down** or drag a row to change the order.
 
 Wait until the line above the queue shows **Ready** and the number of local files, for example **3 local**. The media node has then fetched its copies.
+
+![The playlist queue with three files, marked Ready and 3 local](../images/user-guide/after-2642/first-playlist-queue.jpg)
 
 If the files differ in resolution, frame rate or codec, prepare them for the output format of the route. The window offers **Prepare selected videos for the output format** when it applies, and **Playlist actions** has **Prepare files** for the current queue. Preparation can take several minutes for long files. It does not change the original Library files.
 
@@ -52,10 +56,14 @@ A row with a **Diff** or **Error** badge does not match the others or could not 
 
 1. Select the play button under the current file. Its name is **Play queue on air**.
 2. Read the **Play on air?** window. It says how many outputs are enabled. Select **Play on air**.
+
+   ![The Play on air window before the playlist starts](../images/user-guide/after-2642/first-playlist-play-confirm.jpg)
 3. Check that the route header shows **Running** and that the **Monitor** shows the first video with sound.
 4. Wait for the first file to end. The queue marks it **Played** and the second file starts.
 
 **Running** means the route carries media and no output is on yet.
+
+![The route header shows Running while the first file plays](../images/user-guide/after-2642/first-playlist-running.jpg)
 
 ### Repeat the playlist
 
