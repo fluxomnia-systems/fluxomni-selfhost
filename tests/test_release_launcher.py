@@ -213,11 +213,35 @@ def test_launcher_help_matches_the_runtime_usage(launch):
     _, _, requests, run = launch
     result = run(["--help"])
     runtime = subprocess.run(["bash", str(ROOT / "scripts/install-runtime.sh"), "--help"], capture_output=True, text=True, timeout=10)
-    assert result.returncode == 0
-    assert result.stdout == runtime.stdout
+    assert result.returncode == runtime.returncode == 0
+    # Monitoring belongs to the launcher. All shared help must still match exactly.
+    launcher_only = """  install.sh <full|media-node> --observability <on|off>
+
+Private storage metrics:
+  - Off by default. Enable local storage metrics at http://127.0.0.1:9817/metrics.
+  - Upgrades keep the current setting unless you explicitly change it.
+  - Existing installs change only the monitoring project.
+"""
+    assert "--observability" not in runtime.stdout
+    assert result.stdout.count(launcher_only) == 1
+    assert result.stdout == runtime.stdout.replace("\nDefaults:\n", launcher_only + "\nDefaults:\n", 1)
     assert "fluxomnictl preparation" in result.stdout
     assert "--capacity-upgrade drained" in result.stdout
     assert not requests.exists()
+
+
+@pytest.mark.parametrize("target", ["full", "media-node"])
+@pytest.mark.parametrize("setting", ["on", "off"])
+def test_stable_runtime_never_receives_observability(launch, target, setting):
+    routes, _, _, run = launch
+    routes[f"{RAW}/v26.4.2/scripts/install-runtime.sh"] = child_script()
+    for name in ("run.py", "collector.py", "compose.yaml", "full.yaml", "media-node.yaml", "nginx.conf"):
+        routes[f"{RAW}/main/observability/{name}"] = (ROOT / "observability" / name).read_text()
+
+    # Stop after capturing the runtime arguments, before monitoring starts.
+    result = run([target, "--observability", setting], {"TEST_CHILD_STATUS": "7"})
+    assert result.returncode == 7, result.stderr
+    assert json.loads(result.stdout) == {"version": "latest", "ref": "v26.4.2", "args": [target]}
 
 
 def tools_routes(routes, cli_assets):
