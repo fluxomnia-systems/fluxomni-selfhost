@@ -52,7 +52,7 @@ A skipped or failed capture leaves the old picture in the docs. At the end of ea
 Some images need more than a running stack:
 
 - `login.jpg` needs an instance with named-user sign-in.
-- `after-2642/*.jpg` come from `captures/after-2642.spec.ts`. It needs an edge build after 26.4.2 and three short test videos in `/tmp/cap` (or the folder in `FLUXOMNI_CAPTURE_VIDEO_DIR`): `morning-show.mp4`, `city-walk.mp4`, `evening-news.mp4`. Without the videos it is skipped. At the end it removes the route and the files that it created; a run that breaks can leave them. Set `FLUXOMNI_CAPTURE_TRY_DIR` to write the pictures to another folder.
+- `after-2642/output-*.jpg` come from `captures/output-picture.spec.ts`. It needs an edge build from `main-7959000` or later. The other `after-2642/*.jpg` come from `captures/after-2642.spec.ts`. It needs an edge build after 26.4.2 and three short test videos in `/tmp/cap` (or the folder in `FLUXOMNI_CAPTURE_VIDEO_DIR`): `morning-show.mp4`, `city-walk.mp4`, `evening-news.mp4`. Without the videos it is skipped. At the end it removes the route and the files that it created; a run that breaks can leave them. Set `FLUXOMNI_CAPTURE_TRY_DIR` to write the pictures to another folder.
 - `v264/artifacts-slideshow.jpg` needs object storage. A default server install has it.
 - `v264/fleet-preparation.jpg` needs a media node with hard preparation limits. The host must use cgroup v2. See [Preparation limits](#preparation-limits).
 - `obs-desk.png` needs a running OBS. See [OBS Desk](#obs-desk).

@@ -191,7 +191,11 @@ Under the facts, these details open one at a time:
 ### Outputs
 
 - A route with up to 6 outputs shows one full row for each. A larger route shows short tiles grouped by platform. Select a tile to open the full row.
-- In edge builds after 26.4.2, an output row with a vertical picture has the **Vertical** mark. On a wide route page with up to 6 outputs, each vertical layout that the route uses is a node on the lines between the Monitor and its outputs: **Vertical** with **Centre**, **Left part**, **Right part** or **Whole picture**. Horizontal outputs keep straight lines, and a route with only horizontal outputs shows no layouts. Select a layout to open the **Vertical layout** window and change the part of the picture for all its outputs at once. Outputs that send at that moment restart for a short time. A narrower page has no nodes. There the output list names each vertical layout in a line with a **Change** button, which opens the same window. The edge image `main-7f68f7e` shows the headings **Program** and **Vertical** there, and they change nothing; its mark on the row is **9:16**.
+- In edge builds after 26.4.2, an output row with a vertical picture has the **Vertical** mark. On a wide route page with up to 6 outputs, each vertical layout that the route uses is a node on the lines between the Monitor and its outputs: **Vertical** with **Centre**, **Left part**, **Right part** or **Whole picture**. Horizontal outputs keep straight lines, and a route with only horizontal outputs shows no layouts. Select a layout to open the **Vertical layout** window and change the part of the picture for all its outputs at once. Outputs that send at that moment restart for a short time. The output list also names each vertical layout in a line above its outputs, with a **Change** button that opens the same window. A narrower page has no nodes, only these lines. A route with more than 6 outputs shows neither.
+
+  ![A route page with two vertical layouts on the lines between the Monitor and the outputs](../images/user-guide/after-2642/output-layouts-on-lines.jpg)
+
+  ![The Vertical layout window for the outputs of one layout](../images/user-guide/after-2642/output-layout-window.jpg)
 - A failed, unstable or disabled output has a word beside its name. A failed output can also show a short reason, such as "connection refused" or "timed out". The page never shows the address or the error text of the worker, because they can hold a stream key.
 - The heading and each group show the sum of the measured output bitrates.
 - **Add output** is always visible. **Add** in a group opens the same dialog with that platform selected.
@@ -233,16 +237,18 @@ Split and Stacked show the first 8 outputs of a route with more than 10 and a bu
 The output dialog also supports:
 
 - **Preview URL** — an optional URL associated with that destination.
-- **Horizontal** or **Vertical** — the shape of the picture that the output gets, for an RTMP or RTMPS address. This text describes edge builds after 26.4.2; see the note below for 26.4.2 and the first edge image.
+- **Horizontal** or **Vertical** — the shape of the picture that the output gets, for an RTMP or RTMPS address. This text describes edge builds after 26.4.2; see the note below for 26.4.2.
   - **Horizontal** sends the picture the same as the program.
   - **Vertical** sends a 720×1280 picture for phones. It first sends the centre of the picture full screen, with no bars, and the parts outside the frame are cut. A drawing of the program shows the part that is sent. Tap the drawing to keep the left part, the centre or the right part.
   - **Show the whole picture instead**, a checkbox under the drawing, puts the whole picture into the vertical frame with black bars above and below.
+
+  ![The output form with Vertical chosen and the centre of the picture marked](../images/user-guide/after-2642/output-picture-vertical.jpg)
 
   New Instagram and TikTok destinations start with **Vertical** and the centre. The **Vertical** mark of the output row shows the choice when you point at it, for example "Vertical, left part · 720×1280".
 
   Each vertical layout that a route uses (whole picture, left, centre, right) runs its own vertical encoder on the node, so a route can run up to four. Node capacity limits do not count them. Update the media nodes together with the control plane. An older node does not get outputs that cut the picture until it is updated; its other outputs keep running.
 
-  Older names for the same choices: 26.4.2 has the buttons **Original** (Horizontal) and **Portrait Fit** (Vertical with the whole picture), and it cannot cut the picture. The edge image `main-7f68f7e` has three buttons: **Program**, **Vertical, whole** and **Vertical, fill** with **Left**, **Centre** or **Right**. Its row mark is **9:16**.
+  Older names for the same choices: 26.4.2 has the buttons **Original** (Horizontal) and **Portrait Fit** (Vertical with the whole picture), and it cannot cut the picture.
 - **Video & audio** — an optional step to change the audio or add mix-ins.
 
 ### Editing a route
@@ -279,6 +285,11 @@ The route page shows a notice at the top when the playlist of an enabled route i
 - **Scheduled start did not happen** — a scheduled start was skipped, blocked or failed. The notice gives the planned time and the reason. It also appears for a one-time start that is still waiting 60 seconds after its time.
 
 **Start playlist** in the notice opens the playlist and starts it the same way as the Play button, with the same confirmation. Users who cannot change the route do not see the button. A missed start with an empty queue shows no button either; add files first. **Playlist stopped** and **Scheduled start did not happen** can be dismissed for the current page. They return after a reload while the cause remains.
+
+A start that failed is not tried again for that time. Start the playlist yourself. A one-time start needs a new time; a recurring schedule tries again at its next time. With object storage, two cases can still make a start miss in edge builds after 26.4.2:
+
+- The media node restarted a short time before. After a restart the node reads the files that it kept once, before it plays them. This takes about a minute for 10 GB on a common disk, and a start in that time can miss. Do not plan a start for the first minutes after an update or a restart of the node.
+- The first video is still being downloaded to the node, or its download ended a short time before. After a download the node reads the file once, which takes about 6 seconds for each GB on a common disk. Add large videos to the playlist well before the planned time, and check that the line above the queue shows them as local.
 
 A stopped playlist and a missed scheduled start are also route issues. The Routes list and [System health](attention.md) show them, so you see them without opening the route. A scheduled start that found the playlist already playing, or the route turned off, raises no alert.
 
