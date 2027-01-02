@@ -93,7 +93,7 @@ See [Playlist programming](../user-guide/routes.md#playlist-programming) for one
 
 - **Turning the route off stops the playlist.** **Route actions → Disable route** turns it off. Turning the route on again does not start the playlist. Start it again yourself. 26.4.2 shows no notice for this, so check the Monitor after every restart of the route or the server.
 - **Without Playlist loop the channel stops after the last file.** Check the loop button before you leave the route alone.
-- **A scheduled start can be missed**, for example when the route is off at that time, when the first video is still being downloaded to the media node, or in the first minutes after the media node restarted. A missed start is not tried again. See [When a playlist is not playing](../user-guide/routes.md#when-a-playlist-is-not-playing). Check the playlist after the planned time on the first days.
+- **A scheduled start can be missed**, for example when the route is off at that time, when the first video is still being downloaded to the media node, or in the first minutes after the media node restarted. A one-time start that failed is not tried again. See [When a playlist is not playing](../user-guide/routes.md#when-a-playlist-is-not-playing). Check the playlist after the planned time on the first days.
 - **Watch the disk.** Replace old files before you add new ones, and check the storage panel in **Artifacts** before a large upload.
 - **Keep a fallback.** Add a **File fallback** under **Sources** so the route has something to send if a playlist file cannot play.
 

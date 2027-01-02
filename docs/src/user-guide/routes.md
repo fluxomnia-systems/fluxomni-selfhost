@@ -191,7 +191,7 @@ Under the facts, these details open one at a time:
 ### Outputs
 
 - A route with up to 6 outputs shows one full row for each. A larger route shows short tiles grouped by platform. Select a tile to open the full row.
-- In edge builds after 26.4.2, an output row with a vertical picture has the **Vertical** mark. On a wide route page with up to 6 outputs, each vertical layout that the route uses is a node on the lines between the Monitor and its outputs: **Vertical** with **Centre**, **Left part**, **Right part** or **Whole picture**. Horizontal outputs keep straight lines, and a route with only horizontal outputs shows no layouts. Select a layout to open the **Vertical layout** window and change the part of the picture for all its outputs at once. Outputs that send at that moment restart for a short time. The output list also names each vertical layout in a line above its outputs, with a **Change** button that opens the same window. A narrower page has no nodes, only these lines.
+- In edge builds after 26.4.2, an output row with a vertical picture has the **Vertical** mark. On a wide route page with up to 6 outputs, each vertical layout that the route uses is a node on the lines between the Monitor and its outputs: **Vertical** with **Centre**, **Left part**, **Right part** or **Whole picture**. Horizontal outputs keep straight lines, and a route with only horizontal outputs shows no layouts. Select a layout to open the **Vertical layout** window and change the part of the picture for all its outputs at once. Outputs that send at that moment restart for a short time. The output list also names each vertical layout in a line above its outputs, with a **Change** button that opens the same window. A narrower page has no nodes, only these lines. A route with more than 6 outputs shows neither.
 
   ![A route page with two vertical layouts on the lines between the Monitor and the outputs](../images/user-guide/after-2642/output-layouts-on-lines.jpg)
 
@@ -286,10 +286,10 @@ The route page shows a notice at the top when the playlist of an enabled route i
 
 **Start playlist** in the notice opens the playlist and starts it the same way as the Play button, with the same confirmation. Users who cannot change the route do not see the button. A missed start with an empty queue shows no button either; add files first. **Playlist stopped** and **Scheduled start did not happen** can be dismissed for the current page. They return after a reload while the cause remains.
 
-A missed start is not tried again. Start the playlist yourself, or set a new time. With object storage, two cases can still make a start miss in edge builds after 26.4.2:
+A start that failed is not tried again for that time. Start the playlist yourself. A one-time start needs a new time; a recurring schedule tries again at its next time. With object storage, two cases can still make a start miss in edge builds after 26.4.2:
 
 - The media node restarted a short time before. After a restart the node reads the files that it kept once, before it plays them. This takes about a minute for 10 GB on a common disk, and a start in that time can miss. Do not plan a start for the first minutes after an update or a restart of the node.
-- The first video is still being downloaded to the node, or a large download ended less than about half a minute before. Add large videos to the playlist well before the planned time, and check that the line above the queue shows them as local.
+- The first video is still being downloaded to the node, or its download ended a short time before. After a download the node reads the file once, which takes about 6 seconds for each GB on a common disk. Add large videos to the playlist well before the planned time, and check that the line above the queue shows them as local.
 
 A stopped playlist and a missed scheduled start are also route issues. The Routes list and [System health](attention.md) show them, so you see them without opening the route. A scheduled start that found the playlist already playing, or the route turned off, raises no alert.
 
